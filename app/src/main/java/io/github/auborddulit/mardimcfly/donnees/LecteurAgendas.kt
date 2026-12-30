@@ -8,6 +8,9 @@ import android.database.Cursor
 import android.net.Uri
 import android.provider.CalendarContract
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
+import io.github.auborddulit.mardimcfly.calcul.Rappel
+import io.github.auborddulit.mardimcfly.calcul.quandSonne
+import java.time.ZoneId
 
 /** Un agenda du téléphone (Travail, Perso…), tel que le calendrier du téléphone le décrit. */
 data class Agenda(
@@ -281,5 +284,77 @@ class LecteurAgendas(private val context: Context) {
             }
             resultat
         }
+    }
+
+    /** Le passage de l'événement [id] qui commence à [debut], s'il existe toujours et que son agenda est affiché. */
+    fun passage(id: Long, debut: Long): Occurrence? =
+        occurrences(debut - 60_000, debut + 60_000).firstOrNull { it.idEvenement == id && it.debut == debut }
+
+    /**
+     * Les rappels des agendas affichés qui sonnent entre [du] et [au] (en millisecondes). Ni ceux d'un
+     * événement annulé ou refusé, ni ceux qui partent par mail : l'app n'envoie rien.
+     */
+    fun rappels(du: Long, au: Long, zone: ZoneId): List<Rappel> {
+        val minutesParEvenement = HashMap<Long, MutableSet<Int>>()
+        lire(
+            CalendarContract.Reminders.CONTENT_URI,
+            arrayOf(CalendarContract.Reminders.EVENT_ID, CalendarContract.Reminders.MINUTES, CalendarContract.Reminders.METHOD),
+            null, null,
+        ) { c ->
+            while (c.moveToNext()) {
+                val methode = c.getInt(2)
+                if (methode == CalendarContract.Reminders.METHOD_ALERT || methode == CalendarContract.Reminders.METHOD_DEFAULT) {
+                    minutesParEvenement.getOrPut(c.getLong(0)) { HashSet() }.add(c.getInt(1))
+                }
+            }
+        }
+        if (minutesParEvenement.isEmpty()) return emptyList()
+
+        // Un rappel « 1 semaine avant » sonne pour un événement plus loin que la période : il faut lire jusque-là.
+        val minutes = minutesParEvenement.values.flatten()
+        val avant = minOf(maxOf(minutes.max(), 0) * 60_000L, AVANCE_MAXIMUM)
+        val apres = minOf(maxOf(-minutes.min(), 0) * 60_000L, AVANCE_MAXIMUM)
+        val adresse = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            // Un jour de marge de chaque côté : les événements « Journée » sont rangés en temps universel.
+            .also { ContentUris.appendId(it, du - apres - UN_JOUR); ContentUris.appendId(it, au + avant + UN_JOUR) }
+            .build()
+        val colonnes = arrayOf(
+            CalendarContract.Instances.EVENT_ID,
+            CalendarContract.Instances.BEGIN,
+            CalendarContract.Instances.END,
+            CalendarContract.Instances.ALL_DAY,
+            CalendarContract.Instances.TITLE,
+            CalendarContract.Instances.EVENT_LOCATION,
+            CalendarContract.Instances.CALENDAR_ID,
+            CalendarContract.Instances.ORIGINAL_ID,
+            CalendarContract.Instances.STATUS,
+            CalendarContract.Instances.SELF_ATTENDEE_STATUS,
+        )
+        return lire(adresse, colonnes, "${CalendarContract.Instances.VISIBLE}=1", null) { c ->
+            val resultat = ArrayList<Rappel>()
+            while (c.moveToNext()) {
+                val id = c.getLong(0)
+                val delais = minutesParEvenement[id] ?: continue
+                if (!c.isNull(8) && c.getInt(8) == CalendarContract.Events.STATUS_CANCELED) continue
+                if (c.getInt(9) == CalendarContract.Attendees.ATTENDEE_STATUS_DECLINED) continue
+                val passage = Occurrence(
+                    idEvenement = id,
+                    debut = c.getLong(1),
+                    fin = c.getLong(2),
+                    journee = c.getInt(3) != 0,
+                    titre = c.getString(4).orEmpty().trim(),
+                    lieu = c.getString(5).orEmpty().trim(),
+                    idAgenda = c.getLong(6),
+                )
+                delais.mapTo(resultat) { Rappel(passage, it, serie = if (c.isNull(7)) id else c.getLong(7)) }
+            }
+            resultat.filter { quandSonne(it, zone) in du..au }
+        }
+    }
+
+    private companion object {
+        const val UN_JOUR = 24 * 60 * 60_000L
+        /** Un rappel réglé plus de deux ans avant l'événement n'est lu qu'à deux ans : chercher plus loin serait trop long. */
+        const val AVANCE_MAXIMUM = 2 * 366 * UN_JOUR
     }
 }

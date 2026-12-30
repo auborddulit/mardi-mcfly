@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -15,6 +16,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -36,6 +38,7 @@ import io.github.auborddulit.mardimcfly.ecran.EcranPremierLancement
 import io.github.auborddulit.mardimcfly.ecran.EcranQuoiDeNeuf
 import io.github.auborddulit.mardimcfly.ecran.EcranReglages
 import io.github.auborddulit.mardimcfly.ecran.Onglet
+import io.github.auborddulit.mardimcfly.rappels.Rappels
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -50,6 +53,7 @@ class MainActivity : ComponentActivity() {
     private val detail: ModeleDetail by viewModels()
     private val choix: ModeleReglages by viewModels()
     private val formulaire: ModeleFormulaire by viewModels()
+    private val rappels: ModeleRappels by viewModels()
     private lateinit var reglages: Reglages
 
     /** Vrai tant que l'utilisateur n'a pas répondu à l'écran du premier lancement. */
@@ -66,6 +70,16 @@ class MainActivity : ComponentActivity() {
         modele.recharger()
     }
 
+    /** Change à chaque notification touchée : les écrans ouverts par-dessus l'accueil se ferment pour montrer l'événement. */
+    private var ouvertures by mutableIntStateOf(0)
+
+    // La question d'Android « Autoriser Mardi McFly à t'envoyer des notifications ? ».
+    private val demandeNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { accorde ->
+        val expliquer = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        if (rappels.reponse(accorde, expliquer) == SuiteDeLaDemande.OUVRIR_LES_REGLAGES) ouvrirLesReglagesDesNotifications()
+    }
+
     // Android 10 à 12 : l'écran est écrit dans la langue choisie dans les réglages de l'app.
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Langues.contexte(base))
 
@@ -74,6 +88,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         reglages = Reglages(this)
         premierLancement = !reglages.premierLancementVu
+        // Pas après une rotation : l'événement a pu être refermé depuis.
+        if (savedInstanceState == null) ouvrirDepuisLaNotification(intent)
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -98,6 +114,9 @@ class MainActivity : ComponentActivity() {
                 val ouvert = pile.lastOrNull()?.let { nom -> Ecran.entries.firstOrNull { it.name == nom } }
                 val ouvrir: (Ecran) -> Unit = { pile = pile + it.name }
                 val fermer: () -> Unit = { pile = pile.dropLast(1) }
+                LaunchedEffect(ouvertures) { if (ouvertures > 0) pile = emptyList() }
+                // Les agendas ont changé, ou l'accès vient d'être accordé : un rappel à venir a pu apparaître.
+                LaunchedEffect(modele.etat) { if (modele.etat is EtatAccueil.Pret) rappels.actualiser() }
                 // Un réglage a changé ce que l'accueil affiche (couleurs, premier jour, agenda caché) : il relit.
                 LaunchedEffect(choix.changements) { if (choix.changements > 0) modele.recharger() }
                 // L'accueil retrouve sa vue, son jour choisi et sa place dans la liste au retour d'un événement.
@@ -109,6 +128,7 @@ class MainActivity : ComponentActivity() {
                     when (annonce) {
                         is Annonce.Enregistre -> {
                             modele.recharger()
+                            rappels.actualiser()
                             // Un événement modifié se rouvre à ses nouvelles heures ; un nouveau se montre à son jour.
                             if (annonce.cree) {
                                 detail.fermer()
@@ -186,6 +206,8 @@ class MainActivity : ComponentActivity() {
                             version = version,
                             onAgendasAffiches = { ouvrir(Ecran.AGENDAS_AFFICHES) },
                             onAPropos = { ouvrir(Ecran.A_PROPOS) },
+                            notifications = rappels.autorises,
+                            onNotifications = { if (rappels.peutDemander) demanderLesNotifications() else ouvrirLesReglagesDesNotifications() },
                             onRetour = fermer,
                         )
                         Ecran.AGENDAS_AFFICHES -> EcranAgendasAffiches(
@@ -251,6 +273,8 @@ class MainActivity : ComponentActivity() {
                         onAnnonceVue = formulaire::annonceVue,
                         jourDemande = jourDemande,
                         onJourDemandeVu = { jourDemande = null },
+                        demanderLesNotifications = rappels.carte,
+                        onAutoriserLesNotifications = ::demanderLesNotifications,
                     )
                 }
             }
@@ -264,6 +288,38 @@ class MainActivity : ComponentActivity() {
             modele.recharger()
             detail.recharger()
             choix.lireLesAgendas()
+            rappels.actualiser()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        ouvrirDepuisLaNotification(intent)
+    }
+
+    /**
+     * Une notification de rappel a été touchée : ouvrir son événement. Si un formulaire est en cours,
+     * il reste devant avec sa saisie ; l'événement apparaît quand il se ferme.
+     */
+    private fun ouvrirDepuisLaNotification(intention: Intent?) {
+        val evenement = Rappels.evenementAOuvrir(intention) ?: return
+        rappels.vu(evenement.idEvenement, evenement.debut)
+        detail.ouvrir(evenement)
+        ouvertures++
+    }
+
+    private fun demanderLesNotifications() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) demandeNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else ouvrirLesReglagesDesNotifications()
+    }
+
+    /** La page « Notifications » de Mardi McFly dans les réglages du téléphone : autoriser, couper, choisir le son. */
+    private fun ouvrirLesReglagesDesNotifications() {
+        try {
+            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+        } catch (e: ActivityNotFoundException) {
+            ouvrirLesReglagesDuTelephone()
         }
     }
 

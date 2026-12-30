@@ -27,6 +27,9 @@
     <string name="aucun_agenda_titre">Aucun agenda sur ce téléphone</string>
     <string name="aucun_agenda_texte">Mardi McFly affiche les agendas qu\'une autre app installe, par exemple DAVx⁵ pour un Nextcloud. Elle n\'en crée pas elle-même.</string>
     <string name="aucun_agenda_action">Vérifier à nouveau</string>
+    <string name="demande_notifications_titre">Autorise les notifications pour recevoir tes rappels</string>
+    <string name="demande_notifications_texte">Sans elles, Mardi McFly ne peut pas te prévenir avant un événement.</string>
+    <string name="demande_notifications_action">Autoriser les notifications</string>
     <string name="lecture_impossible_titre">Les agendas du téléphone ne répondent pas</string>
     <string name="lecture_impossible_texte">Mardi McFly n\'a pas pu lire tes agendas. Réessaie dans un instant.</string>
 
@@ -79,6 +82,11 @@
     <!-- Détail : la date et les heures -->
     <string name="quand_jour_et_heures">%1$s · %2$s\u00A0–\u00A0%3$s</string>
     <string name="quand_jour_et_heure">%1$s · %2$s</string>
+    <!-- La notification d'un rappel -->
+    <string name="rappel">Rappel</string>
+    <string name="rappel_vu">Vu</string>
+    <string name="rappel_heures">%1$s\u00A0–\u00A0%2$s</string>
+    <string name="rappel_plusieurs_journees">Du %1$s au %2$s · %3$s</string>
     <string name="quand_du_jour">Du %1$s</string>
     <string name="quand_au_jour">au %1$s</string>
     <string name="quand_du_jour_heure">Du %1$s, %2$s</string>
@@ -173,6 +181,11 @@
     <string name="couleurs_de_l_app">De l\'app</string>
     <string name="couleurs_des_agendas">Des agendas</string>
     <string name="couleurs_aide">«\u00A0De l\'app\u00A0» range chaque agenda dans l\'une des six couleurs de l\'app. «\u00A0Des agendas\u00A0» reprend la couleur choisie dans chaque agenda.</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_autorisees">Autorisées</string>
+    <string name="notifications_coupees">Coupées</string>
+    <string name="notifications_aide">Le son et la vibration de tes rappels se règlent dans le téléphone.</string>
+    <string name="notifications_aide_coupees">Tes rappels ne peuvent pas s\'afficher. Touche pour autoriser les notifications dans le téléphone.</string>
     <string name="section_affichage">Affichage</string>
     <string name="premier_jour_de_la_semaine">Premier jour de la semaine</string>
     <string name="lundi">Lundi</string>

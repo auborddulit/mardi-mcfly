@@ -75,6 +75,9 @@ import io.github.auborddulit.kit.base.R as KitR
  * [semaines] et [onVoirSemaine] servent la vue Semaine, [mois] et [onVoirMois] la vue Mois ;
  * [prochain] et [onJourVide] servent les deux. L'accueil s'ouvre sur [ongletDeDepart] et prévient
  * par [onOngletChoisi] quand la vue change : l'app se rouvre sur la dernière vue utilisée.
+ *
+ * [demanderLesNotifications] : la carte « Autorise les notifications pour recevoir tes rappels » en
+ * haut des trois vues (maquettes 16, 53 et 54). Elle ne bloque rien.
  */
 @Composable
 fun EcranAccueil(
@@ -101,6 +104,8 @@ fun EcranAccueil(
     onAnnonceVue: () -> Unit = {},
     jourDemande: LocalDate? = null,
     onJourDemandeVu: () -> Unit = {},
+    demanderLesNotifications: Boolean = false,
+    onAutoriserLesNotifications: () -> Unit = {},
 ) {
     val c = Kit.couleurs
     val bandeaux = remember { SnackbarHostState() }
@@ -201,6 +206,15 @@ fun EcranAccueil(
         },
         snackbarHost = { SnackbarHost(bandeaux) { Bandeau(it.visuals.message) } },
     ) { marges ->
+        val carteNotifications: @Composable () -> Unit = {
+            if (demanderLesNotifications) {
+                CarteDEtat(
+                    R.string.demande_notifications_titre, R.string.demande_notifications_texte,
+                    stringResource(R.string.demande_notifications_action), onAutoriserLesNotifications,
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+        }
         Box(Modifier.fillMaxSize().padding(marges)) {
             when (etat) {
                 EtatAccueil.Chargement -> Unit
@@ -227,6 +241,7 @@ fun EcranAccueil(
                         onJour = { jourChoisiEnJours = it.toEpochDay() },
                         onVoirMois = onVoirMois,
                         onOuvrirSemaine = { changerDOnglet(Onglet.SEMAINE) },
+                        enHaut = carteNotifications,
                         onEvenement = onEvenement,
                         onAjouter = { onAjouter(jourChoisi, null) },
                     )
@@ -243,8 +258,11 @@ fun EcranAccueil(
                         onEvenement = onEvenement,
                         onAjouter = { onAjouter(jourChoisi, null) },
                         onAppuiLong = { jour, heure -> onAjouter(jour, heure) },
+                        enHaut = carteNotifications,
                     )
-                } else if (listeVisible) {
+                } else if (listeVisible) Column {
+                    // La liste s'ouvre sur aujourd'hui, loin de son premier jour : la carte reste au-dessus d'elle.
+                    carteNotifications()
                     // À l'ouverture, aujourd'hui est en haut ; les jours passés sont au-dessus.
                     val etatListe = rememberSaveable(saver = LazyListState.Saver) {
                         LazyListState(etat.jours.indexOfFirst { it.jour >= etat.aujourdHui }.coerceAtLeast(0))
@@ -260,7 +278,8 @@ fun EcranAccueil(
                         onVoirPlusTot = onVoirPlusTot,
                         onVoirPlusTard = onVoirPlusTard,
                     )
-                } else {
+                } else Column {
+                    carteNotifications()
                     RienDePrevu()
                 }
             }

@@ -12,6 +12,7 @@
 - Réglages : agendas affichés, couleurs des événements, premier jour de la semaine, thème, couleur d'accent et langue. Et l'écran « À propos ».
 - Créer, modifier, dupliquer, partager et supprimer un événement qui ne se répète pas. Rien n'est supprimé sans une question, et l'app relit ce qu'elle a écrit avant de dire que c'est enregistré.
 - Répétitions : chaque jour, semaine, mois ou année, ou « Personnaliser » (toutes les 2 semaines, le mercredi, jusqu'au 30 juin). Pour modifier ou supprimer un événement répété, l'app demande : seulement celui-ci, celui-ci et les suivants, ou tous.
+- Rappels : une notification avant chaque événement qui en a un, avec « Vu ». Ils survivent au redémarrage du téléphone. Si une autre app de calendrier affiche aussi les rappels, coupe les siens pour ne pas les voir en double.
 
 ### English
 - First launch: what the app does, then the request to access your calendars.
@@ -23,3 +24,4 @@
 - Settings: calendars shown, event colours, first day of the week, theme, accent colour and language. And the “About” screen.
 - Create, edit, duplicate, share and delete an event that does not repeat. Nothing is deleted without a question, and the app reads back what it wrote before saying it is saved.
 - Repeats: every day, week, month or year, or “Custom” (every 2 weeks, on Wednesday, until June 30). To edit or delete a repeating event, the app asks: this one only, this and following ones, or all.
+- Reminders: a notification before each event that has one, with a “Got it” button. They survive a phone restart. If another calendar app also shows reminders, turn its own off so you do not see them twice.

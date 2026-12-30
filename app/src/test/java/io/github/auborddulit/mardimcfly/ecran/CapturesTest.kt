@@ -109,17 +109,18 @@ class CapturesTest {
     }
 
     @Composable
-    private fun Accueil(etat: EtatAccueil) {
+    private fun Accueil(etat: EtatAccueil, carte: Boolean = false) {
         EcranAccueil(
             etat, instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
             onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
+            demanderLesNotifications = carte,
         )
     }
 
     /** L'accueil ouvert sur l'onglet Semaine, le jour [choisi] sélectionné, avec les [occurrences] de la semaine. */
     @Composable
-    private fun AccueilSemaine(vararg occurrences: Occurrence, choisi: Int = 17, etat: EtatAccueil = pret(*occurrences)) {
+    private fun AccueilSemaine(vararg occurrences: Occurrence, choisi: Int = 17, etat: EtatAccueil = pret(*occurrences), carte: Boolean = false) {
         val lundi15 = LocalDate.of(2026, 6, 15)
         val jour = LocalDate.of(2026, 6, choisi)
         val lue = semaine(occurrences.toList(), paris, lundi15)
@@ -129,17 +130,18 @@ class CapturesTest {
             prochain = jour to prochaineLigne(occurrences.toList(), paris, jour, LocalDate.of(2026, 6, 30)),
             onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
-            ongletDeDepart = Onglet.SEMAINE, jourDeDepart = jour,
+            ongletDeDepart = Onglet.SEMAINE, jourDeDepart = jour, demanderLesNotifications = carte,
         )
     }
 
     /** L'accueil ouvert sur l'onglet Mois, le jour [choisi] sélectionné, avec les [occurrences] du mois. */
     @Composable
-    private fun AccueilMois(vararg occurrences: Occurrence, choisi: LocalDate = mercredi17, etat: EtatAccueil = pret(*occurrences)) {
+    private fun AccueilMois(vararg occurrences: Occurrence, choisi: LocalDate = mercredi17, etat: EtatAccueil = pret(*occurrences), carte: Boolean = false) {
         val affiche = YearMonth.from(choisi)
         EcranAccueil(
             etat, instant,
             semaines = emptyMap(), mois = mapOf(affiche to mois(occurrences.toList(), paris, affiche)),
+            demanderLesNotifications = carte,
             prochain = choisi to prochaineLigne(occurrences.toList(), paris, choisi, choisi.plusDays(31)),
             onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
@@ -283,6 +285,13 @@ class CapturesTest {
         val semaine = arrayOf(*semaineDeLaMaquette02, journee(fetes, "Fête de la musique", 21))
         capturer("02-semaine") { AccueilSemaine(*semaine) }
         capturer("02-semaine", sombre = true) { AccueilSemaine(*semaine) }
+    }
+
+    @Test fun `53 et 54 la carte des notifications, sur les trois vues`() {
+        capturer("53-demande-notifications-agenda") { Accueil(pret(*semaineDeLaMaquette), carte = true) }
+        capturer("53-demande-notifications-agenda", sombre = true) { Accueil(pret(*semaineDeLaMaquette), carte = true) }
+        capturer("54-demande-notifications-semaine") { AccueilSemaine(*semaineDeLaMaquette02, journee(fetes, "Fête de la musique", 21), carte = true) }
+        capturer("54-demande-notifications-mois") { AccueilMois(*moisDeLaMaquette03, carte = true) }
     }
 
     @Test fun `05 et 33 semaine, couleurs des agendas`() {

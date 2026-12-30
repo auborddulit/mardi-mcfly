@@ -90,7 +90,7 @@ private fun moisDeLaPage(page: Int): YearMonth = MOIS_ZERO.plusMonths(page.toLon
  * à ce jour ([onOuvrirSemaine]). Un balayage sur la carte change de mois, page par page ; le même
  * numéro de jour reste choisi. [mois] : les mois déjà lus ; [onVoirMois] demande la lecture de
  * celui qui est à l'écran. [prochain] : le prochain événement après le jour choisi, quand ce jour
- * est vide.
+ * est vide. [enHaut] : une carte d'état au-dessus du mois, qui défile avec lui.
  */
 @Composable
 fun VueMois(
@@ -105,6 +105,7 @@ fun VueMois(
     onOuvrirSemaine: (LocalDate) -> Unit,
     onEvenement: (LigneAgenda) -> Unit,
     onAjouter: () -> Unit,
+    enHaut: @Composable () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val ecriture = rememberEcriture()
@@ -126,6 +127,7 @@ fun VueMois(
 
     // La place sous la liste laisse le bouton « + Ajouter » ne rien cacher.
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 88.dp)) {
+        enHaut()
         // Un mois a quatre, cinq ou six semaines : la carte prend la hauteur de celui qui est à l'écran.
         HorizontalPager(pages, verticalAlignment = Alignment.Top) { page ->
             val affiche = moisDeLaPage(page)

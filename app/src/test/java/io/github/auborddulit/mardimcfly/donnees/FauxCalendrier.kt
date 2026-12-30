@@ -35,6 +35,9 @@ class FauxCalendrier : ContentProvider() {
     /** Une suppression est acceptée mais l'événement reste là. */
     var gardeTout = false
 
+    /** Le téléphone ne répond pas à la lecture. */
+    var muet = false
+
     /** Le téléphone refuse de mettre à part un passage d'une série. */
     var refuseLesPassages = false
 
@@ -131,18 +134,31 @@ class FauxCalendrier : ContentProvider() {
         return 1
     }
 
-    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor {
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? {
+        if (muet) return null
         val colonnes = projection!!
         val curseur = MatrixCursor(colonnes)
         val lignes = when {
             estUnEvenement(uri) -> listOfNotNull(evenements[ContentUris.parseId(uri)])
-            estUnRappel(uri) -> rappels.filter { it.getAsLong(CalendarContract.Reminders.EVENT_ID) == selectionArgs!![0].toLong() }
+            estUnRappel(uri) -> rappels.filter { selectionArgs == null || it.getAsLong(CalendarContract.Reminders.EVENT_ID) == selectionArgs[0].toLong() }
+            uri.pathSegments.firstOrNull() == "instances" -> passages(uri.pathSegments[2].toLong(), uri.pathSegments[3].toLong())
             uri.pathSegments.firstOrNull() == "calendars" -> agendas
             else -> emptyList()
         }
         lignes.forEach { ligne -> curseur.addRow(colonnes.map { ligne.get(it) }) }
         return curseur
     }
+
+    /** Les passages qui touchent la période. Ce faux téléphone ne déroule pas les répétitions : un passage par événement. */
+    private fun passages(du: Long, au: Long) = evenements.filterValues { it.getAsInteger(CalendarContract.Events.DELETED) != 1 }
+        .map { (id, e) ->
+            ContentValues(e).apply {
+                put(CalendarContract.Instances.EVENT_ID, id)
+                put(CalendarContract.Instances.BEGIN, e.getAsLong(CalendarContract.Events.DTSTART))
+                put(CalendarContract.Instances.END, e.getAsLong(CalendarContract.Events.DTEND))
+            }
+        }
+        .filter { it.getAsLong(CalendarContract.Instances.BEGIN) <= au && it.getAsLong(CalendarContract.Instances.END) >= du }
 
     /** Ajoute un agenda fictif au faux téléphone. */
     fun agenda(id: Long, nom: String, compte: String = "Nextcloud · camille", affiche: Boolean = true, lectureSeule: Boolean = false) {
