@@ -179,15 +179,33 @@ pour les tailles, les espacements et les textes.
 - Un jour sans événement : « Rien de prévu ce jour-là. », le prochain
   événement s'il y en a un, et un bouton « Ajouter un événement ».
 
+### Détail d'un événement (`06-detail`)
+En haut : la flèche de retour, « Événement », le crayon « Modifier » et le menu
+⋮ (« Partager », « Dupliquer », puis « Supprimer » en dernier). Le titre avec
+la barre de couleur de l'agenda, la date et les heures, une pastille
+(« Aujourd'hui · dans 20 min ») et la durée. Puis une carte : le lieu,
+l'agenda, la répétition, les rappels, les invités, la note. Pas de boutons
+« Oui · Peut-être · Non » : l'app ne répond pas aux invitations.
+
+### Nouvel événement (`07-nouvel-evenement`)
+Titre, « Toute la journée », début et fin (date et heure), lieu, une carte
+avec Agenda, Rappel et Répétition, la note, puis le bouton principal
+« Enregistrer ». La modification est le même écran, déjà rempli. Pas de saisie
+rapide en une phrase.
+
 ### Écrans à maquetter avant de les coder
-Détail d'un événement, création et modification, recherche, « À propos »,
+Recherche, « À propos »,
 « Agendas affichés », notification de rappel, premier lancement (demande des
 permissions), agenda vide et permission refusée.
 
 ### Réglages (`04-reglages`)
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
-événements »), Affichage (« Premier jour de la semaine »), Apparence (Thème,
-Couleur d'accent), Langue, L'appli (« À propos »), puis la ligne de version.
+événements »), Affichage (« Premier jour de la semaine » : Lundi · Samedi ·
+Dimanche), Apparence (Thème, Couleur d'accent), Langue, L'appli (« À
+propos »), puis la ligne de version. La couleur d'accent se choisit sur place,
+avec les sept pastilles du guide. Seuls « Agendas affichés » et « À propos »
+ouvrent un autre écran. Les cases de choix ont la taille de l'image du guide
+(`02-reglages` du kit).
 
 ### Vocabulaire, le même partout
 - « agenda » : un calendrier du téléphone (Travail, Perso…).

@@ -30,10 +30,23 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
   crée un événement.
 - Les rappels sont gérés par Mardi McFly dès l'étape 1.
 - Deux étapes seulement.
+- Détail d'un événement et Nouvel événement : maquettes validées (`06`, `07`).
+  Le détail garde le menu ⋮ et n'a pas de réponse aux invitations. Pas de
+  saisie rapide en une phrase.
+- Réglages : la couleur d'accent se choisit sur place, sans autre écran ;
+  « Premier jour de la semaine » est un choix à trois cases.
+- Cases de choix : la petite taille de l'image du guide fait foi (32 de haut),
+  pas celle du kit programmé (44).
 
 ## Questions en attente
-- Les écrans sans maquette : détail d'un événement, création et modification,
-  recherche, « À propos », « Agendas affichés », notification de rappel,
+- Le kit programmé ne suit pas l'image du guide pour les cases de choix et
+  les pastilles de couleur d'accent : à corriger dans le dépôt du kit, par une
+  demande de fusion à part (elle touche les autres apps).
+- « Premier jour de la semaine » : garder Samedi, ou seulement Lundi et
+  Dimanche ?
+- La barre d'onglets du bas n'existe pas dans le kit : l'y ajouter, ou la
+  garder propre à Mardi McFly ?
+- Les écrans sans maquette : recherche, « À propos », « Agendas affichés », notification de rappel,
   premier lancement, agenda vide, permission refusée. À maquetter et à faire
   valider avant de les coder.
 - Le mode « Des agendas » en thème sombre n'est pas maquetté.
