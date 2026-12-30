@@ -55,6 +55,10 @@
     <string name="ajouter_un_evenement">Ajouter un événement</string>
     <string name="dit_semaine">semaine %1$d</string>
 
+    <!-- Vue Mois -->
+    <string name="plus_n">+%1$d</string>
+    <string name="dit_voir_la_semaine">voir la semaine</string>
+
     <!-- Pour le lecteur d'écran -->
     <string name="dit_aujourd_hui">aujourd\'hui</string>
     <plurals name="dit_evenements">

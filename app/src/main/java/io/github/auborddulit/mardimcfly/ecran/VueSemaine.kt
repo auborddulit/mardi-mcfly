@@ -92,13 +92,15 @@ private fun premierJourDeLaPage(page: Int, debutDeSemaine: DayOfWeek): LocalDate
     premierJourDeLaSemaine(JOUR_ZERO, debutDeSemaine).plusWeeks(page.toLong())
 
 /**
- * L'en-tête de la vue Semaine (maquette 02) : « Juin 2026 », le numéro de semaine, la pastille
- * « Aujourd'hui » et la loupe. Le mois est celui du jour choisi.
+ * L'en-tête des vues Semaine et Mois (maquettes 02 et 03) : « Juin 2026 », la pastille
+ * « Aujourd'hui » et la loupe. Le mois est celui du jour choisi. La vue Semaine ajoute le numéro
+ * de semaine ([avecNumero]).
  */
 @Composable
-fun EnTeteSemaine(
+fun EnTetePeriode(
     jourChoisi: LocalDate,
     debutDeSemaine: DayOfWeek,
+    avecNumero: Boolean,
     onAujourdHui: () -> Unit,
     onChercher: () -> Unit,
     modifier: Modifier = Modifier,
@@ -118,12 +120,14 @@ fun EnTeteSemaine(
                 color = c.texte, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
             )
-            Spacer(Modifier.width(6.dp))
-            Text(
-                stringResource(R.string.semaine_numero, numero), fontSize = 14.sp, color = c.texteSecondaire,
-                maxLines = 1, softWrap = false, style = CHIFFRES,
-                modifier = Modifier.alignByBaseline().clearAndSetSemantics { contentDescription = ditSemaine },
-            )
+            if (avecNumero) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    stringResource(R.string.semaine_numero, numero), fontSize = 14.sp, color = c.texteSecondaire,
+                    maxLines = 1, softWrap = false, style = CHIFFRES,
+                    modifier = Modifier.alignByBaseline().clearAndSetSemantics { contentDescription = ditSemaine },
+                )
+            }
         }
         Spacer(Modifier.width(8.dp))
         // La pastille fait 32 de haut ; la zone à toucher en fait 48.
@@ -203,9 +207,11 @@ fun VueSemaine(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
+        val lu = semaines[premierJourChoisi]?.jour(jourChoisi)
         JourChoisi(
             jour = jourChoisi,
-            lu = semaines[premierJourChoisi]?.jour(jourChoisi),
+            lignes = lu?.lignes,
+            minutes = lu?.minutes ?: 0,
             passe = jourChoisi < aujourdHui,
             agendas = agendas,
             prochain = prochain,
@@ -271,6 +277,22 @@ private fun CarteSemaine(
     }
 }
 
+/**
+ * Ce que le lecteur d'écran dit d'un jour des vues Semaine et Mois : « mercredi 17 juin,
+ * aujourd'hui, 4 événements ». [nombre] est absent tant que la période n'est pas lue.
+ */
+@Composable
+internal fun decrireLeJour(jour: LocalDate, aujourdHui: Boolean, nombre: Int?, ecriture: Ecriture): String =
+    listOfNotNull(
+        jour.format(ecriture.jourEtMois),
+        if (aujourdHui) stringResource(R.string.dit_aujourd_hui) else null,
+        when (nombre) {
+            null -> null
+            0 -> stringResource(R.string.dit_rien_de_prevu)
+            else -> pluralStringResource(R.plurals.dit_evenements, nombre, nombre)
+        },
+    ).joinToString(", ")
+
 /** « mer. » et « 17 » au-dessus d'une colonne, avec un trait de couleur par événement « Journée ». */
 @Composable
 private fun DateDeSemaine(
@@ -284,16 +306,7 @@ private fun DateDeSemaine(
     modifier: Modifier = Modifier,
 ) {
     val c = Kit.couleurs
-    val nombre = lu?.lignes?.size
-    val dit = listOfNotNull(
-        jour.format(ecriture.jourEtMois),
-        if (aujourdHui) stringResource(R.string.dit_aujourd_hui) else null,
-        when (nombre) {
-            null -> null
-            0 -> stringResource(R.string.dit_rien_de_prevu)
-            else -> pluralStringResource(R.plurals.dit_evenements, nombre, nombre)
-        },
-    ).joinToString(", ")
+    val dit = decrireLeJour(jour, aujourdHui, lu?.lignes?.size, ecriture)
     Column(
         modifier.clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = dit; selected = choisi }
@@ -431,14 +444,18 @@ private fun Grille(
 }
 
 /**
- * Sous la carte : « Mercredi 17 juin · 4 événements · 3 h 30 », puis la liste du jour choisi.
- * Un jour sans événement (maquette 24) : « Rien de prévu ce jour-là. », le prochain événement
- * s'il y en a un, et le bouton « Ajouter un événement ».
+ * Sous la carte des vues Semaine et Mois : « Mercredi 17 juin · 4 événements · 3 h 30 », puis la
+ * liste du jour choisi. Un jour sans événement (maquettes 24 et 25) : « Rien de prévu ce
+ * jour-là. », le prochain événement s'il y en a un, et le bouton « Ajouter un événement ».
+ *
+ * [lignes] est absent tant que la période n'est pas lue. [minutes] : le temps occupé, écrit après
+ * le nombre d'événements dans la vue Semaine ; la vue Mois ne l'écrit pas et donne 0.
  */
 @Composable
-private fun JourChoisi(
+internal fun JourChoisi(
     jour: LocalDate,
-    lu: JourSemaine?,
+    lignes: List<LigneAgenda>?,
+    minutes: Int,
     passe: Boolean,
     agendas: Map<Long, AgendaAffiche>,
     prochain: LigneAgenda?,
@@ -447,20 +464,20 @@ private fun JourChoisi(
     onAjouter: () -> Unit,
 ) {
     val c = Kit.couleurs
-    val nombre = lu?.lignes?.size ?: 0
+    val nombre = lignes?.size ?: 0
     val resume = listOfNotNull(
         ecriture.enTete(jour.format(ecriture.jourEtMois)),
         if (nombre > 0) pluralStringResource(R.plurals.dit_evenements, nombre, nombre) else null,
-        if (lu != null && lu.minutes > 0) ecrireDuree(lu.minutes.toLong()) else null,
+        if (minutes > 0) ecrireDuree(minutes.toLong()) else null,
     ).joinToString(" · ")
     Text(
         resume, fontSize = 14.sp, lineHeight = 18.sp, color = c.texteSecondaire,
         modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 3.dp).semantics { heading() },
     )
-    if (lu == null) return // La semaine n'est pas encore lue : rien à affirmer sur ce jour.
+    if (lignes == null) return // La période n'est pas encore lue : rien à affirmer sur ce jour.
 
     if (nombre > 0) {
-        lu.lignes.forEach { ligne ->
+        lignes.forEach { ligne ->
             LigneDeSemaine(ligne, agendas, passe, ecriture, onEvenement)
         }
         return

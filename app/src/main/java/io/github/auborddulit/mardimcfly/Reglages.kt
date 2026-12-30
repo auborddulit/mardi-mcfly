@@ -10,4 +10,12 @@ class Reglages(context: Context) {
     var premierLancementVu: Boolean
         get() = prefs.getBoolean("premier_lancement_vu", false)
         set(valeur) = prefs.edit().putBoolean("premier_lancement_vu", valeur).apply()
+
+    /**
+     * La dernière vue utilisée (« AGENDA », « SEMAINE » ou « MOIS ») : l'app se rouvre dessus.
+     * Absente tant qu'aucun onglet n'a été touché.
+     */
+    var derniereVue: String?
+        get() = prefs.getString("derniere_vue", null)
+        set(valeur) = prefs.edit().putString("derniere_vue", valeur).apply()
 }

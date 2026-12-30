@@ -20,6 +20,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.mardimcfly.ecran.EcranAccueil
 import io.github.auborddulit.mardimcfly.ecran.EcranPremierLancement
+import io.github.auborddulit.mardimcfly.ecran.Onglet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
@@ -75,13 +76,18 @@ class MainActivity : ComponentActivity() {
                         etat = modele.etat,
                         instant = instant,
                         semaines = modele.semaines,
+                        mois = modele.lesMois,
                         prochain = modele.prochain,
                         onVoirSemaine = modele::voirSemaine,
+                        onVoirMois = modele::voirMois,
                         onJourVide = modele::chercherLeProchain,
+                        onOngletChoisi = { reglages.derniereVue = it.name },
                         onOuvrirLesReglages = ::ouvrirLesReglagesDuTelephone,
                         onRecharger = { modele.recharger() },
                         onVoirPlusTot = modele::voirPlusTot,
                         onVoirPlusTard = modele::voirPlusTard,
+                        // L'app se rouvre sur la dernière vue utilisée ; la toute première fois, sur Agenda.
+                        ongletDeDepart = Onglet.entries.firstOrNull { it.name == reglages.derniereVue } ?: Onglet.AGENDA,
                     )
                 }
             }
