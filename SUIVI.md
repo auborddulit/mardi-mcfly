@@ -38,6 +38,12 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
 - Chercher et « Agendas affichés » : maquettes validées (`08`, `09`).
 - Premier lancement, permission refusée, agenda vide, aucun agenda : maquettes
   validées (`10` à `13`). Les deux dernières n'existent qu'en clair.
+- « À propos », notification de rappel, demande des notifications, recherche
+  sans résultat, « Agendas affichés » en couleurs des agendas : maquettes
+  validées (`14` à `18`). Tous les écrans de l'étape 1 sont maquettés.
+- Notification de rappel : deux boutons, « Rappeler dans 24 h » et « Vu ».
+- La demande des notifications est une carte en haut de l'accueil, pas une
+  question au premier lancement.
 - Cases de choix : la petite taille de l'image du guide fait foi (32 de haut),
   pas celle du kit programmé (44).
 
@@ -45,13 +51,12 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
 - Le kit programmé ne suit pas l'image du guide pour les cases de choix et
   les pastilles de couleur d'accent : à corriger dans le dépôt du kit, par une
   demande de fusion à part (elle touche les autres apps).
+- « Rappeler dans 24 h » : pour un rappel donné 10 minutes avant, le second
+  rappel arrive le lendemain, après l'événement. À confirmer.
 - « Premier jour de la semaine » : garder Samedi, ou seulement Lundi et
   Dimanche ?
 - La barre d'onglets du bas n'existe pas dans le kit : l'y ajouter, ou la
   garder propre à Mardi McFly ?
-- Les écrans sans maquette : recherche sans résultat, « Agendas affichés » en
-  mode « Des agendas », « À propos », notification de rappel. À maquetter et à faire
-  valider avant de les coder.
 - Le mode « Des agendas » en thème sombre n'est pas maquetté.
 - Création d'un événement : quelles répétitions proposer (chaque jour, chaque
   semaine, chaque mois, chaque année, ou plus fin) ?
