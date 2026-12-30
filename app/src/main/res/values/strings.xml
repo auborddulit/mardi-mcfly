@@ -234,4 +234,74 @@
     <string name="dit_ouvrir_dans_le_navigateur">open in the browser</string>
     <string name="dit_deplier">expand</string>
     <string name="dit_replier">collapse</string>
+
+    <!-- Event form (mockups 07 and 35 to 43) -->
+    <string name="nouvel_evenement">New event</string>
+    <string name="modifier_l_evenement">Edit event</string>
+    <string name="champ_titre">Title</string>
+    <string name="exemple_titre">Add a title</string>
+    <string name="toute_la_journee">All day</string>
+    <string name="champ_debut">Start</string>
+    <string name="champ_fin">End</string>
+    <string name="champ_heure">Time</string>
+    <string name="champ_lieu">Location</string>
+    <string name="exemple_lieu">Add a location</string>
+    <string name="ligne_agenda">Calendar</string>
+    <string name="ligne_rappel">Reminder</string>
+    <string name="ligne_repetition">Repeat</string>
+    <string name="jamais">Never</string>
+    <string name="champ_note">Note</string>
+    <string name="exemple_note">Add a note</string>
+    <string name="enregistrer">Save</string>
+    <string name="fin_avant_debut">The end is before the start.</string>
+    <string name="choisir">Choose</string>
+    <string name="heure_de_debut">Start time</string>
+    <string name="heure_de_fin">End time</string>
+    <string name="mois_precedent">Previous month</string>
+    <string name="mois_suivant">Next month</string>
+    <string name="agendas_pas_proposes">Hidden and read-only calendars are not offered.</string>
+    <string name="agenda_ne_change_pas">An event can\'t change calendar. To put it elsewhere, duplicate it.</string>
+    <string name="rappels">Reminders</string>
+    <string name="aucun_rappel">None</string>
+    <plurals name="n_rappels">
+        <item quantity="one">%d reminder</item>
+        <item quantity="other">%d reminders</item>
+    </plurals>
+    <string name="autre">Other…</string>
+    <string name="autre_rappel">Other reminder</string>
+    <string name="unite_minutes">Minutes</string>
+    <string name="unite_heures">Hours</string>
+    <string name="unite_jours">Days</string>
+    <string name="unite_semaines">Weeks</string>
+    <string name="dit_delai">Delay</string>
+    <string name="rappel_sonnera_avant">The reminder will ring %1$s the start.</string>
+    <string name="rappel_sonnera_a_l_heure">The reminder will ring at the start time.</string>
+    <string name="rappel_sonnera_journee">Reminder: %1$s.</string>
+    <string name="rappel_le_jour_meme">On the day at %1$s</string>
+    <string name="rappel_la_veille">The day before at %1$s</string>
+    <plurals name="rappel_jours_avant_a">
+        <item quantity="one">%1$d day before at %2$s</item>
+        <item quantity="other">%1$d days before at %2$s</item>
+    </plurals>
+    <plurals name="rappel_semaines_avant_a">
+        <item quantity="one">%1$d week before at %2$s</item>
+        <item quantity="other">%1$d weeks before at %2$s</item>
+    </plurals>
+    <string name="quitter_titre">Leave without saving?</string>
+    <string name="quitter_texte">What you just entered will be lost.</string>
+    <string name="quitter">Leave</string>
+    <string name="dit_champ_et_valeur">%1$s, %2$s</string>
+
+    <!-- Delete, share, and what the app announces after a write (mockup 44) -->
+    <string name="supprimer_titre">Delete this event?</string>
+    <string name="supprimer_texte_synchronise">“%1$s” will be erased from the %2$s calendar, on this phone and everywhere this calendar is synced.</string>
+    <string name="supprimer_texte_local">“%1$s” will be erased from the %2$s calendar.</string>
+    <string name="supprimer_sans_titre_synchronise">This event will be erased from the %1$s calendar, on this phone and everywhere this calendar is synced.</string>
+    <string name="supprimer_sans_titre_local">This event will be erased from the %1$s calendar.</string>
+    <string name="evenement_enregistre">Event saved.</string>
+    <string name="evenement_supprime">Event deleted.</string>
+    <string name="evenement_pas_enregistre">The event could not be saved. Check that the app can access your calendars, then try again.</string>
+    <string name="evenement_pas_supprime">The event could not be deleted. Check that the app can access your calendars, then try again.</string>
+    <string name="aucun_agenda_ou_ecrire">No displayed calendar accepts new events. Display one in the settings.</string>
+    <string name="aucune_app_pour_partager">No app to share this event.</string>
 </resources>

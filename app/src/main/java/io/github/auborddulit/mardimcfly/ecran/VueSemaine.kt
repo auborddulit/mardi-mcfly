@@ -63,6 +63,7 @@ import io.github.auborddulit.mardimcfly.calcul.GRILLE_FIN
 import io.github.auborddulit.mardimcfly.calcul.JourSemaine
 import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
 import io.github.auborddulit.mardimcfly.calcul.PlageHoraire
+import io.github.auborddulit.mardimcfly.calcul.heureTouchee
 import io.github.auborddulit.mardimcfly.calcul.Semaine
 import io.github.auborddulit.mardimcfly.calcul.numeroDeSemaine
 import io.github.auborddulit.mardimcfly.calcul.premierJourDeLaSemaine
@@ -385,12 +386,7 @@ private fun Grille(
             fun jourEn(x: Float) = jours[(x / (size.width / 7f)).toInt().coerceIn(0, 6)]
             detectTapGestures(
                 onTap = { toucher(jourEn(it.x)) },
-                onLongPress = {
-                    // L'heure touchée, arrondie à la demi-heure la plus proche.
-                    val minutes = heures.debut * 60 + it.y / size.height * heures.heures * 60
-                    val demiHeures = (minutes / 30f + 0.5f).toInt().coerceIn(0, 47)
-                    appuyerLongtemps(jourEn(it.x), LocalTime.of(demiHeures / 2, demiHeures % 2 * 30))
-                },
+                onLongPress = { appuyerLongtemps(jourEn(it.x), heures.heureTouchee(it.y / size.height)) },
             )
         },
     ) {

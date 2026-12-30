@@ -220,4 +220,74 @@
     <string name="dit_ouvrir_dans_le_navigateur">ouvrir dans le navigateur</string>
     <string name="dit_deplier">déplier</string>
     <string name="dit_replier">replier</string>
+
+    <!-- Formulaire d'un événement (maquettes 07 et 35 à 43) -->
+    <string name="nouvel_evenement">Nouvel événement</string>
+    <string name="modifier_l_evenement">Modifier l\'événement</string>
+    <string name="champ_titre">Titre</string>
+    <string name="exemple_titre">Ajoute un titre</string>
+    <string name="toute_la_journee">Toute la journée</string>
+    <string name="champ_debut">Début</string>
+    <string name="champ_fin">Fin</string>
+    <string name="champ_heure">Heure</string>
+    <string name="champ_lieu">Lieu</string>
+    <string name="exemple_lieu">Ajoute un lieu</string>
+    <string name="ligne_agenda">Agenda</string>
+    <string name="ligne_rappel">Rappel</string>
+    <string name="ligne_repetition">Répétition</string>
+    <string name="jamais">Jamais</string>
+    <string name="champ_note">Note</string>
+    <string name="exemple_note">Ajoute une note</string>
+    <string name="enregistrer">Enregistrer</string>
+    <string name="fin_avant_debut">La fin est avant le début.</string>
+    <string name="choisir">Choisir</string>
+    <string name="heure_de_debut">Heure de début</string>
+    <string name="heure_de_fin">Heure de fin</string>
+    <string name="mois_precedent">Mois précédent</string>
+    <string name="mois_suivant">Mois suivant</string>
+    <string name="agendas_pas_proposes">Les agendas cachés ou en lecture seule ne sont pas proposés.</string>
+    <string name="agenda_ne_change_pas">Un événement ne change pas d\'agenda. Pour le mettre ailleurs, duplique-le.</string>
+    <string name="rappels">Rappels</string>
+    <string name="aucun_rappel">Aucun</string>
+    <plurals name="n_rappels">
+        <item quantity="one">%d rappel</item>
+        <item quantity="other">%d rappels</item>
+    </plurals>
+    <string name="autre">Autre…</string>
+    <string name="autre_rappel">Autre rappel</string>
+    <string name="unite_minutes">Minutes</string>
+    <string name="unite_heures">Heures</string>
+    <string name="unite_jours">Jours</string>
+    <string name="unite_semaines">Semaines</string>
+    <string name="dit_delai">Délai</string>
+    <string name="rappel_sonnera_avant">Le rappel sonnera %1$s le début.</string>
+    <string name="rappel_sonnera_a_l_heure">Le rappel sonnera à l\'heure du début.</string>
+    <string name="rappel_sonnera_journee">Rappel : %1$s.</string>
+    <string name="rappel_le_jour_meme">Le jour même à %1$s</string>
+    <string name="rappel_la_veille">La veille à %1$s</string>
+    <plurals name="rappel_jours_avant_a">
+        <item quantity="one">%1$d jour avant à %2$s</item>
+        <item quantity="other">%1$d jours avant à %2$s</item>
+    </plurals>
+    <plurals name="rappel_semaines_avant_a">
+        <item quantity="one">%1$d semaine avant à %2$s</item>
+        <item quantity="other">%1$d semaines avant à %2$s</item>
+    </plurals>
+    <string name="quitter_titre">Quitter sans enregistrer ?</string>
+    <string name="quitter_texte">Ce que tu viens de saisir sera perdu.</string>
+    <string name="quitter">Quitter</string>
+    <string name="dit_champ_et_valeur">%1$s, %2$s</string>
+
+    <!-- Supprimer, partager, et ce que l'app annonce après une écriture (maquette 44) -->
+    <string name="supprimer_titre">Supprimer cet événement ?</string>
+    <string name="supprimer_texte_synchronise">« %1$s » sera effacé de l\'agenda %2$s, sur ce téléphone et partout où cet agenda est synchronisé.</string>
+    <string name="supprimer_texte_local">« %1$s » sera effacé de l\'agenda %2$s.</string>
+    <string name="supprimer_sans_titre_synchronise">Cet événement sera effacé de l\'agenda %1$s, sur ce téléphone et partout où cet agenda est synchronisé.</string>
+    <string name="supprimer_sans_titre_local">Cet événement sera effacé de l\'agenda %1$s.</string>
+    <string name="evenement_enregistre">Événement enregistré.</string>
+    <string name="evenement_supprime">Événement supprimé.</string>
+    <string name="evenement_pas_enregistre">L\'événement n\'a pas pu être enregistré. Vérifie que l\'app a accès aux agendas, puis réessaie.</string>
+    <string name="evenement_pas_supprime">L\'événement n\'a pas pu être supprimé. Vérifie que l\'app a accès aux agendas, puis réessaie.</string>
+    <string name="aucun_agenda_ou_ecrire">Aucun agenda affiché n\'accepte de nouveaux événements. Affiches-en un dans les réglages.</string>
+    <string name="aucune_app_pour_partager">Aucune app pour partager cet événement.</string>
 </resources>

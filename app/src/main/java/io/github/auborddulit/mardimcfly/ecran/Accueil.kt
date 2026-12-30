@@ -56,6 +56,7 @@ import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.YearMonth
 import io.github.auborddulit.kit.base.R as KitR
 
@@ -63,9 +64,13 @@ import io.github.auborddulit.kit.base.R as KitR
  * L'accueil : l'en-tête de la vue en haut, la barre d'onglets en bas ; entre les deux, la vue
  * Agenda, Semaine ou Mois, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
  *
- * La loupe, « + Ajouter » et l'appui long sur la mini-grille ne mènent encore
- * nulle part : ils affichent le bandeau « Pas encore disponible » (maquette 21). Un appui sur un
- * événement l'ouvre ([onEvenement]).
+ * La loupe ne mène encore nulle part : elle affiche le bandeau « Pas encore disponible »
+ * (maquette 21). Un appui sur un événement l'ouvre ([onEvenement]). « + Ajouter », le bouton
+ * « Ajouter un événement » d'un jour vide et l'appui long sur la mini-grille ouvrent le
+ * formulaire ([onAjouter]) : le jour, et l'heure touchée s'il y en a une.
+ *
+ * [annonce] : ce que l'app vient de faire (« Événement enregistré. »), dit par un bandeau.
+ * [jourDemande] : le jour à sélectionner, celui de l'événement qui vient d'être créé.
  *
  * [semaines] et [onVoirSemaine] servent la vue Semaine, [mois] et [onVoirMois] la vue Mois ;
  * [prochain] et [onJourVide] servent les deux. L'accueil s'ouvre sur [ongletDeDepart] et prévient
@@ -91,6 +96,11 @@ fun EcranAccueil(
     ongletDeDepart: Onglet = Onglet.AGENDA,
     jourDeDepart: LocalDate = instant.toLocalDate(),
     debutDeSemaine: DayOfWeek = DayOfWeek.MONDAY,
+    onAjouter: (LocalDate, LocalTime?) -> Unit = { _, _ -> },
+    annonce: String? = null,
+    onAnnonceVue: () -> Unit = {},
+    jourDemande: LocalDate? = null,
+    onJourDemandeVu: () -> Unit = {},
 ) {
     val c = Kit.couleurs
     val bandeaux = remember { SnackbarHostState() }
@@ -116,6 +126,22 @@ fun EcranAccueil(
     val aujourdHui = instant.toLocalDate()
     var jourChoisiEnJours by rememberSaveable { mutableLongStateOf(jourDeDepart.toEpochDay()) }
     val jourChoisi = LocalDate.ofEpochDay(jourChoisiEnJours)
+    LaunchedEffect(jourDemande) {
+        if (jourDemande != null) {
+            jourChoisiEnJours = jourDemande.toEpochDay()
+            onJourDemandeVu()
+        }
+    }
+    LaunchedEffect(annonce) {
+        if (annonce != null) {
+            onAnnonceVue()
+            // Le bandeau vit plus longtemps que cet effet, qui s'arrête dès que l'annonce est notée comme vue.
+            portee.launch {
+                bandeaux.currentSnackbarData?.dismiss()
+                bandeaux.showSnackbar(annonce)
+            }
+        }
+    }
     val lignesDuJourChoisi = when (onglet) {
         Onglet.SEMAINE -> semaines[premierJourDeLaSemaine(jourChoisi, debutDeSemaine)]?.jour(jourChoisi)?.lignes
         Onglet.MOIS -> mois[YearMonth.from(jourChoisi)]?.jour(jourChoisi)?.lignes
@@ -168,7 +194,10 @@ fun EcranAccueil(
         },
         floatingActionButton = {
             // Pas de « + Ajouter » sans accès ni sans agenda : il n'y aurait nulle part où écrire.
-            if (etat is EtatAccueil.Pret) BoutonFlottant(stringResource(R.string.ajouter), onClick = direPasEncore)
+            if (etat is EtatAccueil.Pret) {
+                // Depuis Agenda, le nouvel événement est pour aujourd'hui ; depuis Semaine ou Mois, pour le jour choisi.
+                BoutonFlottant(stringResource(R.string.ajouter), onClick = { onAjouter(if (onglet == Onglet.AGENDA) aujourdHui else jourChoisi, null) })
+            }
         },
         snackbarHost = { SnackbarHost(bandeaux) { Bandeau(it.visuals.message) } },
     ) { marges ->
@@ -199,7 +228,7 @@ fun EcranAccueil(
                         onVoirMois = onVoirMois,
                         onOuvrirSemaine = { changerDOnglet(Onglet.SEMAINE) },
                         onEvenement = onEvenement,
-                        onAjouter = direPasEncore,
+                        onAjouter = { onAjouter(jourChoisi, null) },
                     )
                 } else if (onglet == Onglet.SEMAINE) {
                     VueSemaine(
@@ -212,8 +241,8 @@ fun EcranAccueil(
                         onJour = { jourChoisiEnJours = it.toEpochDay() },
                         onVoirSemaine = onVoirSemaine,
                         onEvenement = onEvenement,
-                        onAjouter = direPasEncore,
-                        onAppuiLong = { _, _ -> direPasEncore() },
+                        onAjouter = { onAjouter(jourChoisi, null) },
+                        onAppuiLong = { jour, heure -> onAjouter(jour, heure) },
                     )
                 } else if (listeVisible) {
                     // À l'ouverture, aujourd'hui est en haut ; les jours passés sont au-dessus.

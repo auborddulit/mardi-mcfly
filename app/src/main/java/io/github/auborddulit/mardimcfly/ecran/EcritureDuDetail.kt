@@ -98,14 +98,18 @@ internal fun ecrireDureeDuDetail(d: DureeEcrite, textes: Resources): String = wh
 /** Un rappel : « À l'heure », « 10 min avant », « 1 h avant », « 1 jour avant » ; « 10 min après » s'il sonne après le début. */
 internal fun ecrireRappel(minutes: Int, textes: Resources): String {
     if (minutes == 0) return textes.getString(R.string.rappel_a_l_heure)
+    return textes.getString(if (minutes > 0) R.string.rappel_avant else R.string.rappel_apres, ecrireDelai(minutes, textes))
+}
+
+/** Le délai d'un rappel, sans « avant » ni « après » : « 30 min », « 1 h », « 2 jours ». */
+internal fun ecrireDelai(minutes: Int, textes: Resources): String {
     val ecart = kotlin.math.abs(minutes.toLong())
-    val delai = if (ecart % MINUTES_DANS_UN_JOUR == 0L) {
+    return if (ecart % MINUTES_DANS_UN_JOUR == 0L) {
         val jours = (ecart / MINUTES_DANS_UN_JOUR).toInt()
         textes.getQuantityString(R.plurals.duree_jours, jours, jours)
     } else {
         ecrireDuree(ecart, textes)
     }
-    return textes.getString(if (minutes > 0) R.string.rappel_avant else R.string.rappel_apres, delai)
 }
 
 private const val MINUTES_DANS_UN_JOUR = 24 * 60L

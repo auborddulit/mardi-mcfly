@@ -232,7 +232,7 @@ private fun LigneDAgenda(
 
 /** L'interrupteur du kit, tel que le dessine `LigneInterrupteur`. Il ne se touche pas seul : c'est sa ligne qui se touche. */
 @Composable
-private fun Interrupteur(coche: Boolean, modifier: Modifier = Modifier) {
+internal fun Interrupteur(coche: Boolean, modifier: Modifier = Modifier) {
     val c = Kit.couleurs
     Switch(
         checked = coche, onCheckedChange = null, modifier = modifier,
