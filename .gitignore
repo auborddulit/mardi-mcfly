@@ -7,3 +7,6 @@ local.properties
 *.apk
 *.keystore
 *.jks
+# La clé d'essai est publique exprès : elle signe les APK d'essai (« ….mardimcfly.dev »),
+# jamais la vraie app. La vraie clé vit dans les Secrets GitHub, jamais dans le dépôt.
+!keystore/essai.keystore

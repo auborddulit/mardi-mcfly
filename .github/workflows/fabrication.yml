@@ -1,0 +1,39 @@
+# Fabrication de Mardi McFly : la fabrication commune du kit graphisme (guide de style, § 13).
+# - Demande de fusion : essais + APK d'essai (artefact « apk-essai »), sans la vraie clé.
+# - Fusion dans main : APK signé, publié en vX.Y.N et sous « latest ».
+# Le nom de ce fichier ne change pas : le numéro de fabrication (N, et le versionCode) continue.
+name: Fabrication
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: fabrication-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    permissions:
+      contents: write # seul le travail « Publication » écrit, sans voir la clé
+    uses: auborddulit/kit-graphisme-app/.github/workflows/fabriquer-apk.yml@main
+    with:
+      nom: Mardi McFly
+      fichier: MardiMcFly.apk
+      essais: testDebugUnitTest # les outils récents ne lancent les essais que sur la variante « debug »
+      java: "21" # comme l'essai « outils récents » du kit
+      signature: |
+        KEYSTORE_FILE=fichier
+        KEYSTORE_PASSWORD=mot-de-passe
+        KEY_ALIAS=alias
+        KEY_PASSWORD=mot-de-passe-cle
+    secrets:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
