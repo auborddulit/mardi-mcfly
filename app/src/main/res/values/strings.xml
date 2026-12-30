@@ -168,6 +168,47 @@
     </plurals>
     <string name="repet_particuliere">Custom repeat, created in another app</string>
 
+    <!-- Réglages -->
+    <string name="section_agendas">Calendars</string>
+    <string name="agendas_affiches">Calendars shown</string>
+    <string name="n_sur_m">%1$d of %2$d</string>
+    <string name="couleurs_des_evenements">Event colours</string>
+    <string name="couleurs_de_l_app">App</string>
+    <string name="couleurs_des_agendas">Calendars</string>
+    <string name="couleurs_aide">“App” puts each calendar in one of the app\'s six colours. “Calendars” uses the colour chosen in each calendar.</string>
+    <string name="section_affichage">Display</string>
+    <string name="premier_jour_de_la_semaine">First day of the week</string>
+    <string name="lundi">Monday</string>
+    <string name="dimanche">Sunday</string>
+    <string name="pied_de_version">%1$s %2$s · GPL-3.0</string>
+
+    <!-- Agendas affichés -->
+    <string name="sur_le_telephone">On the phone</string>
+    <string name="accent_et_lecture_seule">%1$s · read-only</string>
+    <string name="lecture_seule_seule">Read-only</string>
+    <string name="agendas_aide_app">Tap a calendar to change its colour. A calendar that is switched off stays on your phone: its events are hidden here and in other calendar apps, and its reminders no longer go off.</string>
+    <string name="agendas_aide_agendas">The colours are those of your calendars. To pick them among the app\'s, set “Event colours” to “App”. A calendar that is switched off stays on your phone: its events are hidden here and in other calendar apps, and its reminders no longer go off.</string>
+    <string name="changement_pas_enregistre">This change could not be saved.</string>
+
+    <!-- Noms propres : les mêmes dans toutes les langues -->
+    <string name="langue_francais" translatable="false">Français</string>
+    <string name="langue_anglais" translatable="false">English</string>
+    <string name="licence_gpl" translatable="false">GPL-3.0</string>
+    <string name="github" translatable="false">GitHub</string>
+    <string name="auteur" translatable="false">auborddulit</string>
+    <string name="bibliotheque_compose" translatable="false">Jetpack Compose</string>
+    <string name="bibliotheque_activity" translatable="false">AndroidX Activity</string>
+    <string name="licence_apache" translatable="false">Apache-2.0</string>
+    <string name="licence_mit" translatable="false">MIT</string>
+
+    <!-- À propos -->
+    <string name="rien">Nothing</string>
+    <string name="pas_d_acces_a_internet">The app has no Internet access.</string>
+    <string name="credit_police">Outfit typeface, under the OFL licence</string>
+    <string name="bibliotheque_material">Material 3 for Compose</string>
+    <string name="bibliotheque_kotlin">Kotlin standard library</string>
+    <string name="bibliotheque_kit">Kit graphisme</string>
+
     <!-- Pour le lecteur d'écran -->
     <string name="dit_aujourd_hui">today</string>
     <plurals name="dit_evenements">
@@ -187,4 +228,10 @@
     <string name="dit_note">Note</string>
     <string name="dit_ouvrir_dans_les_cartes">open in a maps app</string>
     <string name="dit_ouvrir_le_lien">open the link</string>
+    <string name="dit_changer_la_couleur">change the colour</string>
+    <string name="dit_couleur_de">Colour of %1$s</string>
+    <string name="dit_afficher">Show %1$s</string>
+    <string name="dit_ouvrir_dans_le_navigateur">open in the browser</string>
+    <string name="dit_deplier">expand</string>
+    <string name="dit_replier">collapse</string>
 </resources>

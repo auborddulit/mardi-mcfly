@@ -48,6 +48,16 @@ class SemaineTest {
         assertEquals(jour(22), premierJourDeLaSemaine(jour(22)))
     }
 
+    @Test fun `une semaine qui commence le dimanche porte le numero de son lundi`() {
+        // Du dimanche 14 au samedi 20 juin 2026 : le lundi 15 est en semaine 25.
+        assertEquals(25, numeroDeSemaine(jour(14)))
+        assertEquals(26, numeroDeSemaine(jour(21)))
+        // Autour du nouvel an : le dimanche 27 décembre 2026 ouvre la semaine 53, le dimanche 3 janvier 2027 la semaine 1.
+        assertEquals(53, numeroDeSemaine(LocalDate.of(2026, 12, 27)))
+        assertEquals(1, numeroDeSemaine(LocalDate.of(2027, 1, 3)))
+        assertEquals(1, numeroDeSemaine(LocalDate.of(2025, 12, 28)))
+    }
+
     @Test fun `avec le dimanche en premier, la semaine du mercredi 17 commence le dimanche 14`() {
         assertEquals(jour(14), premierJourDeLaSemaine(jour(17), DayOfWeek.SUNDAY))
         assertEquals(jour(21), premierJourDeLaSemaine(jour(21), DayOfWeek.SUNDAY))

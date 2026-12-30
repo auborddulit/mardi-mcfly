@@ -165,6 +165,36 @@
     </plurals>
     <string name="repet_particuliere">Répétition particulière, créée dans une autre app</string>
 
+    <!-- Réglages -->
+    <string name="section_agendas">Agendas</string>
+    <string name="agendas_affiches">Agendas affichés</string>
+    <string name="n_sur_m">%1$d sur %2$d</string>
+    <string name="couleurs_des_evenements">Couleurs des événements</string>
+    <string name="couleurs_de_l_app">De l\'app</string>
+    <string name="couleurs_des_agendas">Des agendas</string>
+    <string name="couleurs_aide">«\u00A0De l\'app\u00A0» range chaque agenda dans l\'une des six couleurs de l\'app. «\u00A0Des agendas\u00A0» reprend la couleur choisie dans chaque agenda.</string>
+    <string name="section_affichage">Affichage</string>
+    <string name="premier_jour_de_la_semaine">Premier jour de la semaine</string>
+    <string name="lundi">Lundi</string>
+    <string name="dimanche">Dimanche</string>
+    <string name="pied_de_version">%1$s %2$s · GPL-3.0</string>
+
+    <!-- Agendas affichés -->
+    <string name="sur_le_telephone">Sur le téléphone</string>
+    <string name="accent_et_lecture_seule">%1$s · lecture seule</string>
+    <string name="lecture_seule_seule">Lecture seule</string>
+    <string name="agendas_aide_app">Touche un agenda pour changer sa couleur. Un agenda éteint reste sur ton téléphone\u00A0: ses événements sont cachés ici et dans les autres apps de calendrier, et ses rappels ne sonnent plus.</string>
+    <string name="agendas_aide_agendas">Les couleurs sont celles de tes agendas. Pour les choisir parmi celles de l\'app, règle «\u00A0Couleurs des événements\u00A0» sur «\u00A0De l\'app\u00A0». Un agenda éteint reste sur ton téléphone\u00A0: ses événements sont cachés ici et dans les autres apps de calendrier, et ses rappels ne sonnent plus.</string>
+    <string name="changement_pas_enregistre">Ce changement n\'a pas pu être enregistré.</string>
+
+    <!-- À propos -->
+    <string name="rien">Rien</string>
+    <string name="pas_d_acces_a_internet">L\'app n\'a pas accès à Internet.</string>
+    <string name="credit_police">Police Outfit, sous licence OFL</string>
+    <string name="bibliotheque_material">Material 3 pour Compose</string>
+    <string name="bibliotheque_kotlin">Bibliothèque standard de Kotlin</string>
+    <string name="bibliotheque_kit">Kit graphisme</string>
+
     <!-- Pour le lecteur d'écran -->
     <string name="dit_aujourd_hui">aujourd\'hui</string>
     <plurals name="dit_evenements">
@@ -184,4 +214,10 @@
     <string name="dit_note">Note</string>
     <string name="dit_ouvrir_dans_les_cartes">ouvrir dans une app de cartes</string>
     <string name="dit_ouvrir_le_lien">ouvrir le lien</string>
+    <string name="dit_changer_la_couleur">changer la couleur</string>
+    <string name="dit_couleur_de">Couleur de %1$s</string>
+    <string name="dit_afficher">Afficher %1$s</string>
+    <string name="dit_ouvrir_dans_le_navigateur">ouvrir dans le navigateur</string>
+    <string name="dit_deplier">déplier</string>
+    <string name="dit_replier">replier</string>
 </resources>

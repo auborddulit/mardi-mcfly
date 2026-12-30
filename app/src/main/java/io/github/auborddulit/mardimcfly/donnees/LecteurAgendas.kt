@@ -19,6 +19,8 @@ data class Agenda(
     /** La case « affiché » du téléphone, commune à toutes les apps de calendrier. */
     val affiche: Boolean,
     val lectureSeule: Boolean,
+    /** Vrai pour un agenda rangé sur le téléphone seul, sans compte qui le synchronise. */
+    val local: Boolean = false,
 )
 
 /** Un invité d'un événement : son nom s'il est connu, et son adresse. L'app ne lui écrit jamais. */
@@ -70,6 +72,7 @@ class LecteurAgendas(private val context: Context) {
             CalendarContract.Calendars.CALENDAR_COLOR,
             CalendarContract.Calendars.VISIBLE,
             CalendarContract.Calendars.CALENDAR_ACCESS_LEVEL,
+            CalendarContract.Calendars.ACCOUNT_TYPE,
         )
         val curseur = try {
             context.contentResolver.query(CalendarContract.Calendars.CONTENT_URI, colonnes, null, null, null)
@@ -89,6 +92,7 @@ class LecteurAgendas(private val context: Context) {
                         couleur = c.getInt(3),
                         affiche = c.getInt(4) != 0,
                         lectureSeule = c.getInt(5) < CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR,
+                        local = c.getString(6) == CalendarContract.ACCOUNT_TYPE_LOCAL,
                     ),
                 )
             }

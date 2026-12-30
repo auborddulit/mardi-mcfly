@@ -173,7 +173,7 @@ private fun CarteMois(
 ) {
     val c = Kit.couleurs
     // La couleur d'un agenda : l'accent du kit où il est rangé.
-    val couleurs = agendas.mapValues { Kit.teintes(it.value.accent).accent }
+    val couleurs = agendas.mapValues { couleurDe(it.value) }
     val couleurInconnue = c.texteAttenue
     val semaines = semainesDuMois(mois, debutDeSemaine)
 

@@ -12,7 +12,6 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
 import io.github.auborddulit.mardimcfly.calcul.Repetition
-import io.github.auborddulit.mardimcfly.calcul.accentLePlusProche
 import io.github.auborddulit.mardimcfly.calcul.lireRepetition
 import io.github.auborddulit.mardimcfly.donnees.EvenementLu
 import io.github.auborddulit.mardimcfly.donnees.LecteurAgendas
@@ -59,6 +58,7 @@ sealed interface EtatDetail {
 /** Lit un événement pour l'écran « Événement », et le relit quand les agendas changent. */
 class ModeleDetail(app: Application) : AndroidViewModel(app) {
     private val lecteur = LecteurAgendas(app)
+    private val reglages = Reglages(app)
 
     var etat: EtatDetail by mutableStateOf(EtatDetail.Ferme)
         private set
@@ -127,7 +127,7 @@ class ModeleDetail(app: Application) : AndroidViewModel(app) {
             occurrence = Occurrence(lu.id, lu.debut, lu.fin, lu.journee, lu.titre, lu.lieu, lu.idAgenda),
             note = lu.note,
             repetition = lireRepetition(lu.regle, lu.datesEnPlus, premierJour, zone),
-            agenda = AgendaAffiche(lu.nomAgenda.ifBlank { lu.compte }, accentLePlusProche(lu.couleurAgenda, paletteDesAccents())),
+            agenda = agendaAffiche(reglages, lu.idAgenda, lu.nomAgenda, lu.compte, lu.couleurAgenda),
             compte = lu.compte,
             lectureSeule = lu.lectureSeule,
             rappels = lu.rappels,

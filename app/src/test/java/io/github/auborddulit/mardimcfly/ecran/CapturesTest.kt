@@ -112,7 +112,7 @@ class CapturesTest {
     private fun Accueil(etat: EtatAccueil) {
         EcranAccueil(
             etat, instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
         )
     }
@@ -127,7 +127,7 @@ class CapturesTest {
             etat, instant,
             semaines = mapOf(lundi15 to lue), mois = emptyMap(),
             prochain = jour to prochaineLigne(occurrences.toList(), paris, jour, LocalDate.of(2026, 6, 30)),
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.SEMAINE, jourDeDepart = jour,
         )
@@ -141,7 +141,7 @@ class CapturesTest {
             etat, instant,
             semaines = emptyMap(), mois = mapOf(affiche to mois(occurrences.toList(), paris, affiche)),
             prochain = choisi to prochaineLigne(occurrences.toList(), paris, choisi, choisi.plusDays(31)),
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.MOIS, jourDeDepart = choisi,
         )
@@ -254,7 +254,7 @@ class CapturesTest {
     private fun AccueilMoisPasLu(choisi: LocalDate) {
         EcranAccueil(
             pret(), instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.MOIS, jourDeDepart = choisi,
         )
@@ -283,6 +283,16 @@ class CapturesTest {
         val semaine = arrayOf(*semaineDeLaMaquette02, journee(fetes, "Fête de la musique", 21))
         capturer("02-semaine") { AccueilSemaine(*semaine) }
         capturer("02-semaine", sombre = true) { AccueilSemaine(*semaine) }
+    }
+
+    @Test fun `05 et 33 semaine, couleurs des agendas`() {
+        // Les couleurs d'origine des agendas fictifs, comme sur la maquette 05.
+        val origines = mapOf(travail to 0x039BE5, projet to 0x0B8043, perso to 0xF4511E, sante to 0x8E24AA, anniversaires to 0x8E24AA, fetes to 0xE4B100)
+        val enCouleurs = agendas.mapValues { (id, a) -> a.copy(couleur = origines.getValue(id)) }
+        val semaine = arrayOf(*semaineDeLaMaquette02, journee(fetes, "Fête de la musique", 21))
+        val etat = pret(*semaine).copy(agendas = enCouleurs)
+        capturer("05-semaine-couleurs-des-agendas") { AccueilSemaine(*semaine, etat = etat) }
+        capturer("33-semaine-couleurs-des-agendas", sombre = true) { AccueilSemaine(*semaine, etat = etat) }
     }
 
     @Test fun `23 semaine, chevauchements, tot et tard, plusieurs Journee`() {

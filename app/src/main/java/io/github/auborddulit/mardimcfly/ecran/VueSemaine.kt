@@ -239,7 +239,7 @@ private fun CarteSemaine(
     val jours = (0L..6L).map { premierJour.plusDays(it) }
     val heures = semaine?.heures ?: PlageHoraire(GRILLE_DEBUT, GRILLE_FIN)
     // La couleur d'un agenda : l'accent du kit où il est rangé.
-    val couleurs = agendas.mapValues { Kit.teintes(it.value.accent).accent }
+    val couleurs = agendas.mapValues { couleurDe(it.value) }
     val couleurInconnue = c.texteAttenue
 
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.carte)) {

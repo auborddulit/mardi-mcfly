@@ -13,14 +13,15 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 
 - [ ] Morceau 1 : le squelette de l'app, le premier lancement et la demande
   d'accès aux agendas, la barre d'onglets et la vue Agenda en lecture seule.
-  **Écrit (demande de fusion n° 6), à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 6), à essayer sur le téléphone.**
 - [ ] Morceau 2 : la vue Semaine, en lecture seule.
-  **Écrit, à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 7), à essayer sur le téléphone.**
 - [ ] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
-  **Écrit, à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 8), à essayer sur le téléphone.**
 - [ ] Morceau 4 : le détail d'un événement, en lecture seule.
-  **Écrit, à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 9), à essayer sur le téléphone.**
 - [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
+  **Écrit (demande de fusion n° 10), à essayer sur le téléphone.**
 - [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
   première écriture dans les agendas).
 - [ ] Morceau 7 : les répétitions, avec la maquette de « Personnaliser » à
@@ -31,7 +32,7 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   texte agrandi, première vraie version).
 
 L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
+tard. Les morceaux 1, 2, 3, 4 et 5 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -82,6 +83,22 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
   n'existe plus », avec « Retour » (`29`).
 - La flèche et le geste de retour ramènent à la vue d'où on vient, au même
   jour et au même endroit de la liste.
+
+### Ce que fait le morceau 5
+- La roue dentée de l'onglet Agenda ouvre les Réglages (`04`, `30`) :
+  « Agendas affichés », « Couleurs des événements », « Premier jour de la
+  semaine », Thème, Couleur d'accent, Langue, « À propos », puis la ligne de
+  version. Chaque changement s'applique tout de suite.
+- « Agendas affichés » (`09`, `18`) : les agendas rangés par compte, un
+  interrupteur pour afficher ou cacher chacun ; en mode « De l'app », toucher
+  un agenda déplie les six accents pour changer sa couleur.
+- « Couleurs des événements » : « De l'app » ou « Des agendas » (`05`, `33`).
+  Dans ce second mode, le nom de l'agenda s'écrit en gris.
+- « À propos » (`14`, `32`) : version, « Quoi de neuf » (`31`), ce que l'appli
+  envoie sur Internet (rien), licence, code source, auteur, bibliothèques
+  dépliées sur place, crédit de la police.
+- La loupe, « + Ajouter », le crayon et le menu ⋮ affichent encore le bandeau
+  « Pas encore disponible ».
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -223,12 +240,13 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
 - Le lieu et les adresses de sites s'ouvrent dans une autre app (cartes,
   navigateur). L'app elle-même ne va toujours pas sur Internet.
 
+- Sous le nom de l'agenda, l'écran écrit le nom du compte tel qu'il est rangé
+  dans le téléphone (souvent une adresse), puis « lecture seule » s'il y a
+  lieu. Les maquettes écrivent « Agenda Nextcloud · camille » : le nom de
+  l'app qui synchronise ne se lit qu'en regardant les autres apps installées,
+  ce que l'app ne fait pas.
+
 ### Décidé par Claude Code pour le morceau 4
-- La ligne sous le nom de l'agenda écrit le nom du compte tel qu'il est
-  rangé dans le téléphone (souvent une adresse), pas « Agenda Nextcloud ·
-  camille » comme sur les maquettes : le nom de l'app qui synchronise ne se
-  lit qu'en regardant les autres apps installées, ce que l'app ne fait pas.
-  Voir les questions en attente.
 - La date n'écrit l'année que si ce n'est pas l'année en cours : « Jeudi
   17 juin 2027 · 10:00 – 11:30 ».
 - Les délais : en jours jusqu'à 13 jours, puis en semaines entières jusqu'à
@@ -245,6 +263,46 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
 - Si l'événement ne peut pas être lu (accès retiré, panne), l'écran se
   referme et l'accueil affiche sa carte déjà validée (`11` ou `22`).
 - Les rangs s'écrivent « 1ᵉʳ », « 2ᵉ ».
+
+## Décisions prises pendant le morceau 5 (30/12/2026)
+- Maquettes ajoutées : `30` (le bas des Réglages), `31` (« Quoi de neuf »),
+  `32` (« À propos », bibliothèques dépliées), en clair seulement, et `33`
+  (Semaine avec les couleurs des agendas, en sombre).
+- « Licence » et « Code source » passent la main au navigateur du téléphone.
+  L'app elle-même ne va toujours pas sur Internet.
+- Mode « Des agendas » : une couleur qui se voit mal sur le fond est ajustée,
+  comme le veut le cahier des charges. Le jaune des « Jours fériés » est donc
+  plus foncé en thème clair que sur les maquettes `05` et `18`, dessinées
+  avant ce choix.
+- Éteindre un agenda dans « Agendas affichés » écrit la case « affiché » du
+  téléphone, commune à toutes les apps de calendrier : il disparaît aussi
+  d'Etar, et ses rappels ne sonnent plus. La phrase d'aide le dit ; elle est
+  donc plus longue que sur les maquettes `09` et `18`.
+
+### Décidé par Claude Code pour le morceau 5
+- La couleur choisie pour un agenda (ses six accents) reste dans l'app : rien
+  n'est écrit dans le téléphone pour ça.
+- Si le téléphone refuse d'afficher ou de cacher un agenda, un bandeau dit
+  « Ce changement n'a pas pu être enregistré. » et l'interrupteur reprend sa
+  place.
+- Sans accès aux agendas, sans agenda, ou si le téléphone ne répond pas,
+  « Agendas affichés » montre la même carte que l'accueil (`11`, `13`, `22`),
+  et « 4 sur 5 » n'est pas écrit dans les Réglages.
+- Les agendas d'un compte sont rangés sous le nom de ce compte tel qu'il est
+  dans le téléphone ; ceux qui n'ont pas de compte sous « Sur le téléphone ».
+- Une semaine qui commence le dimanche porte le numéro de son lundi (du
+  dimanche 14 au samedi 20 juin 2026 : semaine 25).
+- La langue : à partir d'Android 13, c'est le téléphone qui la garde (le même
+  choix se voit dans ses réglages, à la page de l'app). Sur Android 10 à 12,
+  l'app la garde elle-même.
+- « Quoi de neuf » lit `CHANGELOG.md`, copié dans l'app à chaque fabrication ;
+  seul le numéro de version est écrit en titre.
+- En mode « Des agendas », la pastille de l'agenda dans le détail d'un
+  événement est grise.
+- En anglais, le choix des couleurs s'écrit « App · Calendars ».
+- Bibliothèques citées dans « À propos » : Jetpack Compose, Material 3,
+  AndroidX Activity et Kotlin (Apache-2.0), le kit graphisme (MIT). Toutes
+  compatibles avec la GPL-3.0.
 
 ### Décidé par Claude Code, sans effet sur ce que l'utilisateur choisit
 - Les outils de fabrication sont ceux de l'essai « outils récents » du kit.
@@ -267,19 +325,15 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1, 2, 3 et 4 n'ont pas encore été essayés sur le téléphone.
-- Détail d'un événement : sous le nom de l'agenda, les maquettes écrivent
-  « Agenda Nextcloud · camille », l'app écrit le nom du compte tel qu'il est
-  dans le téléphone. Garder ainsi, ou n'écrire que « lecture seule » quand il
-  y a lieu ?
+- Les morceaux 1, 2, 3, 4 et 5 n'ont pas encore été essayés sur le téléphone.
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
-- « À propos » : le guide du kit écrit « Ce que l'appli envoie sur Internet »,
-  le cahier des charges écrit « l'app » partout ailleurs. À trancher au
-  morceau « À propos ».
+- « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
+  et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
+  des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
+  kit de changer son texte ?
 - Le guide du kit demande un ticket par changement ; aucun n'a été ouvert pour
   le morceau 1.
-- Le mode « Des agendas » en thème sombre n'est pas maquetté.
 - Rappels : tant qu'Etar reste installé, chaque rappel peut s'afficher deux
   fois. Dire à l'utilisateur comment couper ceux d'Etar, ou attendre la fin de
   l'étape 1 pour le désinstaller ?
@@ -333,6 +387,27 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
   invités, répétition), l'ouverture de l'app de cartes et du navigateur, le
   geste de retour, et la mise à jour de l'écran quand l'événement change
   pendant qu'il est ouvert, qui demandent un téléphone.
+
+## Ce qui a été vérifié (morceau 5)
+- 254 tests passent, dont 6 sur les couleurs ajustées, 4 sur la lecture du
+  journal des changements (dont le vrai `CHANGELOG.md`, dans les deux
+  langues), 1 sur le numéro d'une semaine qui commence le dimanche, 6 sur ce
+  que l'app garde de ses réglages et le rangement des agendas par compte,
+  19 qui touchent puis dessinent les vrais écrans (chaque réglage, les
+  interrupteurs, les accents dépliés, les bibliothèques, les liens, le
+  bandeau d'échec), et 1 qui dessine la Semaine avec les couleurs des
+  agendas, en clair et en sombre.
+- Un de ces tests a trouvé un défaut, corrigé dans l'écran : le bandeau
+  « Ce changement n'a pas pu être enregistré. » s'effaçait aussitôt.
+- L'APK ne demande toujours que la lecture et l'écriture des agendas.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `04`, `09`
+  (clair et sombre), `14` (clair et sombre), `18`, `05`, `30`, `31`, `32` et
+  `33`. Le titre de la première section est un peu plus bas que sur les
+  maquettes : c'est l'espacement du kit.
+- Pas vérifié : l'écriture de « agenda affiché » dans un vrai téléphone et
+  son effet dans Etar, le changement de langue, de thème et de couleur
+  d'accent sur le téléphone (dont la couleur « Système » du fond d'écran),
+  l'ouverture du navigateur, qui demandent un téléphone.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,
