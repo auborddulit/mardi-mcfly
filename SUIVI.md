@@ -13,15 +13,15 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 
 - [ ] Morceau 1 : le squelette de l'app, le premier lancement et la demande
   d'accès aux agendas, la barre d'onglets et la vue Agenda en lecture seule.
-  **Écrit (demande de fusion n° 6), à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 6), à essayer sur le téléphone.**
 - [ ] Morceau 2 : la vue Semaine, en lecture seule.
-  **Écrit, à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 7), à essayer sur le téléphone.**
 - [ ] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
-  **Écrit, à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 8), à essayer sur le téléphone.**
 - [ ] Morceau 4 : le détail d'un événement, en lecture seule.
-  **Écrit, à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 9), à essayer sur le téléphone.**
 - [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
-  **Écrit, à essayer sur le téléphone.**
+  **Écrit (demande de fusion n° 10), à essayer sur le téléphone.**
 - [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
   première écriture dans les agendas).
 - [ ] Morceau 7 : les répétitions, avec la maquette de « Personnaliser » à
