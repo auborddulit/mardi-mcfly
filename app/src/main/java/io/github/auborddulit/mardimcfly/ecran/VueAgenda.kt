@@ -301,8 +301,10 @@ internal fun LigneEvenement(
     detailImpose: String? = null,
 ) {
     val c = Kit.couleurs
-    val teintes = agenda?.let { Kit.teintes(it.accent) }
-    val couleurBarre = teintes?.accent ?: c.texteAttenue
+    val couleurBarre = agenda?.let { couleurDe(it) } ?: c.texteAttenue
+    val couleurDuNom = agenda?.let { couleurDuNomDe(it) } ?: c.texteSecondaire
+    // En mode « Des agendas », le nom de l'agenda s'écrit en gris, sans gras.
+    val nomEnGras = agenda?.couleur == null
     val o = ligne.occurrence
 
     // Colonne des heures : ce qui s'écrit en haut, ce qui s'écrit dessous, et ce qui se dit.
@@ -375,8 +377,8 @@ internal fun LigneEvenement(
                     if (detail != null && nomAgenda.isNotBlank()) append(" · ")
                     withStyle(
                         SpanStyle(
-                            fontWeight = FontWeight.Medium,
-                            color = if (passe) c.texteSecondaire else teintes?.texteDoux ?: c.texteSecondaire,
+                            fontWeight = if (nomEnGras) FontWeight.Medium else FontWeight.Normal,
+                            color = if (passe) c.texteSecondaire else couleurDuNom,
                         ),
                     ) { append(nomAgenda) }
                 },

@@ -90,6 +90,14 @@ android {
     }
 }
 
+// « Quoi de neuf » lit le journal des changements du dépôt : il est copié dans l'app à chaque fabrication.
+val copierLeJournal = tasks.register<Copy>("copierLeJournal") {
+    from(rootProject.file("CHANGELOG.md"))
+    into(layout.buildDirectory.dir("journal"))
+}
+android.sourceSets.getByName("main").assets.directories.add(layout.buildDirectory.dir("journal").get().asFile.path)
+tasks.named("preBuild") { dependsOn(copierLeJournal) }
+
 dependencies {
     // Kit graphisme commun (sous-module kit-graphisme-app/) : thème, couleurs, police Outfit, composants.
     implementation(project(":kit-compose"))

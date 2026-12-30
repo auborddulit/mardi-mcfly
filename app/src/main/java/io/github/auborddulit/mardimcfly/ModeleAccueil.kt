@@ -35,8 +35,18 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
-/** Ce que la vue affiche d'un agenda : son nom, et l'accent du kit où il est rangé. */
-data class AgendaAffiche(val nom: String, val accent: Accent)
+/**
+ * Ce que la vue affiche d'un agenda : son nom, et l'accent du kit où il est rangé. En mode
+ * « Des agendas », [couleur] est sa couleur d'origine, et c'est elle qui est dessinée.
+ */
+data class AgendaAffiche(val nom: String, val accent: Accent, val couleur: Int? = null)
+
+/** Un agenda tel que les écrans l'affichent, selon les réglages : son accent (choisi à la main ou le plus proche) et le mode de couleurs. */
+internal fun agendaAffiche(reglages: Reglages, id: Long, nom: String, compte: String, couleur: Int): AgendaAffiche = AgendaAffiche(
+    nom = nom.ifBlank { compte },
+    accent = reglages.accentDeLAgenda(id) ?: accentLePlusProche(couleur, paletteDesAccents()),
+    couleur = if (reglages.couleursDesAgendas) couleur else null,
+)
 
 /** Les six accents du kit où ranger un agenda (mode « De l'app »), avec leur couleur en thème clair. */
 internal fun paletteDesAccents(): List<Pair<Accent, Int>> =
@@ -74,6 +84,7 @@ sealed interface EtatAccueil {
  */
 class ModeleAccueil(app: Application) : AndroidViewModel(app) {
     private val lecteur = LecteurAgendas(app)
+    private val reglages = Reglages(app)
 
     var etat: EtatAccueil by mutableStateOf(EtatAccueil.Chargement)
         private set
@@ -174,13 +185,15 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
         lectureMois?.cancel()
         lectureMois = viewModelScope.launch {
             val zone = ZoneId.systemDefault()
+            val premier = reglages.premierJour
             val lus = lireOuDireLEchec {
                 // Le mois d'avant et celui d'après sont lus d'avance, pour le balayage.
                 val trois = listOf(milieu.minusMonths(1), milieu, milieu.plusMonths(1))
                 val occurrences = lecteur.occurrences(
-                    debutDeLecture(bornesDuMois(trois.first()).first, zone), finDeLecture(bornesDuMois(trois.last()).second, zone),
+                    debutDeLecture(bornesDuMois(trois.first(), premier).first, zone),
+                    finDeLecture(bornesDuMois(trois.last(), premier).second, zone),
                 )
-                trois.associateWith { mois(occurrences, zone, it) }
+                trois.associateWith { mois(occurrences, zone, it, premier) }
             }
             if (lus != null) lesMois = lus
         }
@@ -295,10 +308,7 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
                 }
             }
 
-            val palette = paletteDesAccents()
-            val affiches = agendas.associate { a ->
-                a.id to AgendaAffiche(a.nom.ifBlank { a.compte }, accentLePlusProche(a.couleur, palette))
-            }
+            val affiches = agendas.associate { a -> a.id to agendaAffiche(reglages, a.id, a.nom, a.compte, a.couleur) }
             return EtatAccueil.Pret(lus, aujourdHui, affiches, aQuelqueChoseAVenir(lus, aujourdHui)) to fin
         } catch (e: SecurityException) {
             return EtatAccueil.AccesRefuse to finDemandee

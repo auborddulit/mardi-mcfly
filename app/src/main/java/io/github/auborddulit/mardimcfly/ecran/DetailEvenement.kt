@@ -205,7 +205,7 @@ private fun TitreEtDate(detail: DetailEvenement, instant: LocalDateTime, zone: Z
     val ou = echeance(o, zone, instant)
     val duree = dureeEcrite(o, zone)
     Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp).height(IntrinsicSize.Min)) {
-        Box(Modifier.width(6.dp).fillMaxHeight().background(Kit.teintes(detail.agenda.accent).accent, RoundedCornerShape(3.dp)))
+        Box(Modifier.width(6.dp).fillMaxHeight().background(couleurDe(detail.agenda), RoundedCornerShape(3.dp)))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             // Un titre n'est jamais écrit dans la couleur de l'événement.
@@ -283,7 +283,12 @@ private fun CarteDuDetail(detail: DetailEvenement, onLieu: (String) -> Unit, onL
     lignes += {
         LigneDuDetail(Icones.Calendrier, R.string.dit_agenda) {
             // Le nom de l'agenda est toujours écrit : la couleur n'est jamais seule.
-            Pastille(detail.agenda.nom, Modifier.padding(top = 1.dp), accent = detail.agenda.accent)
+            // En mode « Des agendas », le nom de l'agenda s'écrit en gris.
+            if (detail.agenda.couleur == null) {
+                Pastille(detail.agenda.nom, Modifier.padding(top = 1.dp), accent = detail.agenda.accent)
+            } else {
+                Box(Modifier.padding(top = 1.dp)) { PastilleGrise(detail.agenda.nom) }
+            }
             val sous = listOfNotNull(
                 detail.compte.takeIf { it.isNotBlank() && it != detail.agenda.nom },
                 if (detail.lectureSeule) stringResource(R.string.lecture_seule) else null,

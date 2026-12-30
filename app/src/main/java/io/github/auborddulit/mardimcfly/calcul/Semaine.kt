@@ -4,7 +4,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
-import java.time.temporal.WeekFields
+import java.time.temporal.IsoFields
 
 // Les calculs de la vue Semaine : du code sans écran, couvert par des tests (SemaineTest).
 
@@ -18,11 +18,13 @@ fun premierJourDeLaSemaine(jour: LocalDate, premier: DayOfWeek = DayOfWeek.MONDA
     jour.with(TemporalAdjusters.previousOrSame(premier))
 
 /**
- * Le numéro de la semaine qui commence le [premierJour]. Avec le lundi, c'est le numéro habituel
- * en Europe : la semaine 1 est celle qui contient le premier jeudi de l'année.
+ * Le numéro de la semaine qui commence le [premierJour] : le numéro habituel en Europe, où la
+ * semaine 1 est celle qui contient le premier jeudi de l'année. Une semaine qui commence le
+ * dimanche porte le numéro de son lundi : du lundi au samedi, c'est le même que dans un agenda
+ * papier. Le calcul regarde donc le quatrième jour de la semaine (un jeudi ou un mercredi).
  */
 fun numeroDeSemaine(premierJour: LocalDate): Int =
-    premierJour.get(WeekFields.of(premierJour.dayOfWeek, 4).weekOfWeekBasedYear())
+    premierJour.plusDays(3).get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
 
 /**
  * La part d'un événement à heures qui tombe un jour donné, en minutes depuis minuit.

@@ -63,7 +63,7 @@ import io.github.auborddulit.kit.base.R as KitR
  * L'accueil : l'en-tête de la vue en haut, la barre d'onglets en bas ; entre les deux, la vue
  * Agenda, Semaine ou Mois, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
  *
- * La loupe, la roue dentée, « + Ajouter » et l'appui long sur la mini-grille ne mènent encore
+ * La loupe, « + Ajouter » et l'appui long sur la mini-grille ne mènent encore
  * nulle part : ils affichent le bandeau « Pas encore disponible » (maquette 21). Un appui sur un
  * événement l'ouvre ([onEvenement]).
  *
@@ -83,12 +83,14 @@ fun EcranAccueil(
     onJourVide: (LocalDate?) -> Unit,
     onOngletChoisi: (Onglet) -> Unit,
     onEvenement: (LigneAgenda) -> Unit,
+    onReglages: () -> Unit,
     onOuvrirLesReglages: () -> Unit,
     onRecharger: () -> Unit,
     onVoirPlusTot: () -> Unit,
     onVoirPlusTard: () -> Unit,
     ongletDeDepart: Onglet = Onglet.AGENDA,
     jourDeDepart: LocalDate = instant.toLocalDate(),
+    debutDeSemaine: DayOfWeek = DayOfWeek.MONDAY,
 ) {
     val c = Kit.couleurs
     val bandeaux = remember { SnackbarHostState() }
@@ -109,10 +111,9 @@ fun EcranAccueil(
     var remonter by remember { mutableIntStateOf(0) }
     val listeVisible = etat is EtatAccueil.Pret && etat.aVenir
 
-    // Vues Semaine et Mois : le jour choisi, gardé d'un onglet à l'autre. La semaine commence le lundi ;
-    // le réglage « Premier jour de la semaine » viendra avec l'écran des réglages.
+    // Vues Semaine et Mois : le jour choisi, gardé d'un onglet à l'autre. La semaine commence le
+    // lundi ou le dimanche, selon le réglage « Premier jour de la semaine » ([debutDeSemaine]).
     val aujourdHui = instant.toLocalDate()
-    val debutDeSemaine = DayOfWeek.MONDAY
     var jourChoisiEnJours by rememberSaveable { mutableLongStateOf(jourDeDepart.toEpochDay()) }
     val jourChoisi = LocalDate.ofEpochDay(jourChoisiEnJours)
     val lignesDuJourChoisi = when (onglet) {
@@ -144,7 +145,7 @@ fun EcranAccueil(
                     icone = rememberVectorPainter(Icones.jour(instant.dayOfMonth)),
                     debutNom = stringResource(R.string.nom_debut),
                     finNom = stringResource(R.string.nom_fin),
-                    onReglages = direPasEncore,
+                    onReglages = onReglages,
                     modifier = marges,
                     actions = {
                         BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), direPasEncore)
@@ -240,7 +241,7 @@ fun EcranAccueil(
 
 /** Une carte d'état du kit, en haut de l'accueil : ce qui se passe, ce que ça change, une action. */
 @Composable
-private fun CarteDEtat(titre: Int, texte: Int, action: String, onAction: () -> Unit) {
+internal fun CarteDEtat(titre: Int, texte: Int, action: String, onAction: () -> Unit) {
     CarteEtat(
         stringResource(titre),
         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp),
