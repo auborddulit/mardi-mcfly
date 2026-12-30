@@ -29,7 +29,8 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   supprimer un événement répété).
   **Fusionné le 30/12/2026 (demande n° 12), à essayer sur le téléphone.**
 - [ ] Morceau 8 : les rappels.
-  **Écrit le 30/12/2026, à fusionner puis à essayer sur le téléphone.**
+  **Demande de fusion n° 14 ouverte le 30/12/2026, à essayer sur le
+  téléphone.**
 - [ ] Morceau 9 : chercher.
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
