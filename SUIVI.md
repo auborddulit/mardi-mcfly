@@ -395,10 +395,10 @@ tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
 - Un passage déjà modifié à part se modifie et se supprime seul, sans la
   question à trois choix. Sa ligne « Répétition » montre celle de la série,
   sans flèche, et dit : « Cet événement a déjà été modifié à part. Sa
-  répétition se change depuis un autre événement de la série. » **Texte sans
-  maquette, à confirmer.**
-- Textes écrits sur le modèle de ceux des maquettes `48` et `49`, **à
-  confirmer** : « L'événement du mercredi 17 juin et tous les suivants
+  répétition se change depuis un autre événement de la série. » Texte sans
+  maquette, validé par l'utilisateur le 30/12/2026.
+- Textes écrits sur le modèle de ceux des maquettes `48` et `49`, validés
+  par l'utilisateur le 30/12/2026 : « L'événement du mercredi 17 juin et tous les suivants
   changent. Ceux d'avant restent comme avant. », « Tous les événements de la
   série changent, ceux d'avant aussi. », et les mêmes avec « seront effacés
   de l'agenda … » pour la suppression.
@@ -482,9 +482,9 @@ tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
 ## Questions en attente
 - Les morceaux 1, 2, 3, 4, 5, 6 et 7 n'ont pas encore été essayés sur le
   téléphone.
-- Morceau 7 : les textes sans maquette sont-ils bons (les conséquences de
-  « Celui-ci et les suivants » et de « Tous », la phrase d'un passage déjà
-  modifié à part) ?
+- Le travail s'est arrêté après le morceau 7, à la demande de l'utilisateur.
+  À reprendre par le morceau 8 (les rappels), puis 9 (chercher) et 10 (les
+  finitions).
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
