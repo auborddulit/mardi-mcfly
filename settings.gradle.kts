@@ -1,6 +1,10 @@
+// Où la fabrication télécharge ses outils. Maven Central répond parfois « trop de demandes » (429)
+// aux machines de GitHub : sa copie officielle hébergée par Google est donc essayée avant lui.
+// Ça ne concerne que la fabrication : rien de tout ça n'est dans l'app.
 pluginManagement {
     repositories {
         google()
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/") { name = "CopieDeMavenCentral" }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -9,6 +13,7 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        maven(url = "https://maven-central.storage-download.googleapis.com/maven2/") { name = "CopieDeMavenCentral" }
         mavenCentral()
     }
 }
