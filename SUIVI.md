@@ -9,11 +9,27 @@
 L'étape 1 reste une seule étape ; elle est livrée en plusieurs demandes de
 fusion, chacune essayable sur le téléphone.
 
+Découpage validé par l'utilisateur le 30/12/2026 :
+
 - [ ] Morceau 1 : le squelette de l'app, le premier lancement et la demande
   d'accès aux agendas, la barre d'onglets et la vue Agenda en lecture seule.
+  **Écrit (demande de fusion n° 6), à essayer sur le téléphone.**
+- [ ] Morceau 2 : la vue Semaine, en lecture seule.
   **Écrit, à essayer sur le téléphone.**
-- La suite du découpage est proposée à l'utilisateur ; elle sera notée ici
-  après son accord.
+- [ ] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
+- [ ] Morceau 4 : le détail d'un événement, en lecture seule.
+- [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
+- [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
+  première écriture dans les agendas).
+- [ ] Morceau 7 : les répétitions, avec la maquette de « Personnaliser » à
+  valider avant.
+- [ ] Morceau 8 : les rappels.
+- [ ] Morceau 9 : chercher.
+- [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
+  texte agrandi, première vraie version).
+
+L'utilisateur a demandé de continuer sans attendre son essai du morceau 1 : il
+testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -25,6 +41,16 @@ fusion, chacune essayable sur le téléphone.
   dentée, « + Ajouter » et l'appui sur un événement.
 - L'app d'essai s'installe à côté de la vraie et d'Etar : elle s'appelle
   « Mardi McFly » avec la version « 0.1.N-dev ».
+
+### Ce que fait le morceau 2
+- Vue Semaine (`02`, `23`, `24`) : l'en-tête « Juin 2026 · sem. 25 », la
+  pastille « Aujourd'hui », la carte des sept jours avec la mini-grille, puis
+  la liste du jour choisi. Lecture seule.
+- Un appui sur une date ou dans sa colonne choisit le jour. Un balayage sur la
+  carte change de semaine. « Aujourd'hui » ramène à la date du jour.
+- La loupe, « + Ajouter », « Ajouter un événement », l'appui sur un événement
+  et l'appui long sur la mini-grille affichent encore le bandeau « Pas encore
+  disponible ». L'onglet Mois aussi.
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -90,6 +116,36 @@ fusion, chacune essayable sur le téléphone.
 - Un événement sans titre s'écrit « Sans titre », en gris.
 - Maquettes ajoutées : `19` à `22`, en clair seulement.
 
+## Décisions prises pendant le morceau 2 (30/12/2026)
+- La mini-grille montre 8 h – 20 h et s'étire juste ce qu'il faut les semaines
+  où un événement commence plus tôt ou finit plus tard. La carte garde sa
+  taille. Un train de nuit de 22:00 à 07:30 donne 6 h – 24 h (`23`).
+- Deux événements en même temps sont côte à côte dans la colonne du jour.
+- Chaque événement « Journée » est un petit trait de couleur sous la date,
+  trois au plus.
+- Un jour sans événement : « Rien de prévu ce jour-là. », le prochain
+  événement s'il y en a un dans l'année qui suit, et le bouton « Ajouter un
+  événement ». Le bouton flottant « + Ajouter » reste aussi (`24`).
+- Maquettes ajoutées : `23` et `24`, en clair seulement.
+
+### Décidé par Claude Code pour le morceau 2
+- Un bloc très court se dessine sur une demi-heure, pour rester visible.
+- Un événement à heures qui dure plusieurs jours est un bloc dans chaque jour
+  (toute la colonne pour un jour du milieu) ; seuls les événements « Journée »
+  sont des traits sous la date.
+- Le temps écrit après le nombre d'événements (« 3 h 30 ») est la somme des
+  durées des événements à heures du jour.
+- Le mois écrit en haut est celui du jour choisi. Après un balayage, le même
+  jour de la semaine reste choisi.
+- Un second appui sur l'onglet Semaine ramène à aujourd'hui, comme pour Agenda.
+- Les événements d'un jour passé sont écrits en gris, comme dans l'Agenda.
+- Sans accès aux agendas, l'onglet Semaine montre la même carte d'état que
+  l'Agenda.
+- La semaine commence le lundi en attendant le réglage « Premier jour de la
+  semaine » (morceau 5). Le calcul sait déjà commencer le dimanche.
+- L'app ne retient pas encore la dernière vue utilisée : c'est prévu au
+  morceau 3.
+
 ### Décidé par Claude Code, sans effet sur ce que l'utilisateur choisit
 - Les outils de fabrication sont ceux de l'essai « outils récents » du kit.
   Le kit est épinglé sur sa version du 30/12/2026 (après sa demande de fusion
@@ -111,7 +167,7 @@ fusion, chacune essayable sur le téléphone.
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Le découpage de la suite de l'étape 1, proposé à l'utilisateur.
+- Les morceaux 1 et 2 n'ont pas encore été essayés sur le téléphone.
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
 - « À propos » : le guide du kit écrit « Ce que l'appli envoie sur Internet »,
@@ -139,6 +195,16 @@ fusion, chacune essayable sur le téléphone.
   `11`, `12`, `13`, `19`, `20` et `22` : mêmes textes, mêmes places à quelques
   points près. La carte d'état vient du kit : son texte est un peu plus petit
   que sur les maquettes.
+
+## Ce qui a été vérifié (morceau 2)
+- 101 tests passent, dont 47 sur les calculs de la semaine (numéro de semaine,
+  placement des blocs, heures de la grille, événements sur plusieurs jours,
+  prochain événement) et 4 nouveaux qui dessinent les écrans.
+- L'APK ne demande toujours que la lecture et l'écriture des agendas.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `02` (clair
+  et sombre), `23` et `24`.
+- Pas vérifié : le balayage entre les semaines, l'appui sur un jour et l'appui
+  long, qui demandent un téléphone.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,
