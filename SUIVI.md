@@ -106,6 +106,9 @@ testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
 - Agenda : à l'ouverture, aujourd'hui est en haut ; les jours passés sont
   au-dessus, en remontant.
 - Ce qui n'est pas encore branché reste visible et répond par un bandeau.
+- Fabrication : les outils sont téléchargés d'abord sur la copie officielle
+  de Maven Central hébergée par Google, puis sur Maven Central. Décidé après
+  une panne « trop de demandes » chez GitHub. Rien de ça n'est dans l'app.
 - Un agenda caché dans Etar est caché ici aussi : les deux apps lisent le même
   réglage du téléphone. Plus tard, l'interrupteur d'« Agendas affichés »
   écrira ce même réglage : à confirmer au moment de ce morceau.
