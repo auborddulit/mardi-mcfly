@@ -74,6 +74,10 @@ class MainActivity : ComponentActivity() {
                     EcranAccueil(
                         etat = modele.etat,
                         instant = instant,
+                        semaines = modele.semaines,
+                        prochain = modele.prochain,
+                        onVoirSemaine = modele::voirSemaine,
+                        onJourVide = modele::chercherLeProchain,
                         onOuvrirLesReglages = ::ouvrirLesReglagesDuTelephone,
                         onRecharger = { modele.recharger() },
                         onVoirPlusTot = modele::voirPlusTot,

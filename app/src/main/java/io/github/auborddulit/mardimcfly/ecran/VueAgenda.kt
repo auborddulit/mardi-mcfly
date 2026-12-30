@@ -73,11 +73,27 @@ private val HEURES_A_LA_BARRE = 10.dp
 private val BARRE = 3.5.dp
 
 /** Comment écrire les heures et les dates, selon la langue et les réglages du téléphone. */
-private class Ecriture(val langue: Locale, heures24: Boolean) {
+internal class Ecriture(val langue: Locale, heures24: Boolean) {
     val heure: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "HH:mm" else "h:mm a", langue)
+    /** Les étiquettes de la mini-grille de la semaine : « 8:00 », ou « 8 AM » sur 12 heures. */
+    val heureDeGrille: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "H:mm" else "h a", langue)
     val jourCourt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", langue)
     val jourEntier: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(langue)
+    /** « mercredi 17 juin », dans l'ordre de la langue. */
+    val jourEtMois: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "EEEEdMMMM"), langue)
+    /** « juin 2026 », dans l'ordre de la langue. */
+    val moisEtAnnee: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "LLLLy"), langue)
     val colonneHeures: Dp = if (heures24) COLONNE_HEURES else COLONNE_HEURES_12_H
+
+    /** Met une majuscule au début : « Mercredi 17 juin », « Juin 2026 ». */
+    fun enTete(texte: String): String = texte.replaceFirstChar { it.titlecase(langue) }
+}
+
+@Composable
+internal fun rememberEcriture(): Ecriture {
+    val contexte = LocalContext.current
+    val langue = LocalConfiguration.current.locales[0]
+    return remember(langue, contexte) { Ecriture(langue, DateFormat.is24HourFormat(contexte)) }
 }
 
 /**
@@ -100,9 +116,7 @@ fun VueAgenda(
     onVoirPlusTard: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val contexte = LocalContext.current
-    val langue = LocalConfiguration.current.locales[0]
-    val ecriture = remember(langue, contexte) { Ecriture(langue, DateFormat.is24HourFormat(contexte)) }
+    val ecriture = rememberEcriture()
 
     LaunchedEffect(etatListe, jours) {
         snapshotFlow {
@@ -262,14 +276,23 @@ private fun LigneDeMaintenant(maintenant: LocalTime, ecriture: Ecriture) {
  * Un événement : une ligne nue (pas de carte). Les heures, une barre de couleur, le titre,
  * puis le lieu ou la durée et le nom de l'agenda. Le titre n'est jamais écrit dans la couleur
  * de l'événement, et le nom de l'agenda est toujours écrit : la couleur n'est jamais seule.
+ *
+ * La vue Semaine reprend la même ligne, un peu plus haute et décalée du bord : [retrait] est la
+ * place laissée à gauche des heures, [hauteur] la hauteur de la ligne, [marge] l'espace au-dessus
+ * et au-dessous de la barre. [detailImpose] remplace le lieu ou la durée (« Dimanche 21 juin »
+ * sous le prochain événement).
  */
 @Composable
-private fun LigneEvenement(
+internal fun LigneEvenement(
     ligne: LigneAgenda,
     agenda: AgendaAffiche?,
     passe: Boolean,
     ecriture: Ecriture,
     onEvenement: (LigneAgenda) -> Unit,
+    retrait: Dp = 0.dp,
+    hauteur: Dp = 56.dp,
+    marge: Dp = 4.dp,
+    detailImpose: String? = null,
 ) {
     val c = Kit.couleurs
     val teintes = agenda?.let { Kit.teintes(it.accent) }
@@ -301,6 +324,7 @@ private fun LigneEvenement(
 
     // Sous le titre : le lieu, sinon « Jour 2 sur 3 » ou la durée, puis le nom de l'agenda.
     val detail: String? = when {
+        detailImpose != null -> detailImpose
         o.lieu.isNotBlank() -> o.lieu
         ligne.total > 1 -> stringResource(R.string.jour_sur, ligne.rang, ligne.total)
         ligne.horaire == Horaire.HEURES && ligne.minutes > 0 -> ecrireDuree(ligne.minutes)
@@ -311,20 +335,19 @@ private fun LigneEvenement(
     val dit = listOfNotNull(ditHeures, titre, detail, nomAgenda.ifBlank { null }).joinToString(", ")
 
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        Modifier.fillMaxWidth().heightIn(min = hauteur)
             .clickable(role = Role.Button, onClick = { onEvenement(ligne) })
             .clearAndSetSemantics { contentDescription = dit }
             .drawBehind {
-                val marge = 4.dp.toPx()
                 val rayon = (BARRE / 2).toPx()
                 drawRoundRect(
                     color = couleurBarre,
-                    topLeft = Offset((ecriture.colonneHeures + HEURES_A_LA_BARRE).toPx(), marge),
-                    size = Size(BARRE.toPx(), size.height - 2 * marge),
+                    topLeft = Offset((retrait + ecriture.colonneHeures + HEURES_A_LA_BARRE).toPx(), marge.toPx()),
+                    size = Size(BARRE.toPx(), size.height - 2 * marge.toPx()),
                     cornerRadius = CornerRadius(rayon, rayon),
                 )
             }
-            .padding(top = 4.dp, bottom = 12.dp, end = 16.dp),
+            .padding(start = retrait, top = marge, bottom = marge + 8.dp, end = 16.dp),
     ) {
         Column(Modifier.width(ecriture.colonneHeures), horizontalAlignment = Alignment.End) {
             Text(
@@ -360,7 +383,7 @@ private fun LigneEvenement(
 
 /** « 30 min », « 1 h », « 1 h 30 ». */
 @Composable
-private fun ecrireDuree(minutes: Long): String {
+internal fun ecrireDuree(minutes: Long): String {
     val d = duree(minutes)
     return when {
         d.heures == 0L -> stringResource(R.string.duree_minutes, d.minutes)
@@ -370,5 +393,5 @@ private fun ecrireDuree(minutes: Long): String {
 }
 
 /** Des chiffres de même largeur, pour que les heures ne « dansent » pas d'une ligne à l'autre. */
-private val CHIFFRES = TextStyle(fontFeatureSettings = "tnum")
+internal val CHIFFRES = TextStyle(fontFeatureSettings = "tnum")
 

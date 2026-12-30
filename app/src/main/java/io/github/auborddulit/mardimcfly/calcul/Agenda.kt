@@ -109,7 +109,7 @@ fun lignes(o: Occurrence, zone: ZoneId, du: LocalDate, au: LocalDate): List<Lign
 }
 
 /** Ordre des lignes d'un jour : « Journée » d'abord, puis l'heure écrite, puis le titre. */
-private val ordreDesLignes: Comparator<LigneAgenda> =
+internal val ordreDesLignes: Comparator<LigneAgenda> =
     compareBy<LigneAgenda> { if (it.heure == null) 0 else 1 }
         .thenBy { it.heure ?: LocalTime.MIDNIGHT }
         .thenBy { it.heureFin ?: LocalTime.MIDNIGHT }
