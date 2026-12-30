@@ -6,7 +6,7 @@ Un calendrier pour Android qui affiche et modifie les agendas déjà présents s
 
 *Nom de Zeus, on est quel jour ?*
 
-**En construction : aucun code n'est encore écrit.** Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
+**En construction.** Pour l'instant, l'app affiche la vue Agenda en lecture seule ; le reste arrive morceau par morceau. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
 
 ## Ce qu'elle fera
 
@@ -20,7 +20,7 @@ Elle ne synchronise rien elle-même : pour un agenda Nextcloud, par exemple, c'e
 
 ## Installer
 
-Aucune version n'est encore publiée.
+Aucune version n'est encore publiée. Chaque demande de fusion fabrique un APK d'essai, à télécharger dans l'onglet « Actions » du dépôt.
 
 ## Vie privée
 
@@ -40,4 +40,4 @@ A calendar for Android that shows and edits the calendars already on your phone,
 
 *Great Scott, what day is it?*
 
-Work in progress: no code yet. The specification is in [`CLAUDE.md`](CLAUDE.md) (in French). License: GPL-3.0-or-later; line icons under CC BY-SA 4.0.
+Work in progress: for now the app shows a read-only Agenda view. The specification is in [`CLAUDE.md`](CLAUDE.md) (in French). License: GPL-3.0-or-later; line icons under CC BY-SA 4.0.

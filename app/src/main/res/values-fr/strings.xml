@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de Mardi McFly, en français (tutoiement). Les maquettes font foi pour les mots. -->
+<resources>
+    <string name="signature">Nom de Zeus, on est quel jour\u00A0?</string>
+
+    <!-- Barre d'onglets et en-tête -->
+    <string name="onglet_agenda">Agenda</string>
+    <string name="onglet_semaine">Semaine</string>
+    <string name="onglet_mois">Mois</string>
+    <string name="chercher">Chercher</string>
+    <string name="ajouter">Ajouter</string>
+    <string name="pas_encore_disponible">Pas encore disponible dans cette version d\'essai.</string>
+
+    <!-- Premier lancement -->
+    <string name="lancement_agendas_titre">Tes agendas</string>
+    <string name="lancement_agendas_texte">Mardi McFly affiche et modifie les agendas déjà présents sur ton téléphone. Pour ça, elle a besoin de ton accord.</string>
+    <string name="lancement_prive_titre">Rien ne sort du téléphone</string>
+    <string name="lancement_prive_texte">L\'app n\'a pas accès à Internet. Aucun compte, aucun pistage.</string>
+    <string name="lancement_rappels_titre">Des rappels en double\u00A0?</string>
+    <string name="lancement_rappels_texte">Si une autre app de calendrier affiche aussi les rappels, tu les verras deux fois. Pour l\'éviter, coupe ses notifications\u00A0: réglages du téléphone, Applis, l\'autre app, Notifications.</string>
+    <string name="lancement_autoriser">Autoriser l\'accès aux agendas</string>
+
+    <!-- Cartes d'état de l'accueil -->
+    <string name="acces_refuse_titre">Mardi McFly n\'a pas accès à tes agendas</string>
+    <string name="acces_refuse_texte">Sans cet accès, aucun événement ne peut s\'afficher. Tu peux l\'autoriser dans les réglages du téléphone.</string>
+    <string name="acces_refuse_action">Ouvrir les réglages</string>
+    <string name="aucun_agenda_titre">Aucun agenda sur ce téléphone</string>
+    <string name="aucun_agenda_texte">Mardi McFly affiche les agendas qu\'une autre app installe, par exemple DAVx⁵ pour un Nextcloud. Elle n\'en crée pas elle-même.</string>
+    <string name="aucun_agenda_action">Vérifier à nouveau</string>
+    <string name="lecture_impossible_titre">Les agendas du téléphone ne répondent pas</string>
+    <string name="lecture_impossible_texte">Mardi McFly n\'a pas pu lire tes agendas. Réessaie dans un instant.</string>
+
+    <!-- Vue Agenda -->
+    <string name="rien_de_prevu">Rien de prévu.</string>
+    <string name="rien_de_prevu_texte">Aucun événement à venir dans tes agendas affichés. Touche «\u00A0+\u00A0Ajouter\u00A0» pour créer le premier.</string>
+    <plurals name="aujourd_hui_evenements">
+        <item quantity="one">Aujourd\'hui · %d événement</item>
+        <item quantity="other">Aujourd\'hui · %d événements</item>
+    </plurals>
+    <string name="aujourd_hui_rien">Aujourd\'hui · rien de prévu</string>
+    <string name="journee">Journée</string>
+    <string name="debut">début</string>
+    <string name="fin">fin</string>
+    <string name="jour_sur">Jour %1$d sur %2$d</string>
+    <string name="sans_titre">Sans titre</string>
+    <string name="duree_minutes">%1$d\u00A0min</string>
+    <string name="duree_heures">%1$d\u00A0h</string>
+    <string name="duree_heures_minutes">%1$d\u00A0h\u00A0%2$02d</string>
+
+    <!-- Pour le lecteur d'écran -->
+    <string name="dit_aujourd_hui">aujourd\'hui</string>
+    <plurals name="dit_evenements">
+        <item quantity="one">%d événement</item>
+        <item quantity="other">%d événements</item>
+    </plurals>
+    <string name="dit_rien_de_prevu">rien de prévu</string>
+    <string name="dit_de_a">de %1$s à %2$s</string>
+    <string name="dit_debut">commence à %1$s</string>
+    <string name="dit_fin">finit à %1$s</string>
+    <string name="dit_il_est">Il est %1$s</string>
+</resources>
