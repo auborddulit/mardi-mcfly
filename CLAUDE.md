@@ -193,10 +193,21 @@ avec Agenda, Rappel et Répétition, la note, puis le bouton principal
 « Enregistrer ». La modification est le même écran, déjà rempli. Pas de saisie
 rapide en une phrase.
 
+### Chercher (`08-chercher`)
+Ouvert par la loupe. Un champ avec la loupe et une croix pour effacer, le
+nombre d'événements trouvés, puis les résultats rangés par jour : « À venir »
+d'abord, « Passés » ensuite. La recherche porte sur les titres et les lieux.
+
+### Agendas affichés (`09-agendas-affiches`)
+Les agendas rangés par compte. Chaque ligne : la couleur, le nom de l'agenda,
+le nom de sa couleur (et « lecture seule » s'il l'est), un interrupteur pour
+l'afficher ou le cacher. Toucher un agenda déplie les six accents sur place,
+sans autre écran. Un agenda caché reste sur le téléphone.
+
 ### Écrans à maquetter avant de les coder
-Recherche, « À propos »,
-« Agendas affichés », notification de rappel, premier lancement (demande des
-permissions), agenda vide et permission refusée.
+« À propos », notification de rappel, premier lancement (demande des
+permissions), agenda vide, permission refusée, recherche sans résultat, et
+« Agendas affichés » quand les couleurs sont celles des agendas.
 
 ### Réglages (`04-reglages`)
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
