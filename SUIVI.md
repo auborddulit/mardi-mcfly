@@ -1,0 +1,58 @@
+# Suivi
+
+## Étapes
+- [ ] 1. Le calendrier complet : Agenda, Semaine, Mois, détail d'un événement,
+  créer, modifier et supprimer, rappels, recherche, réglages, « À propos »
+- [ ] 2. Les à-côtés : widget, icône qui affiche le jour, fichiers `.ics`
+
+Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
+(`CLAUDE.md`), les icônes (`branding/arcticons/`) et les maquettes validées
+(`maquettes/`).
+
+## Décisions prises (30/12/2026)
+- Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
+- Une app neuve faite avec le kit, pas un fork d'Etar.
+- Trois vues dans une barre d'onglets : Agenda · Semaine · Mois.
+- Semaine : une mini-grille de blocs de couleur sans texte, et la liste du jour
+  sélectionné dessous.
+- Mois : des points de couleur, la semaine du jour sélectionné dépliée avec
+  ses titres, et la liste du jour sélectionné dessous.
+- Agenda : la date en colonne à gauche, le jour courant sur fond teinté.
+- Les événements sont des lignes nues, sans cartes, dans les trois vues
+  (écart au guide).
+- Couleurs des événements : un réglage « De l'app · Des agendas ».
+- Icône : calendrier de bureau à deux cases et chiffres à segments (piste
+  « H3 »), conforme au style Arcticons. 32 dessins : « 88 » et les jours 01 à
+  31. Le convertisseur du pack Trait d'Union les accepte tous.
+- La roue dentée des réglages n'est que sur l'onglet Agenda.
+- L'app se rouvre sur la dernière vue utilisée, sans réglage.
+- Le mois avance page par page. Un appui long sur un jour de la mini-grille
+  crée un événement.
+- Les rappels sont gérés par Mardi McFly dès l'étape 1.
+- Deux étapes seulement.
+
+## Questions en attente
+- Les écrans sans maquette : détail d'un événement, création et modification,
+  recherche, « À propos », « Agendas affichés », notification de rappel,
+  premier lancement, agenda vide, permission refusée. À maquetter et à faire
+  valider avant de les coder.
+- Le mode « Des agendas » en thème sombre n'est pas maquetté.
+- Création d'un événement : quelles répétitions proposer (chaque jour, chaque
+  semaine, chaque mois, chaque année, ou plus fin) ?
+- Rappels : tant qu'Etar reste installé, chaque rappel peut s'afficher deux
+  fois. Dire à l'utilisateur comment couper ceux d'Etar, ou attendre la fin de
+  l'étape 1 pour le désinstaller ?
+- Semaine : faut-il un réglage pour n'afficher que cinq jours ?
+- Le numéro de semaine s'affiche dans la vue Semaine ; faut-il pouvoir le
+  masquer ?
+- Étape 2 : quel widget (la liste des prochains événements, le mois, les
+  deux) ?
+- Étape 2 : l'icône qui affiche le jour demande un changement dans Paillasson
+  et dans Trait d'Union, qui ne savent pas encore le faire.
+- Ce que l'app ne reprend pas d'Etar (liste dans `CLAUDE.md`) : à confirmer.
+
+## Ce qui n'a pas été vérifié
+- Rien n'a été compilé ni essayé sur un téléphone.
+- Les maquettes ont été contrôlées à l'œil, pas avec un lecteur d'écran.
+- Personne n'a vérifié que le nom « Mardi McFly » est libre sur les magasins
+  d'applications.
