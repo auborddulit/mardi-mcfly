@@ -223,12 +223,13 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
 - Le lieu et les adresses de sites s'ouvrent dans une autre app (cartes,
   navigateur). L'app elle-même ne va toujours pas sur Internet.
 
+- Sous le nom de l'agenda, l'écran écrit le nom du compte tel qu'il est rangé
+  dans le téléphone (souvent une adresse), puis « lecture seule » s'il y a
+  lieu. Les maquettes écrivent « Agenda Nextcloud · camille » : le nom de
+  l'app qui synchronise ne se lit qu'en regardant les autres apps installées,
+  ce que l'app ne fait pas.
+
 ### Décidé par Claude Code pour le morceau 4
-- La ligne sous le nom de l'agenda écrit le nom du compte tel qu'il est
-  rangé dans le téléphone (souvent une adresse), pas « Agenda Nextcloud ·
-  camille » comme sur les maquettes : le nom de l'app qui synchronise ne se
-  lit qu'en regardant les autres apps installées, ce que l'app ne fait pas.
-  Voir les questions en attente.
 - La date n'écrit l'année que si ce n'est pas l'année en cours : « Jeudi
   17 juin 2027 · 10:00 – 11:30 ».
 - Les délais : en jours jusqu'à 13 jours, puis en semaines entières jusqu'à
@@ -268,10 +269,6 @@ tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
 
 ## Questions en attente
 - Les morceaux 1, 2, 3 et 4 n'ont pas encore été essayés sur le téléphone.
-- Détail d'un événement : sous le nom de l'agenda, les maquettes écrivent
-  « Agenda Nextcloud · camille », l'app écrit le nom du compte tel qu'il est
-  dans le téléphone. Garder ainsi, ou n'écrire que « lecture seule » quand il
-  y a lieu ?
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
 - « À propos » : le guide du kit écrit « Ce que l'appli envoie sur Internet »,
