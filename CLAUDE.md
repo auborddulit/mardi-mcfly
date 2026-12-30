@@ -219,9 +219,30 @@ sans autre écran. Un agenda caché reste sur le téléphone.
   l'app affiche les agendas qu'une autre app installe, avec « Vérifier à
   nouveau ». Pas de bouton « + Ajouter », puisque l'app ne crée pas d'agenda.
 
-### Écrans à maquetter avant de les coder
-« À propos », notification de rappel, recherche sans résultat, et « Agendas
-affichés » quand les couleurs sont celles des agendas.
+### À propos (`14-a-propos`)
+Dans l'ordre du guide : icône, nom et signature ; Version et « Quoi de
+neuf » ; « Ce que l'appli envoie sur Internet » : « Rien », « L'app n'a pas
+accès à Internet. » ; Licence, Code source, Auteur, Bibliothèques ; puis les
+crédits (la police Outfit, et Etar si du code en est copié).
+
+### Rappels
+- **Notification** (`15-notification-rappel`) : le titre de l'événement, ses
+  heures, son lieu et « dans 10 min ». Deux boutons : « Rappeler dans 24 h »
+  et « Vu ». Toucher la notification ouvre l'événement. C'est le téléphone qui
+  dessine la notification ; l'app choisit le texte et les boutons.
+- **Demande des notifications** (`16-demande-notifications`) : une carte
+  d'état en haut de l'accueil, « Autorise les notifications pour recevoir tes
+  rappels », avec le bouton « Autoriser les notifications ». Elle reste tant
+  que l'utilisateur n'a pas répondu et ne bloque rien.
+
+### Autres états
+- **Chercher, sans résultat** (`17-chercher-sans-resultat`) : « Aucun
+  événement trouvé. » et une phrase qui rappelle où porte la recherche.
+- **Agendas affichés, couleurs des agendas**
+  (`18-agendas-affiches-couleurs-des-agendas`) : la même liste avec la couleur
+  d'origine de chaque agenda, sans les six accents à déplier.
+
+Tous les écrans de l'étape 1 ont une maquette validée.
 
 ### Réglages (`04-reglages`)
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
