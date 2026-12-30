@@ -24,16 +24,17 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   **Fusionné le 30/12/2026 (demande n° 10), à essayer sur le téléphone.**
 - [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
   première écriture dans les agendas).
-  **Écrit (demande de fusion n° 11), à essayer sur le téléphone.**
-- [ ] Morceau 7 : les répétitions, avec la maquette de « Personnaliser » à
-  valider avant.
+  **Fusionné le 30/12/2026 (demande n° 11), à essayer sur le téléphone.**
+- [ ] Morceau 7 : les répétitions (choisir, personnaliser, modifier et
+  supprimer un événement répété).
+  **Écrit (demande de fusion n° 12), à essayer sur le téléphone.**
 - [ ] Morceau 8 : les rappels.
 - [ ] Morceau 9 : chercher.
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
 
 L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
+tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -116,8 +117,27 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
 - Après chaque écriture, l'app relit l'événement dans le téléphone avant de
   dire « Événement enregistré. » ou « Événement supprimé. ». Sinon elle dit
   que ça n'a pas marché, et le formulaire reste ouvert avec la saisie.
-- Pas encore : la répétition (la ligne affiche « Jamais » et répond « Pas
-  encore disponible »), modifier ou supprimer un événement répété, la loupe.
+- Pas encore dans ce morceau : la répétition, modifier ou supprimer un
+  événement répété (voir le morceau 7), la loupe.
+
+### Ce que fait le morceau 7
+- La ligne « Répétition » du formulaire ouvre une boîte (`45`) : « Jamais »,
+  « Chaque jour », « Chaque semaine » (le jour de l'événement), « Chaque
+  mois » (son numéro), « Chaque année » (sa date), et « Personnaliser… ».
+- L'écran « Personnaliser » (`46`, `47`) : en jours, semaines, mois ou
+  années ; tous les combien ; les jours de la semaine, ou « le 17 » ou « le
+  3ᵉ mercredi » ; la fin (jamais, à une date, après un nombre de fois). Une
+  phrase redit le tout : « Toutes les 2 semaines, le mercredi, jusqu'au
+  30 juin ».
+- Le crayon ouvre aussi un événement répété. Au moment d'enregistrer, l'app
+  demande pour lesquels (`48`) : « Seulement celui-ci », « Celui-ci et les
+  suivants » ou « Tous », avec la conséquence du choix coché.
+- « Supprimer » d'un événement répété pose la même question à trois choix
+  (`49`), « Seulement celui-ci » coché d'office.
+- Une répétition créée ailleurs et trop particulière s'affiche
+  « Particulière », sans flèche ; un appui dit pourquoi (`50`). Le reste de
+  l'événement se modifie quand même.
+- Pas encore : les rappels (morceau 8), la loupe (morceau 9).
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -336,6 +356,76 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
   « 1 semaine avant à 9:00 » et « Autre… ».
 - « Partager » envoie un texte : le titre, la date et les heures, le lieu. Ni
   la note, ni les invités. Le fichier de calendrier viendra à l'étape 2.
+- Boîte « Agenda » : la phrase d'aide est « Les agendas cachés ou en lecture
+  seule ne sont pas proposés. », plus longue que sur la maquette `40`
+  (validé après coup par l'utilisateur).
+
+## Décisions prises pendant le morceau 7 (30/12/2026)
+- Maquettes ajoutées, en clair seulement : `45` à `50` (la boîte
+  « Répétition », « Personnaliser » en semaines et en mois, « Enregistrer
+  pour… », « Supprimer cet événement ? » à trois choix, la répétition créée
+  ailleurs).
+- « Personnaliser » : le choix Jours · Semaines · Mois · Années prend toute
+  la largeur, le nombre et son mot sont sur la ligne du dessous (la première
+  version, où le choix était à côté du nombre, « prenait trop de place »).
+- La question à trois choix est posée au moment d'enregistrer, pas à
+  l'ouverture du formulaire.
+
+### Décidé par Claude Code pour le morceau 7
+- L'app écrit dans une série comme le font Android et Etar (leur code a été
+  lu, rien n'en est copié) :
+  - « Seulement celui-ci » : le téléphone met ce passage à part, rattaché à
+    la série ; supprimé, il est marqué « annulé ».
+  - « Celui-ci et les suivants » : la série est arrêtée juste avant ce
+    passage, et un nouvel événement est créé pour la suite. Depuis le premier
+    passage, c'est la même chose que « Tous ». Pour supprimer : la série est
+    seulement arrêtée.
+  - « Tous » : la série entière est modifiée ; si le passage affiché change
+    de jour ou d'heure, toute la série bouge d'autant.
+- Choix qui ne sont pas toujours proposés :
+  - « Seulement celui-ci » n'est pas proposé si la répétition ou « Toute la
+    journée » ont changé : ça n'aurait pas de sens pour un seul passage.
+  - « Celui-ci et les suivants » n'est pas proposé à l'enregistrement si
+    l'événement a des invités (l'app n'écrit jamais d'invités : la suite les
+    perdrait), ni pour une série faite aussi de dates ajoutées à la main
+    ailleurs, ni pour une série « 10 fois » dont le téléphone ne dit pas la
+    fin.
+- Une série « 10 fois » coupée en deux : la suite s'arrête le jour où la série
+  s'arrêtait (le nombre de fois devient une date).
+- Un passage déjà modifié à part se modifie et se supprime seul, sans la
+  question à trois choix. Sa ligne « Répétition » montre celle de la série,
+  sans flèche, et dit : « Cet événement a déjà été modifié à part. Sa
+  répétition se change depuis un autre événement de la série. » **Texte sans
+  maquette, à confirmer.**
+- Textes écrits sur le modèle de ceux des maquettes `48` et `49`, **à
+  confirmer** : « L'événement du mercredi 17 juin et tous les suivants
+  changent. Ceux d'avant restent comme avant. », « Tous les événements de la
+  série changent, ceux d'avant aussi. », et les mêmes avec « seront effacés
+  de l'agenda … » pour la suppression.
+- Dans « Personnaliser », le jour de l'événement reste toujours coché ; un
+  appui dessus le dit par un bandeau (« Le mercredi reste coché : c'est le
+  jour de l'événement. »). Les jours commencent le lundi ou le dimanche,
+  comme dans les réglages.
+- « À une date » propose une fin : une semaine plus tard pour « en jours »,
+  un mois pour « en semaines », un an pour « en mois », cinq ans pour « en
+  années ». « Après… » propose 10 fois. Le nombre va de 1 à 99, les fois de
+  1 à 999.
+- Changer la date du début fait suivre la répétition : « chaque semaine, le
+  vendredi » devient « le samedi ». Si le début passe après la fin de la
+  répétition, « Enregistrer » le dit par un bandeau et n'écrit rien.
+- Une répétition faite dans « Personnaliser » : dans la boîte « Répétition »,
+  la coche est sur la ligne « Personnaliser… » (état sans maquette, image
+  `45-repetition-personnalisee` dessinée par les tests).
+- Dans le formulaire et « Personnaliser », une fin dans l'année en cours
+  s'écrit sans l'année (« jusqu'au 30 juin », comme la maquette `46`) ; le
+  détail garde l'année.
+- Une répétition simple mais que « Personnaliser » ne sait pas montrer (par
+  exemple « chaque mois, le 1ᵉʳ et le 15 ») s'affiche en toutes lettres, sans
+  flèche, comme une répétition particulière.
+- Une série sans règle, faite seulement de dates ajoutées dans une autre app
+  (très rare) : pas de crayon, et la suppression ne propose que « Tous ».
+- Un événement répété enregistré sans aucun changement : pas de question,
+  rien n'est écrit.
 
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
@@ -344,9 +434,7 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
   aujourd'hui ; depuis Semaine et Mois, le jour sélectionné.
 - Changer le début déplace la fin d'autant : la durée reste la même.
 - Seuls les agendas affichés et où l'on peut écrire sont proposés : un
-  événement créé dans un agenda caché disparaîtrait aussitôt. La phrase de la
-  boîte le dit (« Les agendas cachés ou en lecture seule ne sont pas
-  proposés. ») ; elle est donc plus longue que sur la maquette `40`.
+  événement créé dans un agenda caché disparaîtrait aussitôt.
 - S'il n'y a aucun agenda où écrire, un bandeau le dit et le formulaire ne
   s'ouvre pas.
 - Un événement ne change pas d'agenda quand on le modifie : la ligne n'a pas
@@ -359,9 +447,8 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
   délai va de 0 à 999.
 - Un événement sans titre s'enregistre : il s'affiche « Sans titre ».
 - Un événement répété (ou un passage modifié d'une série) : le crayon et
-  « Supprimer » répondent « Pas encore disponible » jusqu'au morceau 7. La
-  maquette `44` montre un événement répété ; dans l'app, la question est pour
-  l'instant posée pour un événement simple.
+  « Supprimer » répondaient « Pas encore disponible » jusqu'au morceau 7, qui
+  les a branchés.
 - La question avant de supprimer dit où l'événement sera effacé : « sur ce
   téléphone et partout où cet agenda est synchronisé », ou rien de plus pour
   un agenda qui ne vit que sur le téléphone.
@@ -393,12 +480,11 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1, 2, 3, 4, 5 et 6 n'ont pas encore été essayés sur le
+- Les morceaux 1, 2, 3, 4, 5, 6 et 7 n'ont pas encore été essayés sur le
   téléphone.
-- La phrase de la boîte « Agenda » est plus longue que sur la maquette `40`
-  (elle parle aussi des agendas cachés) : à confirmer.
-- L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
-  et à valider avant de le coder.
+- Morceau 7 : les textes sans maquette sont-ils bons (les conséquences de
+  « Celui-ci et les suivants » et de « Tous », la phrase d'un passage déjà
+  modifié à part) ?
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
@@ -497,6 +583,30 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
 - Pas vérifié : toute écriture dans un vrai téléphone (créer, modifier,
   supprimer), et donc ce que DAVx⁵ en fait ensuite ; le clavier par-dessus le
   formulaire ; la feuille de partage ; l'appui long avec un vrai doigt.
+
+## Ce qui a été vérifié (morceau 7)
+- 481 tests passent. Les 111 nouveaux : 22 sur les calculs des répétitions
+  (la règle écrite puis relue, « jusqu'au » qui compte le jour entier, couper
+  une série, la décaler même à cheval sur le changement d'heure, l'écran
+  « Personnaliser », quels choix sont proposés), 6 sur la répétition dans le
+  formulaire, 23 sur l'écriture dans une série contre un faux calendrier de
+  téléphone (les trois choix pour modifier et pour supprimer, et chaque cas
+  où le téléphone refuse, oublie ou perd les rappels), 26 sur le formulaire
+  de l'ouverture à l'annonce, 6 sur les phrases dans les deux langues, 24 qui
+  touchent puis dessinent la boîte « Répétition », « Personnaliser » et
+  « Enregistrer pour… », et 4 de plus sur le détail (la question à trois
+  choix).
+- Quatre anciens tests disaient « Pas encore disponible » pour la répétition
+  et les événements répétés : ils vérifient maintenant le nouveau
+  comportement (la boîte s'ouvre, le crayon ouvre le formulaire, la question
+  à trois choix est posée).
+- L'APK ne demande toujours que la lecture et l'écriture des agendas.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `45` à
+  `50`.
+- Pas vérifié : toute écriture dans une vraie série sur un téléphone, et ce
+  que DAVx⁵ et le Nextcloud en font ensuite (surtout « Celui-ci et les
+  suivants » et un passage supprimé seul) ; les séries « Toute la journée » ;
+  le clavier par-dessus « Personnaliser ».
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,

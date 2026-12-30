@@ -290,4 +290,67 @@
     <string name="evenement_pas_supprime">L\'événement n\'a pas pu être supprimé. Vérifie que l\'app a accès aux agendas, puis réessaie.</string>
     <string name="aucun_agenda_ou_ecrire">Aucun agenda affiché n\'accepte de nouveaux événements. Affiches-en un dans les réglages.</string>
     <string name="aucune_app_pour_partager">Aucune app pour partager cet événement.</string>
+
+    <!-- Répétitions (morceau 7) -->
+    <string name="personnaliser">Personnaliser</string>
+    <string name="personnaliser_suite">Personnaliser…</string>
+    <string name="repet_particuliere_courte">Particulière</string>
+    <string name="repet_le_date">le %1$s</string>
+    <string name="repetition_creee_ailleurs">Cette répétition a été créée dans une autre app. Mardi McFly l\'affiche, mais ne sait pas la modifier.</string>
+    <string name="repetition_d_un_passage">Cet événement a déjà été modifié à part. Sa répétition se change depuis un autre événement de la série.</string>
+    <string name="se_repete_en">Se répète en</string>
+    <string name="repet_en_jours">Jours</string>
+    <string name="repet_en_semaines">Semaines</string>
+    <string name="repet_en_mois">Mois</string>
+    <string name="repet_en_annees">Années</string>
+    <string name="tous_les">Tous les</string>
+    <string name="toutes_les">Toutes les</string>
+    <plurals name="mot_jour">
+        <item quantity="one">jour</item>
+        <item quantity="other">jours</item>
+    </plurals>
+    <plurals name="mot_semaine">
+        <item quantity="one">semaine</item>
+        <item quantity="other">semaines</item>
+    </plurals>
+    <plurals name="mot_mois">
+        <item quantity="one">mois</item>
+        <item quantity="other">mois</item>
+    </plurals>
+    <plurals name="mot_an">
+        <item quantity="one">an</item>
+        <item quantity="other">ans</item>
+    </plurals>
+    <plurals name="mot_fois">
+        <item quantity="one">fois</item>
+        <item quantity="other">fois</item>
+    </plurals>
+    <string name="dit_intervalle">Intervalle de la répétition</string>
+    <string name="dit_nombre_de_fois">Nombre de fois</string>
+    <string name="les_jours">Les jours</string>
+    <string name="jour_du_debut_reste">Le %1$s reste coché : c\'est le jour de l\'événement.</string>
+    <string name="quel_jour">Quel jour</string>
+    <string name="fin_de_repetition">Fin</string>
+    <string name="fin_a_une_date">À une date</string>
+    <string name="fin_apres">Après…</string>
+    <string name="jusqu_au">Jusqu\'au</string>
+    <string name="fin_avant_le_debut">Cette date est avant le début de l\'événement.</string>
+    <string name="enregistrer_pour">Enregistrer pour…</string>
+    <string name="seulement_celui_ci">Seulement celui-ci</string>
+    <string name="celui_ci_et_les_suivants">Celui-ci et les suivants</string>
+    <string name="tous_les_evenements">Tous</string>
+    <string name="changer_seul">Seul l\'événement du %1$s change. Les autres restent comme avant.</string>
+    <string name="changer_suivants">L\'événement du %1$s et tous les suivants changent. Ceux d\'avant restent comme avant.</string>
+    <string name="changer_tous">Tous les événements de la série changent, ceux d\'avant aussi.</string>
+    <string name="se_repete">« %1$s » se répète %2$s.</string>
+    <string name="se_repete_sans_titre">Cet événement se répète %1$s.</string>
+    <string name="se_repete_sans_dire">« %1$s » se répète.</string>
+    <string name="se_repete_sans_titre_sans_dire">Cet événement se répète.</string>
+    <string name="supprimer_seul_synchronise">Seul l\'événement du %1$s sera effacé de l\'agenda %2$s, sur ce téléphone et partout où cet agenda est synchronisé.</string>
+    <string name="supprimer_seul_local">Seul l\'événement du %1$s sera effacé de l\'agenda %2$s.</string>
+    <string name="supprimer_suivants_synchronise">L\'événement du %1$s et tous les suivants seront effacés de l\'agenda %2$s, sur ce téléphone et partout où cet agenda est synchronisé.</string>
+    <string name="supprimer_suivants_local">L\'événement du %1$s et tous les suivants seront effacés de l\'agenda %2$s.</string>
+    <string name="supprimer_tous_synchronise">Tous les événements de la série, ceux d\'avant aussi, seront effacés de l\'agenda %1$s, sur ce téléphone et partout où cet agenda est synchronisé.</string>
+    <string name="supprimer_tous_local">Tous les événements de la série, ceux d\'avant aussi, seront effacés de l\'agenda %1$s.</string>
+    <string name="repetition_finie_avant_debut">La répétition s\'arrête avant le début de l\'événement. Change sa fin dans « Répétition ».</string>
 </resources>

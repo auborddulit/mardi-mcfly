@@ -162,7 +162,7 @@ class MainActivity : ComponentActivity() {
                         couleursDesAgendas = choix.couleursDesAgendas,
                         debutDeSemaine = choix.premierJour,
                         onChange = formulaire::changer,
-                        onEnregistrer = { formulaire.enregistrer() },
+                        onEnregistrer = { pour -> formulaire.enregistrer(portee = pour) },
                         onQuitter = formulaire::fermer,
                         // Seul un échec s'annonce ici : une réussite referme le formulaire.
                         annonce = bandeau.takeIf { annonce == Annonce.PasEnregistre },
@@ -219,7 +219,7 @@ class MainActivity : ComponentActivity() {
                         onModifier = { (detail.etat as? EtatDetail.Pret)?.let { formulaire.modifier(it.detail) } },
                         onPartager = ::partager,
                         onDupliquer = { (detail.etat as? EtatDetail.Pret)?.let { formulaire.dupliquer(it.detail) } },
-                        onSupprimer = { (detail.etat as? EtatDetail.Pret)?.let { formulaire.supprimer(it.detail) } },
+                        onSupprimer = { lesquels -> (detail.etat as? EtatDetail.Pret)?.let { formulaire.supprimer(it.detail, lesquels) } },
                         annonce = bandeauDuDetail,
                         onAnnonceVue = formulaire::annonceVue,
                     )

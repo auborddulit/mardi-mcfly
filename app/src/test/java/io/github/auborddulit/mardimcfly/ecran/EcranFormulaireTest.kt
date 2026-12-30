@@ -187,10 +187,11 @@ class EcranFormulaireTest {
         assertEquals(3L, saisie.idAgenda)
     }
 
-    @Test fun `la repetition repond encore par le bandeau`() {
+    @Test fun `la ligne Repetition ouvre le choix de la repetition`() {
         montrer()
         ecran.onNodeWithContentDescription("Répétition, Jamais").performClick()
-        ecran.onNodeWithText("Pas encore disponible dans cette version d'essai.").assertExists()
+        ecran.onNodeWithText("Personnaliser…").assertExists()
+        ecran.onAllNodesWithText("Pas encore disponible dans cette version d'essai.").assertCountEquals(0)
     }
 
     @Test fun `un echec d'ecriture est dit par un bandeau, la saisie reste`() {

@@ -57,6 +57,16 @@ data class EvenementLu(
     val proprietaire: String? = null,
     /** Vrai si l'organisateur a permis aux invités de modifier l'événement. */
     val invitesPeuventModifier: Boolean = false,
+    /** Vrai si l'événement est un passage d'une série, modifié à part. */
+    val exception: Boolean = false,
+    /** Le fuseau horaire de l'événement dans le téléphone. */
+    val fuseau: String? = null,
+    /** La fin du dernier passage de la série, si elle a une fin et que le téléphone la connaît. */
+    val dernier: Long? = null,
+    /** L'état de l'événement dans le téléphone (confirmé, provisoire…). */
+    val statut: Int? = null,
+    /** Vrai si la série a aussi une règle d'exclusion, que l'app ne sait pas reprendre. */
+    val exclusion: Boolean = false,
     /** Vrai si l'agenda est rangé sur le téléphone seul, sans compte qui le synchronise. */
     val local: Boolean = false,
 )
@@ -143,6 +153,10 @@ class LecteurAgendas(private val context: Context) {
             CalendarContract.Events.OWNER_ACCOUNT,
             CalendarContract.Events.GUESTS_CAN_MODIFY,
             CalendarContract.Events.ACCOUNT_TYPE,
+            CalendarContract.Events.EVENT_TIMEZONE,
+            CalendarContract.Events.LAST_DATE,
+            CalendarContract.Events.STATUS,
+            CalendarContract.Events.EXRULE,
         )
         val evenement = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id)
         return lire(evenement, colonnes, null, null) { c ->
@@ -185,6 +199,11 @@ class LecteurAgendas(private val context: Context) {
                 organisateur = c.getString(14),
                 proprietaire = c.getString(15),
                 invitesPeuventModifier = c.getInt(16) != 0,
+                exception = !c.isNull(12),
+                fuseau = c.getString(18),
+                dernier = if (c.isNull(19)) null else c.getLong(19),
+                statut = if (c.isNull(20)) null else c.getInt(20),
+                exclusion = !c.getString(21).isNullOrBlank(),
                 local = c.getString(17) == CalendarContract.ACCOUNT_TYPE_LOCAL,
             )
         }

@@ -118,9 +118,8 @@ private const val MINUTES_DANS_UN_JOUR = 24 * 60L
  * La répétition en toutes lettres : « Toutes les 2 semaines, le mercredi », « Chaque mois, le 17,
  * jusqu'au 30 juin 2027 ». Une répétition trop particulière le dit, sans inventer de phrase.
  */
-internal fun ecrireRepetition(r: Repetition, ecriture: Ecriture, textes: Resources): String {
+internal fun ecrireRepetition(r: Repetition, ecriture: Ecriture, textes: Resources, aujourdHui: LocalDate? = null): String {
     if (r !is Repetition.Simple) return textes.getString(R.string.repet_particuliere)
-    val langue = ecriture.langue
     val rythme = textes.getQuantityString(
         when (r.frequence) {
             Frequence.JOUR -> R.plurals.repet_jour
@@ -130,7 +129,22 @@ internal fun ecrireRepetition(r: Repetition, ecriture: Ecriture, textes: Resourc
         },
         r.intervalle, r.intervalle,
     )
-    val quand = when (r.frequence) {
+    val fin = when {
+        // Dans le formulaire, une fin dans l'année en cours s'écrit sans l'année : « jusqu'au 30 juin » (maquette 46).
+        r.jusquAu != null -> textes.getString(
+            R.string.repet_jusqu_au,
+            r.jusquAu.format(if (aujourdHui?.year == r.jusquAu.year) ecriture.jourDuMoisEtMois else ecriture.dateLongue),
+        )
+        r.fois != null -> textes.getQuantityString(R.plurals.repet_fois, r.fois, r.fois)
+        else -> null
+    }
+    return listOfNotNull(rythme, ecrireQuandSeRepete(r, ecriture, textes), fin).joinToString(", ")
+}
+
+/** Le jour d'une répétition : « le mercredi », « le 17 », « le 3ᵉ mercredi ». Rien pour « chaque jour » et « chaque année ». */
+internal fun ecrireQuandSeRepete(r: Repetition.Simple, ecriture: Ecriture, textes: Resources): String? {
+    val langue = ecriture.langue
+    return when (r.frequence) {
         Frequence.SEMAINE -> r.jours.takeIf { it.isNotEmpty() }?.let { jours ->
             textes.getString(
                 R.string.repet_jours_de_semaine,
@@ -163,12 +177,6 @@ internal fun ecrireRepetition(r: Repetition, ecriture: Ecriture, textes: Resourc
         }
         else -> null
     }
-    val fin = when {
-        r.jusquAu != null -> textes.getString(R.string.repet_jusqu_au, r.jusquAu.format(ecriture.dateLongue))
-        r.fois != null -> textes.getQuantityString(R.plurals.repet_fois, r.fois, r.fois)
-        else -> null
-    }
-    return listOfNotNull(rythme, quand, fin).joinToString(", ")
 }
 
 private fun nomDuJour(jour: JourDeRepetition, langue: Locale): String = jour.jour.getDisplayName(TextStyle.FULL, langue)

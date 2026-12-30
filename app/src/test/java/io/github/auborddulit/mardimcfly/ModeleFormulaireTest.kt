@@ -1,5 +1,13 @@
 package io.github.auborddulit.mardimcfly
 
+import java.time.DayOfWeek
+import io.github.auborddulit.mardimcfly.calcul.avecHeureDeDebut
+import io.github.auborddulit.mardimcfly.calcul.Serie
+import io.github.auborddulit.mardimcfly.calcul.Repetition
+import io.github.auborddulit.mardimcfly.calcul.Portee
+import io.github.auborddulit.mardimcfly.calcul.JourDeRepetition
+import io.github.auborddulit.mardimcfly.calcul.Frequence
+import android.content.ContentValues
 import android.Manifest
 import android.os.Looper
 import android.provider.CalendarContract
@@ -171,7 +179,7 @@ class ModeleFormulaireTest {
         assertEquals("Chez Paulette", modele.ouvert!!.saisie.lieu)
     }
 
-    @Test fun `un evenement en lecture seule, organise par un autre ou repete n'ouvre pas le formulaire`() {
+    @Test fun `un evenement en lecture seule, organise par un autre, ou une serie ou l'app ne sait pas ecrire, n'ouvre pas le formulaire`() {
         modele.modifier(detail(lectureSeule = true), paris)
         assertNull(modele.ouvert)
         modele.modifier(detail(modifiable = false), paris)
@@ -216,6 +224,7 @@ class ModeleFormulaireTest {
     @Test fun `un agenda en lecture seule reste en lecture seule, rien n'y est supprime`() {
         telephone.evenements[40] = android.content.ContentValues().apply { put(CalendarContract.Events.DELETED, 0) }
         modele.supprimer(detail(lectureSeule = true))
+        // Un événement répété : sans réponse à la question « lesquels ? », rien n'est supprimé non plus.
         modele.supprimer(detail(serie = true))
         shadowOf(Looper.getMainLooper()).idle()
         Thread.sleep(100)
@@ -223,5 +232,386 @@ class ModeleFormulaireTest {
         assertNull(modele.annonce)
         assertEquals(1, telephone.evenements.size)
         assertEquals(0, telephone.ecritures)
+    }
+
+    // ----- Les événements répétés (morceau 7). Une revue fictive, un mercredi sur deux, de 10:00 à 11:30.
+
+    private fun ms(jour: Int, heure: Int, minute: Int = 0, mois: Int = 6) = LocalDateTime.of(2026, mois, jour, heure, minute).atZone(paris).toInstant().toEpochMilli()
+    private val regle = "FREQ=WEEKLY;INTERVAL=2;BYDAY=WE"
+    private val tousLes15Jours = Repetition.Simple(Frequence.SEMAINE, 2, jours = listOf(JourDeRepetition(DayOfWeek.WEDNESDAY)))
+
+    /** Range la série dans le faux téléphone : le premier passage est le mercredi 3 juin. */
+    private fun rangerLaRevue(regleEcrite: String = regle) {
+        telephone.evenements[40] = ContentValues().apply {
+            put(CalendarContract.Events.TITLE, "Revue de sprint")
+            put(CalendarContract.Events.EVENT_LOCATION, "Salle Rhône")
+            put(CalendarContract.Events.DESCRIPTION, "")
+            put(CalendarContract.Events.ALL_DAY, 0)
+            put(CalendarContract.Events.DTSTART, ms(3, 10))
+            put(CalendarContract.Events.DURATION, "P5400S")
+            put(CalendarContract.Events.RRULE, regleEcrite)
+            put(CalendarContract.Events.EVENT_TIMEZONE, "Europe/Paris")
+            put(CalendarContract.Events.CALENDAR_ID, 2L)
+            put(CalendarContract.Events.DELETED, 0)
+        }
+        for (minutes in listOf(10, 60)) {
+            telephone.rappels.add(
+                ContentValues().apply {
+                    put(CalendarContract.Reminders.EVENT_ID, 40L)
+                    put(CalendarContract.Reminders.MINUTES, minutes)
+                },
+            )
+        }
+    }
+
+    /** Le passage de la revue ouvert dans le détail : celui du mercredi 17 juin, sauf autre [jour]. */
+    private fun revue(jour: Int = 17, repetition: Repetition = tousLes15Jours, serie: Serie? = Serie(regle, ms(3, 10), "Europe/Paris", statut = CalendarContract.Events.STATUS_CONFIRMED)) =
+        DetailEvenement(
+            occurrence = Occurrence(40, ms(jour, 10), ms(jour, 11, 30), false, "Revue de sprint", "Salle Rhône", 2),
+            note = "", repetition = repetition, agenda = AgendaAffiche("Projet", Accent.VERT), compte = "Nextcloud · camille",
+            lectureSeule = false, rappels = listOf(10, 60), invites = emptyList(), origine = serie,
+        )
+
+    private fun ecrit(id: Long) = telephone.evenements.getValue(id)
+    private fun lesAutres() = telephone.evenements.filterKeys { it != 40L }
+
+    private fun enregistrer(portee: Portee?) {
+        modele.enregistrer(paris, portee)
+        attendre { modele.annonce != null }
+    }
+
+    @Test fun `modifier un evenement repete ouvre le formulaire avec sa repetition`() {
+        modele.modifier(revue(), paris)
+        val f = modele.ouvert!!
+        assertEquals(tousLes15Jours, f.saisie.repetition)
+        assertNotNull(f.origine)
+        assertNull(f.repetitionFixe)
+        assertFalse(f.change)
+    }
+
+    @Test fun `les choix proposes au moment d'enregistrer suivent ce qui a change`() {
+        modele.modifier(revue(), paris)
+        val depart = modele.ouvert!!.saisie
+        modele.changer(depart.copy(lieu = "Salle Saône"))
+        assertEquals(listOf(Portee.SEUL, Portee.SUIVANTS, Portee.TOUS), modele.ouvert!!.portees(paris))
+        // La répétition change : « Seulement celui-ci » n'a plus de sens.
+        modele.changer(depart.copy(repetition = tousLes15Jours.copy(intervalle = 1)))
+        assertEquals(listOf(Portee.SUIVANTS, Portee.TOUS), modele.ouvert!!.portees(paris))
+        modele.changer(depart.copy(repetition = null))
+        assertEquals(listOf(Portee.SUIVANTS, Portee.TOUS), modele.ouvert!!.portees(paris))
+        modele.changer(depart.copy(journee = true))
+        assertEquals(listOf(Portee.SUIVANTS, Portee.TOUS), modele.ouvert!!.portees(paris))
+    }
+
+    @Test fun `avec des invites, ou une serie que l'app ne sait pas arreter, la suite n'est pas proposee`() {
+        modele.modifier(revue(serie = Serie(regle, ms(3, 10), aDesInvites = true)), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        assertEquals(listOf(Portee.SEUL, Portee.TOUS), modele.ouvert!!.portees(paris))
+        modele.fermer()
+        modele.modifier(revue(serie = Serie(regle, ms(3, 10), coupable = false)), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        assertEquals(listOf(Portee.SEUL, Portee.TOUS), modele.ouvert!!.portees(paris))
+        modele.fermer()
+        // Une série « 10 fois » dont le téléphone ne dit pas la fin : l'app ne devine pas où arrêter la suite.
+        modele.modifier(revue(repetition = tousLes15Jours.copy(fois = 10), serie = Serie("$regle;COUNT=10", ms(3, 10))), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        assertEquals(listOf(Portee.SEUL, Portee.TOUS), modele.ouvert!!.portees(paris))
+    }
+
+    @Test fun `sans reponse a la question, rien n'est ecrit dans la serie`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(titre = "Revue"))
+        modele.enregistrer(paris)
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(100)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(modele.annonce)
+        assertEquals(0, telephone.ecritures)
+        assertFalse(modele.ouvert!!.enCours)
+    }
+
+    @Test fun `un choix qui n'est pas propose n'ecrit rien`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(repetition = tousLes15Jours.copy(intervalle = 1)))
+        modele.enregistrer(paris, Portee.SEUL)
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(100)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(modele.annonce)
+        assertEquals(0, telephone.ecritures)
+    }
+
+    @Test fun `Seulement celui-ci met ce passage a part, la serie ne change pas`() {
+        rangerLaRevue()
+        val avant = ContentValues(ecrit(40))
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        enregistrer(Portee.SEUL)
+
+        val annonce = modele.annonce as Annonce.Enregistre
+        assertFalse(annonce.cree)
+        assertNull(modele.ouvert)
+        assertEquals(avant, ecrit(40))
+        val (id, passage) = lesAutres().entries.single().toPair()
+        // L'app rouvre le passage mis à part, pas la série.
+        assertEquals(id, annonce.occurrence.idEvenement)
+        assertEquals(ms(17, 10), annonce.occurrence.debut)
+        assertEquals("Salle Saône", passage.getAsString(CalendarContract.Events.EVENT_LOCATION))
+        assertEquals(40L, passage.getAsLong(CalendarContract.Events.ORIGINAL_ID))
+        assertEquals(ms(17, 10), passage.getAsLong(CalendarContract.Events.ORIGINAL_INSTANCE_TIME))
+        assertEquals(CalendarContract.Events.STATUS_CONFIRMED, passage.getAsInteger(CalendarContract.Events.STATUS))
+    }
+
+    @Test fun `Celui-ci et les suivants arrete la serie avant ce passage et cree la suite`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        val depart = modele.ouvert!!.saisie
+        modele.changer(depart.copy(lieu = "Salle Saône").avecHeureDeDebut(LocalTime.of(14, 0)))
+        enregistrer(Portee.SUIVANTS)
+
+        val annonce = modele.annonce as Annonce.Enregistre
+        // La série d'origine s'arrête une seconde avant le passage du 17 juin à 10:00 (8:00 en temps universel), et garde son lieu.
+        assertEquals("$regle;UNTIL=20260617T075959Z", ecrit(40).getAsString(CalendarContract.Events.RRULE))
+        assertEquals("Salle Rhône", ecrit(40).getAsString(CalendarContract.Events.EVENT_LOCATION))
+        assertEquals(ms(3, 10), ecrit(40).getAsLong(CalendarContract.Events.DTSTART))
+        val (id, suite) = lesAutres().entries.single().toPair()
+        assertEquals(id, annonce.occurrence.idEvenement)
+        assertEquals("Salle Saône", suite.getAsString(CalendarContract.Events.EVENT_LOCATION))
+        assertEquals(ms(17, 14), suite.getAsLong(CalendarContract.Events.DTSTART))
+        assertEquals("P5400S", suite.getAsString(CalendarContract.Events.DURATION))
+        // La répétition n'a pas été touchée : la suite garde la règle telle que l'autre app l'a écrite.
+        assertEquals(regle, suite.getAsString(CalendarContract.Events.RRULE))
+        assertEquals(2L, suite.getAsLong(CalendarContract.Events.CALENDAR_ID))
+        assertEquals(listOf(10, 60), telephone.rappels.filter { it.getAsLong(CalendarContract.Reminders.EVENT_ID) == id }.map { it.getAsInteger(CalendarContract.Reminders.MINUTES) }.sorted())
+    }
+
+    @Test fun `la suite d'une serie de 10 fois s'arrete le jour ou la serie s'arretait`() {
+        rangerLaRevue("$regle;COUNT=10")
+        // Dix passages, un mercredi sur deux à partir du 3 juin : le dernier est le mercredi 7 octobre.
+        modele.modifier(revue(repetition = tousLes15Jours.copy(fois = 10), serie = Serie("$regle;COUNT=10", ms(3, 10), "Europe/Paris", dernierDebut = ms(7, 10, mois = 10))), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        enregistrer(Portee.SUIVANTS)
+        assertEquals("$regle;UNTIL=20260617T075959Z", ecrit(40).getAsString(CalendarContract.Events.RRULE))
+        // Le 7 octobre compris en entier : 23:59:59 à Paris, soit 21:59:59 en temps universel.
+        assertEquals("$regle;UNTIL=20261007T215959Z", lesAutres().values.single().getAsString(CalendarContract.Events.RRULE))
+    }
+
+    @Test fun `changer la repetition pour celui-ci et les suivants ecrit la nouvelle regle dans la suite`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(repetition = tousLes15Jours.copy(intervalle = 1)))
+        enregistrer(Portee.SUIVANTS)
+        assertEquals("$regle;UNTIL=20260617T075959Z", ecrit(40).getAsString(CalendarContract.Events.RRULE))
+        assertEquals("FREQ=WEEKLY;WKST=MO;BYDAY=WE", lesAutres().values.single().getAsString(CalendarContract.Events.RRULE))
+    }
+
+    @Test fun `depuis le premier passage, les suivants, c'est toute la serie`() {
+        rangerLaRevue()
+        modele.modifier(revue(jour = 3), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        enregistrer(Portee.SUIVANTS)
+        assertTrue(modele.annonce is Annonce.Enregistre)
+        assertTrue(lesAutres().isEmpty())
+        assertEquals("Salle Saône", ecrit(40).getAsString(CalendarContract.Events.EVENT_LOCATION))
+        assertEquals(regle, ecrit(40).getAsString(CalendarContract.Events.RRULE))
+    }
+
+    @Test fun `Tous change la serie entiere, et deplace son premier passage comme le passage affiche`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(titre = "Revue").avecHeureDeDebut(LocalTime.of(14, 0)))
+        enregistrer(Portee.TOUS)
+
+        val annonce = modele.annonce as Annonce.Enregistre
+        assertTrue(lesAutres().isEmpty())
+        assertEquals("Revue", ecrit(40).getAsString(CalendarContract.Events.TITLE))
+        assertEquals(ms(3, 14), ecrit(40).getAsLong(CalendarContract.Events.DTSTART))
+        assertEquals(regle, ecrit(40).getAsString(CalendarContract.Events.RRULE))
+        // L'app rouvre le même passage, à sa nouvelle heure.
+        assertEquals(40L, annonce.occurrence.idEvenement)
+        assertEquals(ms(17, 14), annonce.occurrence.debut)
+    }
+
+    @Test fun `Tous, avec Jamais, fait de la serie un seul evenement`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(repetition = null))
+        enregistrer(Portee.TOUS)
+        assertTrue(modele.annonce is Annonce.Enregistre)
+        assertNull(ecrit(40).get(CalendarContract.Events.RRULE))
+        assertEquals(ms(17, 10), ecrit(40).getAsLong(CalendarContract.Events.DTSTART))
+        assertEquals(ms(17, 11, 30), ecrit(40).getAsLong(CalendarContract.Events.DTEND))
+    }
+
+    @Test fun `un evenement repete enregistre sans changement n'ecrit rien`() {
+        rangerLaRevue()
+        modele.modifier(revue(), paris)
+        enregistrer(null)
+        assertTrue(modele.annonce is Annonce.Enregistre)
+        assertEquals(0, telephone.ecritures)
+    }
+
+    @Test fun `si le telephone refuse de mettre le passage a part, l'echec est annonce et la saisie reste`() {
+        rangerLaRevue()
+        telephone.refuseLesPassages = true
+        modele.modifier(revue(), paris)
+        modele.changer(modele.ouvert!!.saisie.copy(lieu = "Salle Saône"))
+        enregistrer(Portee.SEUL)
+        assertEquals(Annonce.PasEnregistre, modele.annonce)
+        assertEquals("Salle Saône", modele.ouvert!!.saisie.lieu)
+        assertFalse(modele.ouvert!!.enCours)
+    }
+
+    @Test fun `une repetition creee ailleurs reste telle quelle, quoi que dise l'ecran`() {
+        val ailleurs = "FREQ=MONTHLY;BYDAY=MO,TU,WE;BYSETPOS=-1"
+        rangerLaRevue(ailleurs)
+        modele.modifier(revue(repetition = Repetition.Particuliere, serie = Serie(ailleurs, ms(3, 10), "Europe/Paris")), paris)
+        val f = modele.ouvert!!
+        assertEquals(Repetition.Particuliere, f.repetitionFixe)
+        assertNull(f.saisie.repetition)
+        modele.changer(f.saisie.copy(titre = "Revue", repetition = Repetition.Simple(Frequence.JOUR)))
+        assertNull(modele.ouvert!!.saisie.repetition)
+        enregistrer(Portee.TOUS)
+        assertTrue(modele.annonce is Annonce.Enregistre)
+        assertEquals("Revue", ecrit(40).getAsString(CalendarContract.Events.TITLE))
+        assertEquals(ailleurs, ecrit(40).getAsString(CalendarContract.Events.RRULE))
+    }
+
+    @Test fun `une repetition simple que l'ecran ne sait pas montrer n'est pas proposee a la modification`() {
+        val deuxJours = Repetition.Simple(Frequence.MOIS, joursDuMois = listOf(3, 17))
+        modele.modifier(revue(repetition = deuxJours, serie = Serie("FREQ=MONTHLY;BYMONTHDAY=3,17", ms(3, 10))), paris)
+        assertEquals(deuxJours, modele.ouvert!!.repetitionFixe)
+        assertNull(modele.ouvert!!.saisie.repetition)
+    }
+
+    @Test fun `un passage deja modifie a part se modifie seul, sans question`() {
+        telephone.evenements[41] = ContentValues().apply {
+            put(CalendarContract.Events.TITLE, "Revue de sprint")
+            put(CalendarContract.Events.EVENT_LOCATION, "Salle Rhône")
+            put(CalendarContract.Events.DESCRIPTION, "")
+            put(CalendarContract.Events.ALL_DAY, 0)
+            put(CalendarContract.Events.DTSTART, ms(17, 10))
+            put(CalendarContract.Events.DTEND, ms(17, 11, 30))
+            put(CalendarContract.Events.ORIGINAL_ID, 40L)
+            put(CalendarContract.Events.CALENDAR_ID, 2L)
+            put(CalendarContract.Events.DELETED, 0)
+        }
+        val passage = revue(serie = null).let { it.copy(occurrence = it.occurrence.copy(idEvenement = 41), rappels = emptyList(), exception = true) }
+        modele.modifier(passage, paris)
+        val f = modele.ouvert!!
+        assertNull(f.origine)
+        assertTrue(f.passageAPart)
+        // La répétition de la série est montrée, mais ne se change pas d'ici.
+        assertEquals(tousLes15Jours, f.repetitionFixe)
+        assertTrue(f.portees(paris).isEmpty())
+        modele.changer(f.saisie.copy(lieu = "Salle Saône"))
+        enregistrer(null)
+        assertTrue(modele.annonce is Annonce.Enregistre)
+        assertEquals("Salle Saône", ecrit(41).getAsString(CalendarContract.Events.EVENT_LOCATION))
+        assertNull(ecrit(41).get(CalendarContract.Events.RRULE))
+    }
+
+    // Supprimer un événement répété
+
+    private fun supprimer(detail: DetailEvenement, portee: Portee?) {
+        modele.supprimer(detail, portee)
+        attendre { modele.annonce != null }
+    }
+
+    @Test fun `supprimer seulement celui-ci annule ce passage, la serie reste entiere`() {
+        rangerLaRevue()
+        val avant = ContentValues(ecrit(40))
+        supprimer(revue(), Portee.SEUL)
+        assertEquals(Annonce.Supprime, modele.annonce)
+        assertEquals(avant, ecrit(40))
+        val annule = lesAutres().values.single()
+        assertEquals(CalendarContract.Events.STATUS_CANCELED, annule.getAsInteger(CalendarContract.Events.STATUS))
+        assertEquals(ms(17, 10), annule.getAsLong(CalendarContract.Events.ORIGINAL_INSTANCE_TIME))
+    }
+
+    @Test fun `supprimer celui-ci et les suivants arrete la serie juste avant`() {
+        rangerLaRevue()
+        supprimer(revue(), Portee.SUIVANTS)
+        assertEquals(Annonce.Supprime, modele.annonce)
+        assertEquals("$regle;UNTIL=20260617T075959Z", ecrit(40).getAsString(CalendarContract.Events.RRULE))
+        assertEquals(1, telephone.evenements.size)
+    }
+
+    @Test fun `supprimer tous efface la serie`() {
+        rangerLaRevue()
+        supprimer(revue(), Portee.TOUS)
+        assertEquals(Annonce.Supprime, modele.annonce)
+        assertTrue(telephone.evenements.isEmpty())
+    }
+
+    @Test fun `sans reponse a la question, rien n'est supprime d'une serie`() {
+        rangerLaRevue()
+        modele.supprimer(revue())
+        // Un choix qui n'est pas proposé ne supprime rien non plus.
+        modele.supprimer(revue(serie = Serie(regle, ms(3, 10), coupable = false)), Portee.SUIVANTS)
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(100)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(modele.annonce)
+        assertEquals(0, telephone.ecritures)
+        assertEquals(regle, ecrit(40).getAsString(CalendarContract.Events.RRULE))
+    }
+
+    @Test fun `un passage que le telephone n'annule pas n'est pas dit supprime`() {
+        rangerLaRevue()
+        telephone.refuseLesPassages = true
+        supprimer(revue(), Portee.SEUL)
+        assertEquals(Annonce.PasSupprime, modele.annonce)
+    }
+
+    @Test fun `supprimer un passage deja modifie a part l'annule, sans toucher a la serie`() {
+        rangerLaRevue()
+        telephone.evenements[41] = ContentValues().apply {
+            put(CalendarContract.Events.ORIGINAL_ID, 40L)
+            put(CalendarContract.Events.STATUS, CalendarContract.Events.STATUS_CONFIRMED)
+            put(CalendarContract.Events.DELETED, 0)
+        }
+        val avant = ContentValues(ecrit(40))
+        val passage = revue(serie = null).let { it.copy(occurrence = it.occurrence.copy(idEvenement = 41), exception = true) }
+        assertTrue(passage.porteesDeSuppression.isEmpty())
+        supprimer(passage, null)
+        assertEquals(Annonce.Supprime, modele.annonce)
+        assertEquals(CalendarContract.Events.STATUS_CANCELED, ecrit(41).getAsInteger(CalendarContract.Events.STATUS))
+        assertEquals(avant, ecrit(40))
+    }
+
+    @Test fun `une serie sans regle ne propose que Tous, et ne se modifie pas`() {
+        val sansRegle = revue(repetition = Repetition.Particuliere, serie = null)
+        assertEquals(listOf(Portee.TOUS), sansRegle.porteesDeSuppression)
+        modele.modifier(sansRegle, paris)
+        assertNull(modele.ouvert)
+    }
+
+    @Test fun `une repetition qui s'arrete avant le debut n'est jamais ecrite`() {
+        modele.nouveau(vendredi19, LocalTime.of(12, 30), maintenant)
+        attendre { modele.ouvert != null }
+        modele.changer(modele.ouvert!!.saisie.copy(titre = "Stage", repetition = Repetition.Simple(Frequence.JOUR, jusquAu = LocalDate.of(2026, 6, 18))))
+        modele.enregistrer(paris)
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(100)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertNull(modele.annonce)
+        assertEquals(0, telephone.ecritures)
+        assertNotNull(modele.ouvert)
+    }
+
+    @Test fun `un nouvel evenement repete est ecrit avec sa regle`() {
+        modele.nouveau(vendredi19, LocalTime.of(12, 30), maintenant)
+        attendre { modele.ouvert != null }
+        modele.changer(modele.ouvert!!.saisie.copy(titre = "Piscine", repetition = Repetition.Simple(Frequence.SEMAINE, jours = listOf(JourDeRepetition(DayOfWeek.FRIDAY)))))
+        modele.enregistrer(paris)
+        attendre { modele.annonce != null }
+        val annonce = modele.annonce as Annonce.Enregistre
+        val ecrit = telephone.evenements.getValue(annonce.occurrence.idEvenement)
+        assertEquals("FREQ=WEEKLY;WKST=MO;BYDAY=FR", ecrit.getAsString(CalendarContract.Events.RRULE))
+        assertEquals("P3600S", ecrit.getAsString(CalendarContract.Events.DURATION))
+        assertFalse(ecrit.containsKey(CalendarContract.Events.DTEND))
     }
 }

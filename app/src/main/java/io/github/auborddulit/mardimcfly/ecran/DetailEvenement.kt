@@ -75,6 +75,7 @@ import io.github.auborddulit.kit.Pastille
 import io.github.auborddulit.mardimcfly.DetailEvenement
 import io.github.auborddulit.mardimcfly.EtatDetail
 import io.github.auborddulit.mardimcfly.R
+import io.github.auborddulit.mardimcfly.calcul.Portee
 import io.github.auborddulit.mardimcfly.calcul.decouperLeLieu
 import io.github.auborddulit.mardimcfly.calcul.dureeEcrite
 import io.github.auborddulit.mardimcfly.calcul.echeance
@@ -93,8 +94,9 @@ import io.github.auborddulit.kit.base.R as KitR
  * Le crayon ouvre le formulaire ([onModifier]) ; le menu ⋮ partage un texte ([onPartager]),
  * duplique ([onDupliquer]) ou supprime, après la question « Supprimer cet événement ? »
  * ([onSupprimer], maquette 44). Un agenda en lecture seule n'a ni crayon ni « Supprimer » ; un
- * événement organisé par quelqu'un d'autre n'a pas de crayon. Pour un événement répété, le crayon
- * et « Supprimer » affichent encore « Pas encore disponible ».
+ * événement organisé par quelqu'un d'autre n'a pas de crayon. Pour un événement répété, la
+ * question propose « Seulement celui-ci », « Celui-ci et les suivants » ou « Tous » (maquette 49)
+ * et rend le choix à [onSupprimer].
  *
  * [annonce] : ce que l'app vient de faire (« Événement enregistré. »), dit par un bandeau.
  *
@@ -111,7 +113,7 @@ fun EcranDetail(
     onModifier: () -> Unit = {},
     onPartager: (String) -> Boolean = { false },
     onDupliquer: () -> Unit = {},
-    onSupprimer: () -> Unit = {},
+    onSupprimer: (Portee?) -> Unit = {},
     annonce: String? = null,
     onAnnonceVue: () -> Unit = {},
     zone: ZoneId = ZoneId.systemDefault(),
@@ -128,7 +130,6 @@ fun EcranDetail(
             bandeaux.showSnackbar(message)
         }
     }
-    val pasEncore = stringResource(R.string.pas_encore_disponible)
     val aucuneAppDeCartes = stringResource(R.string.aucune_app_de_cartes)
     val aucuneAppPourCeLien = stringResource(R.string.aucune_app_pour_ce_lien)
     val aucuneAppPourPartager = stringResource(R.string.aucune_app_pour_partager)
@@ -154,7 +155,7 @@ fun EcranDetail(
                     // Un agenda en lecture seule reste en lecture seule : pas de crayon, pas de « Supprimer ».
                     // Pas de crayon non plus sur un événement organisé par quelqu'un d'autre.
                     if (detail.modifiable) {
-                        IconButton(onClick = { if (detail.serie) dire(pasEncore) else onModifier() }) {
+                        IconButton(onClick = onModifier) {
                             Icon(KitIcones.Crayon, contentDescription = stringResource(R.string.modifier), tint = c.texte)
                         }
                     }
@@ -164,7 +165,7 @@ fun EcranDetail(
                             if (!onPartager(ecrirePartage(detail, zone, instant.toLocalDate(), ecriture, textes))) dire(aucuneAppPourPartager)
                         },
                         onDupliquer = onDupliquer,
-                        onSupprimer = { if (detail.serie) dire(pasEncore) else questionDeSuppression = true },
+                        onSupprimer = { questionDeSuppression = true },
                     )
                 }
             }
@@ -200,12 +201,23 @@ fun EcranDetail(
 
     // Rien n'est supprimé sans une question : ce qui sera effacé, puis « Supprimer » en rouge (maquette 44).
     if (questionDeSuppression && detail != null) {
-        BoiteConfirmation(
-            titre = stringResource(R.string.supprimer_titre), texte = ecrireCeQuiSeraSupprime(detail, textes),
-            confirmer = stringResource(R.string.supprimer),
-            onConfirmer = { questionDeSuppression = false; onSupprimer() },
-            onAnnuler = { questionDeSuppression = false }, efface = true,
-        )
+        val portees = detail.porteesDeSuppression
+        if (portees.isEmpty()) {
+            BoiteConfirmation(
+                titre = stringResource(R.string.supprimer_titre), texte = ecrireCeQuiSeraSupprime(detail, textes),
+                confirmer = stringResource(R.string.supprimer),
+                onConfirmer = { questionDeSuppression = false; onSupprimer(null) },
+                onAnnuler = { questionDeSuppression = false }, efface = true,
+            )
+        } else {
+            // Un événement répété : lesquels, puis la conséquence du choix coché (maquette 49).
+            BoiteDePortee(
+                titre = stringResource(R.string.supprimer_titre),
+                avant = ecrireQuIlSeRepete(detail, instant.toLocalDate(), ecriture, textes), portees = portees,
+                consequence = { ecrireCeQuiSeraSupprimeDeLaSerie(detail, it, zone, ecriture, textes) },
+                confirmer = stringResource(R.string.supprimer), rouge = true, onAnnuler = { questionDeSuppression = false },
+            ) { questionDeSuppression = false; onSupprimer(it) }
+        }
     }
 }
 
