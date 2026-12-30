@@ -50,6 +50,14 @@
     <string name="duree_heures">%1$d\u00A0h</string>
     <string name="duree_heures_minutes">%1$d\u00A0h %2$02d\u00A0min</string>
 
+    <!-- Vue Semaine -->
+    <string name="aujourd_hui">Today</string>
+    <string name="semaine_numero">wk\u00A0%1$d</string>
+    <string name="rien_de_prevu_ce_jour">Nothing planned that day.</string>
+    <string name="prochain_evenement">Next event</string>
+    <string name="ajouter_un_evenement">Add an event</string>
+    <string name="dit_semaine">week %1$d</string>
+
     <!-- Pour le lecteur d'écran -->
     <string name="dit_aujourd_hui">today</string>
     <plurals name="dit_evenements">

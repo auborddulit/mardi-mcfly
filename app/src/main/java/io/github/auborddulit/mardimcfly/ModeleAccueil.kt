@@ -14,9 +14,13 @@ import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.couleurAccent
 import io.github.auborddulit.mardimcfly.calcul.JourAgenda
+import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
+import io.github.auborddulit.mardimcfly.calcul.Semaine
 import io.github.auborddulit.mardimcfly.calcul.aQuelqueChoseAVenir
 import io.github.auborddulit.mardimcfly.calcul.accentLePlusProche
 import io.github.auborddulit.mardimcfly.calcul.joursAgenda
+import io.github.auborddulit.mardimcfly.calcul.prochaineLigne
+import io.github.auborddulit.mardimcfly.calcul.semaine
 import io.github.auborddulit.mardimcfly.donnees.LecteurAgendas
 import io.github.auborddulit.mardimcfly.donnees.LectureImpossible
 import kotlinx.coroutines.Dispatchers
@@ -75,6 +79,22 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
     private var videsVersLePasse = 0
     private var videsVersLeFutur = 0
 
+    /** Vue Semaine : les semaines déjà lues, par leur premier jour. */
+    var semaines: Map<LocalDate, Semaine> by mutableStateOf(emptyMap())
+        private set
+
+    /**
+     * Vue Semaine : le prochain événement après un jour sans rien. Le jour en question, puis la
+     * ligne trouvée, ou rien s'il n'y a pas d'événement dans l'année qui suit.
+     */
+    var prochain: Pair<LocalDate, LigneAgenda?>? by mutableStateOf(null)
+        private set
+
+    private var semaineVoulue: LocalDate? = null
+    private var jourVide: LocalDate? = null
+    private var lectureSemaines: Job? = null
+    private var lectureProchain: Job? = null
+
     private var lecture: Job? = null
     private var surveille = false
     private val observateur = object : ContentObserver(Handler(Looper.getMainLooper())) {
@@ -88,8 +108,87 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
         lecture = viewModelScope.launch {
             if (attente > 0) delay(attente)
             lire()
+            // La vue Semaine relit aussi ce qu'elle montre.
+            if (etat is EtatAccueil.Pret) {
+                lireLesSemaines()
+                lireLeProchain()
+            }
         }
     }
+
+    /** La vue Semaine montre la semaine qui commence le [premierJour] : la lire, avec ses deux voisines. */
+    fun voirSemaine(premierJour: LocalDate) {
+        if (semaineVoulue == premierJour) return
+        semaineVoulue = premierJour
+        lireLesSemaines()
+    }
+
+    /** Le jour choisi dans la vue Semaine n'a aucun événement ([jour]), ou il en a ([jour] absent). */
+    fun chercherLeProchain(jour: LocalDate?) {
+        if (jourVide == jour) return
+        jourVide = jour
+        if (jour == null) prochain = null else lireLeProchain()
+    }
+
+    private fun lireLesSemaines() {
+        val milieu = semaineVoulue ?: return
+        lectureSemaines?.cancel()
+        lectureSemaines = viewModelScope.launch {
+            val zone = ZoneId.systemDefault()
+            val lues = lireOuDireLEchec {
+                // La semaine d'avant et celle d'après sont lues d'avance, pour le balayage.
+                val premiers = listOf(milieu.minusWeeks(1), milieu, milieu.plusWeeks(1))
+                val occurrences = lecteur.occurrences(
+                    debutDeLecture(premiers.first(), zone), finDeLecture(premiers.last().plusDays(6), zone),
+                )
+                premiers.associateWith { semaine(occurrences, zone, it) }
+            }
+            if (lues != null) semaines = lues
+        }
+    }
+
+    private fun lireLeProchain() {
+        val jour = jourVide ?: return
+        lectureProchain?.cancel()
+        lectureProchain = viewModelScope.launch {
+            val zone = ZoneId.systemDefault()
+            val trouve = lireOuDireLEchec {
+                // D'abord le mois qui suit, puis l'année : le plus souvent, le prochain est tout près.
+                var ligne: LigneAgenda? = null
+                for (jours in CHERCHER_LE_PROCHAIN) {
+                    val jusquA = jour.plusDays(jours)
+                    val occurrences = lecteur.occurrences(debutDeLecture(jour.plusDays(1), zone), finDeLecture(jusquA, zone))
+                    ligne = prochaineLigne(occurrences, zone, jour, jusquA)
+                    if (ligne != null) break
+                }
+                jour to ligne
+            }
+            if (trouve != null && jourVide == jour) prochain = trouve
+        }
+    }
+
+    /**
+     * Fait une lecture hors de l'écran. Si elle échoue, l'accueil le dit (accès refusé ou
+     * téléphone qui ne répond pas) et rien n'est rendu.
+     */
+    private suspend fun <T : Any> lireOuDireLEchec(travail: () -> T): T? {
+        val echec: EtatAccueil = try {
+            return withContext(Dispatchers.IO) { travail() }
+        } catch (e: SecurityException) {
+            EtatAccueil.AccesRefuse
+        } catch (e: LectureImpossible) {
+            EtatAccueil.LectureRatee
+        }
+        etat = echec
+        return null
+    }
+
+    // Un jour de marge de chaque côté : les événements « Journée » sont rangés en temps universel.
+    private fun debutDeLecture(jour: LocalDate, zone: ZoneId): Long =
+        jour.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+    private fun finDeLecture(jour: LocalDate, zone: ZoneId): Long =
+        jour.plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli()
 
     /** La liste est déroulée jusqu'en haut : lire plus loin dans le passé, s'il en reste. */
     fun voirPlusTot() {
@@ -141,11 +240,7 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
             if (agendas.isEmpty()) return EtatAccueil.AucunAgenda to finDemandee
 
             fun jours(fin: LocalDate): List<JourAgenda> {
-                // Un jour de marge de chaque côté : les événements « Journée » sont rangés en temps universel.
-                val occurrences = lecteur.occurrences(
-                    debut.minusDays(1).atStartOfDay(zone).toInstant().toEpochMilli(),
-                    fin.plusDays(2).atStartOfDay(zone).toInstant().toEpochMilli(),
-                )
+                val occurrences = lecteur.occurrences(debutDeLecture(debut, zone), finDeLecture(fin, zone))
                 return joursAgenda(occurrences, zone, aujourdHui, debut, fin)
             }
 
@@ -195,5 +290,7 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
         const val PAS_MAXIMUM = 48L
         /** Années à regarder en avant avant de conclure qu'il n'y a rien à venir. */
         val PLUS_LOIN = listOf(1L, 3L)
+        /** Jours à regarder après un jour vide pour trouver le prochain événement : un mois, puis un an. */
+        val CHERCHER_LE_PROCHAIN = listOf(31L, 366L)
     }
 }

@@ -21,8 +21,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -45,26 +48,39 @@ import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mardimcfly.EtatAccueil
 import io.github.auborddulit.mardimcfly.R
+import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
+import io.github.auborddulit.mardimcfly.calcul.Semaine
+import io.github.auborddulit.mardimcfly.calcul.premierJourDeLaSemaine
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalDateTime
 import io.github.auborddulit.kit.base.R as KitR
 
 /**
- * L'accueil : l'icône, le nom de l'app, la loupe et la roue dentée en haut ; la barre d'onglets
- * en bas ; entre les deux, la vue Agenda ou l'un de ses états (maquettes 01, 11, 12, 13, 22).
+ * L'accueil : l'en-tête de la vue en haut, la barre d'onglets en bas ; entre les deux, la vue
+ * Agenda ou la vue Semaine, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
  *
- * Dans ce premier morceau, la loupe, la roue dentée, « + Ajouter », les onglets Semaine et Mois
- * et l'appui sur un événement ne mènent encore nulle part : ils affichent le bandeau
+ * La loupe, la roue dentée, « + Ajouter », l'onglet Mois, l'appui sur un événement et l'appui
+ * long sur la mini-grille ne mènent encore nulle part : ils affichent le bandeau
  * « Pas encore disponible » (maquette 21).
+ *
+ * [semaines], [prochain], [onVoirSemaine] et [onJourVide] servent la vue Semaine : voir VueSemaine.
  */
 @Composable
 fun EcranAccueil(
     etat: EtatAccueil,
     instant: LocalDateTime,
+    semaines: Map<LocalDate, Semaine>,
+    prochain: Pair<LocalDate, LigneAgenda?>?,
+    onVoirSemaine: (LocalDate) -> Unit,
+    onJourVide: (LocalDate?) -> Unit,
     onOuvrirLesReglages: () -> Unit,
     onRecharger: () -> Unit,
     onVoirPlusTot: () -> Unit,
     onVoirPlusTard: () -> Unit,
+    ongletDeDepart: Onglet = Onglet.AGENDA,
+    jourDeDepart: LocalDate = instant.toLocalDate(),
 ) {
     val c = Kit.couleurs
     val bandeaux = remember { SnackbarHostState() }
@@ -76,32 +92,62 @@ fun EcranAccueil(
             bandeaux.showSnackbar(pasEncore)
         }
     }
-    // Toucher l'onglet Agenda quand on y est déjà ramène la liste à aujourd'hui.
+    var onglet by rememberSaveable { mutableStateOf(ongletDeDepart) }
+    // Toucher l'onglet où l'on est déjà ramène à aujourd'hui.
     var remonter by remember { mutableIntStateOf(0) }
     val listeVisible = etat is EtatAccueil.Pret && etat.aVenir
+
+    // Vue Semaine : le jour choisi, gardé d'un onglet à l'autre. La semaine commence le lundi ;
+    // le réglage « Premier jour de la semaine » viendra avec l'écran des réglages.
+    val aujourdHui = instant.toLocalDate()
+    val debutDeSemaine = DayOfWeek.MONDAY
+    var jourChoisiEnJours by rememberSaveable { mutableLongStateOf(jourDeDepart.toEpochDay()) }
+    val jourChoisi = LocalDate.ofEpochDay(jourChoisiEnJours)
+    val semaineChoisie = semaines[premierJourDeLaSemaine(jourChoisi, debutDeSemaine)]
+    val jourChoisiVide = onglet == Onglet.SEMAINE && etat is EtatAccueil.Pret &&
+        semaineChoisie?.jour(jourChoisi)?.lignes?.isEmpty() == true
+    LaunchedEffect(jourChoisi, jourChoisiVide) { onJourVide(if (jourChoisiVide) jourChoisi else null) }
 
     Scaffold(
         containerColor = c.fond,
         contentColor = c.texte,
         topBar = {
-            EnTeteAccueil(
-                icone = rememberVectorPainter(Icones.jour(instant.dayOfMonth)),
-                debutNom = stringResource(R.string.nom_debut),
-                finNom = stringResource(R.string.nom_fin),
-                onReglages = direPasEncore,
-                modifier = Modifier.windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                ),
-                actions = {
-                    BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), direPasEncore)
-                    Spacer(Modifier.width(10.dp))
-                },
+            val marges = Modifier.windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
             )
+            if (onglet == Onglet.SEMAINE) {
+                EnTeteSemaine(
+                    jourChoisi = jourChoisi,
+                    debutDeSemaine = debutDeSemaine,
+                    onAujourdHui = { jourChoisiEnJours = aujourdHui.toEpochDay() },
+                    onChercher = direPasEncore,
+                    modifier = marges,
+                )
+            } else {
+                EnTeteAccueil(
+                    icone = rememberVectorPainter(Icones.jour(instant.dayOfMonth)),
+                    debutNom = stringResource(R.string.nom_debut),
+                    finNom = stringResource(R.string.nom_fin),
+                    onReglages = direPasEncore,
+                    modifier = marges,
+                    actions = {
+                        BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), direPasEncore)
+                        Spacer(Modifier.width(10.dp))
+                    },
+                )
+            }
         },
         bottomBar = {
             BarreOnglets(
-                choisi = Onglet.AGENDA,
-                onOnglet = { if (it == Onglet.AGENDA) remonter++ else direPasEncore() },
+                choisi = onglet,
+                onOnglet = {
+                    when {
+                        it == Onglet.MOIS -> direPasEncore()
+                        it != onglet -> onglet = it
+                        it == Onglet.AGENDA -> remonter++
+                        else -> jourChoisiEnJours = aujourdHui.toEpochDay()
+                    }
+                },
             )
         },
         floatingActionButton = {
@@ -125,7 +171,21 @@ fun EcranAccueil(
                     R.string.lecture_impossible_titre, R.string.lecture_impossible_texte,
                     stringResource(KitR.string.kit_reessayer), onRecharger,
                 )
-                is EtatAccueil.Pret -> if (listeVisible) {
+                is EtatAccueil.Pret -> if (onglet == Onglet.SEMAINE) {
+                    VueSemaine(
+                        jourChoisi = jourChoisi,
+                        aujourdHui = aujourdHui,
+                        debutDeSemaine = debutDeSemaine,
+                        semaines = semaines,
+                        agendas = etat.agendas,
+                        prochain = prochain?.takeIf { it.first == jourChoisi }?.second,
+                        onJour = { jourChoisiEnJours = it.toEpochDay() },
+                        onVoirSemaine = onVoirSemaine,
+                        onEvenement = { direPasEncore() },
+                        onAjouter = direPasEncore,
+                        onAppuiLong = { _, _ -> direPasEncore() },
+                    )
+                } else if (listeVisible) {
                     // À l'ouverture, aujourd'hui est en haut ; les jours passés sont au-dessus.
                     val etatListe = rememberSaveable(saver = LazyListState.Saver) {
                         LazyListState(etat.jours.indexOfFirst { it.jour >= etat.aujourdHui }.coerceAtLeast(0))
