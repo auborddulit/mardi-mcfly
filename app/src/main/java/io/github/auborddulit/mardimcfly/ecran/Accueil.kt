@@ -1,0 +1,202 @@
+package io.github.auborddulit.mardimcfly.ecran
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.auborddulit.kit.BoutonFlottant
+import io.github.auborddulit.kit.BoutonRond
+import io.github.auborddulit.kit.CarteEtat
+import io.github.auborddulit.kit.EnTeteAccueil
+import io.github.auborddulit.kit.Kit
+import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.mardimcfly.EtatAccueil
+import io.github.auborddulit.mardimcfly.R
+import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import io.github.auborddulit.kit.base.R as KitR
+
+/**
+ * L'accueil : l'icône, le nom de l'app, la loupe et la roue dentée en haut ; la barre d'onglets
+ * en bas ; entre les deux, la vue Agenda ou l'un de ses états (maquettes 01, 11, 12, 13, 22).
+ *
+ * Dans ce premier morceau, la loupe, la roue dentée, « + Ajouter », les onglets Semaine et Mois
+ * et l'appui sur un événement ne mènent encore nulle part : ils affichent le bandeau
+ * « Pas encore disponible » (maquette 21).
+ */
+@Composable
+fun EcranAccueil(
+    etat: EtatAccueil,
+    instant: LocalDateTime,
+    onOuvrirLesReglages: () -> Unit,
+    onRecharger: () -> Unit,
+    onVoirPlusTot: () -> Unit,
+    onVoirPlusTard: () -> Unit,
+) {
+    val c = Kit.couleurs
+    val bandeaux = remember { SnackbarHostState() }
+    val portee = rememberCoroutineScope()
+    val pasEncore = stringResource(R.string.pas_encore_disponible)
+    val direPasEncore: () -> Unit = {
+        portee.launch {
+            bandeaux.currentSnackbarData?.dismiss()
+            bandeaux.showSnackbar(pasEncore)
+        }
+    }
+    // Toucher l'onglet Agenda quand on y est déjà ramène la liste à aujourd'hui.
+    var remonter by remember { mutableIntStateOf(0) }
+    val listeVisible = etat is EtatAccueil.Pret && etat.aVenir
+
+    Scaffold(
+        containerColor = c.fond,
+        contentColor = c.texte,
+        topBar = {
+            EnTeteAccueil(
+                icone = rememberVectorPainter(Icones.jour(instant.dayOfMonth)),
+                debutNom = stringResource(R.string.nom_debut),
+                finNom = stringResource(R.string.nom_fin),
+                onReglages = direPasEncore,
+                modifier = Modifier.windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                ),
+                actions = {
+                    BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), direPasEncore)
+                    Spacer(Modifier.width(10.dp))
+                },
+            )
+        },
+        bottomBar = {
+            BarreOnglets(
+                choisi = Onglet.AGENDA,
+                onOnglet = { if (it == Onglet.AGENDA) remonter++ else direPasEncore() },
+            )
+        },
+        floatingActionButton = {
+            // Pas de « + Ajouter » sans accès ni sans agenda : il n'y aurait nulle part où écrire.
+            if (etat is EtatAccueil.Pret) BoutonFlottant(stringResource(R.string.ajouter), onClick = direPasEncore)
+        },
+        snackbarHost = { SnackbarHost(bandeaux) { Bandeau(it.visuals.message) } },
+    ) { marges ->
+        Box(Modifier.fillMaxSize().padding(marges)) {
+            when (etat) {
+                EtatAccueil.Chargement -> Unit
+                EtatAccueil.AccesRefuse -> CarteDEtat(
+                    R.string.acces_refuse_titre, R.string.acces_refuse_texte,
+                    stringResource(R.string.acces_refuse_action), onOuvrirLesReglages,
+                )
+                EtatAccueil.AucunAgenda -> CarteDEtat(
+                    R.string.aucun_agenda_titre, R.string.aucun_agenda_texte,
+                    stringResource(R.string.aucun_agenda_action), onRecharger,
+                )
+                EtatAccueil.LectureRatee -> CarteDEtat(
+                    R.string.lecture_impossible_titre, R.string.lecture_impossible_texte,
+                    stringResource(KitR.string.kit_reessayer), onRecharger,
+                )
+                is EtatAccueil.Pret -> if (listeVisible) {
+                    // À l'ouverture, aujourd'hui est en haut ; les jours passés sont au-dessus.
+                    val etatListe = rememberSaveable(saver = LazyListState.Saver) {
+                        LazyListState(etat.jours.indexOfFirst { it.jour >= etat.aujourdHui }.coerceAtLeast(0))
+                    }
+                    VueAgenda(
+                        jours = etat.jours,
+                        aujourdHui = etat.aujourdHui,
+                        maintenant = instant.toLocalTime(),
+                        agendas = etat.agendas,
+                        etatListe = etatListe,
+                        remonter = remonter,
+                        onEvenement = { direPasEncore() },
+                        onVoirPlusTot = onVoirPlusTot,
+                        onVoirPlusTard = onVoirPlusTard,
+                    )
+                } else {
+                    RienDePrevu()
+                }
+            }
+        }
+    }
+}
+
+/** Une carte d'état du kit, en haut de l'accueil : ce qui se passe, ce que ça change, une action. */
+@Composable
+private fun CarteDEtat(titre: Int, texte: Int, action: String, onAction: () -> Unit) {
+    CarteEtat(
+        stringResource(titre),
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp),
+        sousTitre = stringResource(texte),
+        action = action,
+        onAction = onAction,
+    )
+}
+
+/** Agenda vide (maquette 12) : « Rien de prévu. » et une phrase qui dit comment commencer. */
+@Composable
+private fun RienDePrevu() {
+    val c = Kit.couleurs
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 48.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.weight(3f))
+        Text(
+            stringResource(R.string.rien_de_prevu), fontSize = 20.sp, lineHeight = 26.sp,
+            fontWeight = FontWeight.Medium, color = c.texte, textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            stringResource(R.string.rien_de_prevu_texte), fontSize = 15.sp, lineHeight = 22.sp,
+            color = c.texteSecondaire, textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.weight(4f))
+    }
+}
+
+/**
+ * Le bandeau du bas (maquette 21) : il dit ce qui vient de se passer et s'efface seul.
+ * Jamais de petit message qui disparaît tout seul façon « toast » : c'est ce bandeau qui sert.
+ */
+@Composable
+private fun Bandeau(message: String) {
+    val c = Kit.couleurs
+    Snackbar(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+        shape = RoundedCornerShape(12.dp),
+        containerColor = c.texte,
+        contentColor = c.fond,
+    ) {
+        Text(message, fontSize = 14.sp, lineHeight = 20.sp)
+    }
+}

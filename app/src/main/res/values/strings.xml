@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textes de Mardi McFly, en anglais (langue par défaut). Le français est dans values-fr/. -->
+<resources>
+    <string name="app_name" translatable="false">Mardi McFly</string>
+    <string name="nom_debut" translatable="false">"Mardi "</string>
+    <string name="nom_fin" translatable="false">McFly</string>
+    <string name="signature">Great Scott, what day is it?</string>
+
+    <!-- Barre d'onglets et en-tête -->
+    <string name="onglet_agenda">Agenda</string>
+    <string name="onglet_semaine">Week</string>
+    <string name="onglet_mois">Month</string>
+    <string name="chercher">Search</string>
+    <string name="ajouter">Add</string>
+    <string name="pas_encore_disponible">Not available yet in this trial version.</string>
+
+    <!-- Premier lancement -->
+    <string name="lancement_agendas_titre">Your calendars</string>
+    <string name="lancement_agendas_texte">Mardi McFly shows and edits the calendars already on your phone. For that, it needs your permission.</string>
+    <string name="lancement_prive_titre">Nothing leaves your phone</string>
+    <string name="lancement_prive_texte">The app has no Internet access. No account, no tracking.</string>
+    <string name="lancement_rappels_titre">Reminders showing twice?</string>
+    <string name="lancement_rappels_texte">If another calendar app also shows reminders, you will see them twice. To avoid that, turn off its notifications: phone settings, Apps, the other app, Notifications.</string>
+    <string name="lancement_autoriser">Allow access to calendars</string>
+
+    <!-- Cartes d'état de l'accueil -->
+    <string name="acces_refuse_titre">Mardi McFly cannot access your calendars</string>
+    <string name="acces_refuse_texte">Without this access, no event can be shown. You can allow it in the phone settings.</string>
+    <string name="acces_refuse_action">Open settings</string>
+    <string name="aucun_agenda_titre">No calendar on this phone</string>
+    <string name="aucun_agenda_texte">Mardi McFly shows the calendars that another app installs, for example DAVx⁵ for a Nextcloud. It does not create any itself.</string>
+    <string name="aucun_agenda_action">Check again</string>
+    <string name="lecture_impossible_titre">The phone\'s calendars are not responding</string>
+    <string name="lecture_impossible_texte">Mardi McFly could not read your calendars. Try again in a moment.</string>
+
+    <!-- Vue Agenda -->
+    <string name="rien_de_prevu">Nothing planned.</string>
+    <string name="rien_de_prevu_texte">No upcoming event in your displayed calendars. Tap “+ Add” to create the first one.</string>
+    <plurals name="aujourd_hui_evenements">
+        <item quantity="one">Today · %d event</item>
+        <item quantity="other">Today · %d events</item>
+    </plurals>
+    <string name="aujourd_hui_rien">Today · nothing planned</string>
+    <string name="journee">All day</string>
+    <string name="debut">start</string>
+    <string name="fin">end</string>
+    <string name="jour_sur">Day %1$d of %2$d</string>
+    <string name="sans_titre">No title</string>
+    <string name="duree_minutes">%1$d\u00A0min</string>
+    <string name="duree_heures">%1$d\u00A0h</string>
+    <string name="duree_heures_minutes">%1$d\u00A0h %2$02d\u00A0min</string>
+
+    <!-- Pour le lecteur d'écran -->
+    <string name="dit_aujourd_hui">today</string>
+    <plurals name="dit_evenements">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+    <string name="dit_rien_de_prevu">nothing planned</string>
+    <string name="dit_de_a">%1$s to %2$s</string>
+    <string name="dit_debut">starts at %1$s</string>
+    <string name="dit_fin">ends at %1$s</string>
+    <string name="dit_il_est">It is %1$s</string>
+</resources>
