@@ -336,6 +336,9 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
   « 1 semaine avant à 9:00 » et « Autre… ».
 - « Partager » envoie un texte : le titre, la date et les heures, le lieu. Ni
   la note, ni les invités. Le fichier de calendrier viendra à l'étape 2.
+- Boîte « Agenda » : la phrase d'aide est « Les agendas cachés ou en lecture
+  seule ne sont pas proposés. », plus longue que sur la maquette `40`
+  (validé après coup par l'utilisateur).
 
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
@@ -344,9 +347,7 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
   aujourd'hui ; depuis Semaine et Mois, le jour sélectionné.
 - Changer le début déplace la fin d'autant : la durée reste la même.
 - Seuls les agendas affichés et où l'on peut écrire sont proposés : un
-  événement créé dans un agenda caché disparaîtrait aussitôt. La phrase de la
-  boîte le dit (« Les agendas cachés ou en lecture seule ne sont pas
-  proposés. ») ; elle est donc plus longue que sur la maquette `40`.
+  événement créé dans un agenda caché disparaîtrait aussitôt.
 - S'il n'y a aucun agenda où écrire, un bandeau le dit et le formulaire ne
   s'ouvre pas.
 - Un événement ne change pas d'agenda quand on le modifie : la ligne n'a pas
@@ -395,8 +396,6 @@ tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
 ## Questions en attente
 - Les morceaux 1, 2, 3, 4, 5 et 6 n'ont pas encore été essayés sur le
   téléphone.
-- La phrase de la boîte « Agenda » est plus longue que sur la maquette `40`
-  (elle parle aussi des agendas cachés) : à confirmer.
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
