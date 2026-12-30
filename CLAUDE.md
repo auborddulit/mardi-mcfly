@@ -204,10 +204,24 @@ le nom de sa couleur (et « lecture seule » s'il l'est), un interrupteur pour
 l'afficher ou le cacher. Toucher un agenda déplie les six accents sur place,
 sans autre écran. Un agenda caché reste sur le téléphone.
 
+### Avant les premiers événements
+- **Premier lancement** (`10-premier-lancement`) : l'icône, le nom et la
+  signature ; trois explications courtes (l'accès aux agendas, rien ne sort du
+  téléphone, les rappels en double et comment couper ceux de l'autre app) ;
+  le bouton principal « Autoriser l'accès aux agendas ». La permission
+  d'afficher des notifications n'est pas demandée ici, mais au premier rappel.
+- **Permission refusée** (`11-permission-refusee`) : une carte d'état du kit
+  en haut de l'accueil, avec « Ouvrir les réglages ». Pas de bouton
+  « + Ajouter ».
+- **Agenda vide** (`12-agenda-vide`) : « Rien de prévu. » au milieu, et le
+  seul bouton « + Ajouter ».
+- **Aucun agenda** (`13-aucun-agenda`) : une carte d'état qui explique que
+  l'app affiche les agendas qu'une autre app installe, avec « Vérifier à
+  nouveau ». Pas de bouton « + Ajouter », puisque l'app ne crée pas d'agenda.
+
 ### Écrans à maquetter avant de les coder
-« À propos », notification de rappel, premier lancement (demande des
-permissions), agenda vide, permission refusée, recherche sans résultat, et
-« Agendas affichés » quand les couleurs sont celles des agendas.
+« À propos », notification de rappel, recherche sans résultat, et « Agendas
+affichés » quand les couleurs sont celles des agendas.
 
 ### Réglages (`04-reglages`)
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
