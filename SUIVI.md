@@ -35,6 +35,7 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
   saisie rapide en une phrase.
 - Réglages : la couleur d'accent se choisit sur place, sans autre écran ;
   « Premier jour de la semaine » est un choix à trois cases.
+- Chercher et « Agendas affichés » : maquettes validées (`08`, `09`).
 - Cases de choix : la petite taille de l'image du guide fait foi (32 de haut),
   pas celle du kit programmé (44).
 
@@ -46,8 +47,9 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
   Dimanche ?
 - La barre d'onglets du bas n'existe pas dans le kit : l'y ajouter, ou la
   garder propre à Mardi McFly ?
-- Les écrans sans maquette : recherche, « À propos », « Agendas affichés », notification de rappel,
-  premier lancement, agenda vide, permission refusée. À maquetter et à faire
+- Les écrans sans maquette : recherche sans résultat, « Agendas affichés » en
+  mode « Des agendas », « À propos », notification de rappel, premier
+  lancement, agenda vide, permission refusée. À maquetter et à faire
   valider avant de les coder.
 - Le mode « Des agendas » en thème sombre n'est pas maquetté.
 - Création d'un événement : quelles répétitions proposer (chaque jour, chaque
