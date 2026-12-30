@@ -62,6 +62,112 @@
     <string name="plus_n">+%1$d</string>
     <string name="dit_voir_la_semaine">show the week</string>
 
+    <!-- Détail d'un événement -->
+    <string name="evenement">Event</string>
+    <string name="modifier">Edit</string>
+    <string name="plus_d_options">More options</string>
+    <string name="partager">Share</string>
+    <string name="dupliquer">Duplicate</string>
+    <string name="supprimer">Delete</string>
+    <string name="lecture_seule">read-only</string>
+    <plurals name="invites">
+        <item quantity="one">%d guest</item>
+        <item quantity="other">%d guests</item>
+    </plurals>
+    <string name="evenement_introuvable_titre">This event no longer exists</string>
+    <string name="evenement_introuvable_texte">It was deleted or moved, perhaps by another app during a sync.</string>
+    <string name="aucune_app_de_cartes">No maps app on this phone.</string>
+    <string name="aucune_app_pour_ce_lien">No app to open this link.</string>
+
+    <!-- Détail : la date et les heures -->
+    <string name="quand_jour_et_heures">%1$s · %2$s\u00A0–\u00A0%3$s</string>
+    <string name="quand_jour_et_heure">%1$s · %2$s</string>
+    <string name="quand_du_jour">From %1$s</string>
+    <string name="quand_au_jour">to %1$s</string>
+    <string name="quand_du_jour_heure">From %1$s, %2$s</string>
+    <string name="quand_au_jour_heure">to %1$s, %2$s</string>
+    <plurals name="duree_jours">
+        <item quantity="one">%d\u00A0day</item>
+        <item quantity="other">%d\u00A0days</item>
+    </plurals>
+
+    <!-- Détail : la pastille sous le titre -->
+    <string name="echeance_dans">Today · in %1$s</string>
+    <string name="echeance_en_cours">In progress · ends in %1$s</string>
+    <string name="echeance_en_cours_jour">In progress · day %1$d of %2$d</string>
+    <string name="echeance_terminee">Today · finished</string>
+    <string name="demain">Tomorrow</string>
+    <string name="hier">Yesterday</string>
+    <plurals name="dans_jours">
+        <item quantity="one">In %d\u00A0day</item>
+        <item quantity="other">In %d\u00A0days</item>
+    </plurals>
+    <plurals name="dans_semaines">
+        <item quantity="one">In %d\u00A0week</item>
+        <item quantity="other">In %d\u00A0weeks</item>
+    </plurals>
+    <plurals name="dans_mois">
+        <item quantity="one">In %d\u00A0month</item>
+        <item quantity="other">In %d\u00A0months</item>
+    </plurals>
+    <plurals name="dans_ans">
+        <item quantity="one">In %d\u00A0year</item>
+        <item quantity="other">In %d\u00A0years</item>
+    </plurals>
+    <plurals name="il_y_a_jours">
+        <item quantity="one">%d\u00A0day ago</item>
+        <item quantity="other">%d\u00A0days ago</item>
+    </plurals>
+    <plurals name="il_y_a_semaines">
+        <item quantity="one">%d\u00A0week ago</item>
+        <item quantity="other">%d\u00A0weeks ago</item>
+    </plurals>
+    <plurals name="il_y_a_mois">
+        <item quantity="one">%d\u00A0month ago</item>
+        <item quantity="other">%d\u00A0months ago</item>
+    </plurals>
+    <plurals name="il_y_a_ans">
+        <item quantity="one">%d\u00A0year ago</item>
+        <item quantity="other">%d\u00A0years ago</item>
+    </plurals>
+
+    <!-- Détail : les rappels -->
+    <string name="rappel_a_l_heure">At start time</string>
+    <string name="rappel_avant">%1$s before</string>
+    <string name="rappel_apres">%1$s after</string>
+
+    <!-- Détail : la répétition, en toutes lettres -->
+    <plurals name="repet_jour">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %d\u00A0days</item>
+    </plurals>
+    <plurals name="repet_semaine">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %d\u00A0weeks</item>
+    </plurals>
+    <plurals name="repet_mois">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %d\u00A0months</item>
+    </plurals>
+    <plurals name="repet_annee">
+        <item quantity="one">Every year</item>
+        <item quantity="other">Every %d\u00A0years</item>
+    </plurals>
+    <string name="repet_jours_de_semaine">on %1$s</string>
+    <string name="repet_jour_de_semaine">%1$s</string>
+    <string name="repet_jours_du_mois">on %1$s</string>
+    <string name="repet_jour_du_mois">the %1$s</string>
+    <string name="repet_dernier_jour">the last day</string>
+    <string name="repet_rang_jour">the %1$s %2$s</string>
+    <string name="repet_dernier">last</string>
+    <string name="repet_et">%1$s and %2$s</string>
+    <string name="repet_jusqu_au">until %1$s</string>
+    <plurals name="repet_fois">
+        <item quantity="one">%d\u00A0time</item>
+        <item quantity="other">%d\u00A0times</item>
+    </plurals>
+    <string name="repet_particuliere">Custom repeat, created in another app</string>
+
     <!-- Pour le lecteur d'écran -->
     <string name="dit_aujourd_hui">today</string>
     <plurals name="dit_evenements">
@@ -73,4 +179,12 @@
     <string name="dit_debut">starts at %1$s</string>
     <string name="dit_fin">ends at %1$s</string>
     <string name="dit_il_est">It is %1$s</string>
+    <string name="dit_lieu">Location</string>
+    <string name="dit_agenda">Calendar</string>
+    <string name="dit_repetition">Repeat</string>
+    <string name="dit_rappels">Reminders</string>
+    <string name="dit_invites">Guests</string>
+    <string name="dit_note">Note</string>
+    <string name="dit_ouvrir_dans_les_cartes">open in a maps app</string>
+    <string name="dit_ouvrir_le_lien">open the link</string>
 </resources>

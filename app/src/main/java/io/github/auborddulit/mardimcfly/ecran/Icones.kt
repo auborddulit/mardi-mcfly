@@ -48,6 +48,29 @@ object Icones {
         icone("Cloche", "M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z", "M10 20.5a2.2 2.2 0 0 0 4 0")
     }
 
+    /** Détail d'un événement : le lieu. */
+    val Lieu: ImageVector by lazy {
+        icone("Lieu", "M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z", "M14.3 10a2.3 2.3 0 1 1-4.6 0a2.3 2.3 0 0 1 4.6 0z")
+    }
+
+    /** Détail d'un événement : la répétition. */
+    val Repetition: ImageVector by lazy {
+        icone("Repetition", "M19.5 12a7.5 7.5 0 0 1-13 5M4.5 12a7.5 7.5 0 0 1 13-5", "M18 3.5v4h-4M6 20.5v-4h4")
+    }
+
+    /** Détail d'un événement : les invités. */
+    val Invites: ImageVector by lazy {
+        icone(
+            "Invites",
+            "M12.7 8.5a3.2 3.2 0 1 1-6.4 0a3.2 3.2 0 0 1 6.4 0z",
+            "M3.5 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5",
+            "M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.5c1.9.7 3 2.6 3 5",
+        )
+    }
+
+    /** Détail d'un événement : la note. */
+    val Note: ImageVector by lazy { icone("Note", "M5 7h14M5 11h14M5 15h14M5 19h9") }
+
     private val jours = arrayOfNulls<ImageVector>(32)
 
     /**

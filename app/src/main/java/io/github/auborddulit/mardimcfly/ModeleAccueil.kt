@@ -38,6 +38,10 @@ import java.time.ZoneId
 /** Ce que la vue affiche d'un agenda : son nom, et l'accent du kit où il est rangé. */
 data class AgendaAffiche(val nom: String, val accent: Accent)
 
+/** Les six accents du kit où ranger un agenda (mode « De l'app »), avec leur couleur en thème clair. */
+internal fun paletteDesAccents(): List<Pair<Accent, Int>> =
+    Accent.entries.filter { it != Accent.SYSTEME }.map { it to couleurAccent(it, sombre = false).toArgb() }
+
 /** Ce que l'accueil doit montrer. */
 sealed interface EtatAccueil {
     /** La première lecture n'est pas finie : rien à dire encore. */
@@ -291,7 +295,7 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
                 }
             }
 
-            val palette = Accent.entries.filter { it != Accent.SYSTEME }.map { it to couleurAccent(it, sombre = false).toArgb() }
+            val palette = paletteDesAccents()
             val affiches = agendas.associate { a ->
                 a.id to AgendaAffiche(a.nom.ifBlank { a.compte }, accentLePlusProche(a.couleur, palette))
             }
