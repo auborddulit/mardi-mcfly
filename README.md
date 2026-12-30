@@ -6,7 +6,7 @@ Un calendrier pour Android qui affiche et modifie les agendas déjà présents s
 
 *Nom de Zeus, on est quel jour ?*
 
-**En construction.** Pour l'instant, l'app affiche les vues Agenda, Semaine et Mois et le détail d'un événement, avec ses réglages, et elle sait créer, modifier et supprimer un événement qui ne se répète pas ; le reste (répétitions, rappels, recherche) arrive morceau par morceau. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
+**En construction.** Pour l'instant, l'app affiche les vues Agenda, Semaine et Mois et le détail d'un événement, avec ses réglages, et elle sait créer, modifier et supprimer un événement, répété ou non ; le reste (rappels, recherche) arrive morceau par morceau. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
 
 ## Ce qu'elle fera
 

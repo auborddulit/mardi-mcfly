@@ -304,4 +304,67 @@
     <string name="evenement_pas_supprime">The event could not be deleted. Check that the app can access your calendars, then try again.</string>
     <string name="aucun_agenda_ou_ecrire">No displayed calendar accepts new events. Display one in the settings.</string>
     <string name="aucune_app_pour_partager">No app to share this event.</string>
+
+    <!-- Répétitions (morceau 7) -->
+    <string name="personnaliser">Custom</string>
+    <string name="personnaliser_suite">Custom…</string>
+    <string name="repet_particuliere_courte">Special</string>
+    <string name="repet_le_date">on %1$s</string>
+    <string name="repetition_creee_ailleurs">This repetition was created in another app. Mardi McFly shows it, but can\'t change it.</string>
+    <string name="repetition_d_un_passage">This event was already changed on its own. Its repetition is changed from another event of the series.</string>
+    <string name="se_repete_en">Repeats in</string>
+    <string name="repet_en_jours">Days</string>
+    <string name="repet_en_semaines">Weeks</string>
+    <string name="repet_en_mois">Months</string>
+    <string name="repet_en_annees">Years</string>
+    <string name="tous_les">Every</string>
+    <string name="toutes_les">Every</string>
+    <plurals name="mot_jour">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="mot_semaine">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="mot_mois">
+        <item quantity="one">month</item>
+        <item quantity="other">months</item>
+    </plurals>
+    <plurals name="mot_an">
+        <item quantity="one">year</item>
+        <item quantity="other">years</item>
+    </plurals>
+    <plurals name="mot_fois">
+        <item quantity="one">time</item>
+        <item quantity="other">times</item>
+    </plurals>
+    <string name="dit_intervalle">Repeat interval</string>
+    <string name="dit_nombre_de_fois">Number of times</string>
+    <string name="les_jours">Days</string>
+    <string name="jour_du_debut_reste">%1$s stays selected: it\'s the day of the event.</string>
+    <string name="quel_jour">Which day</string>
+    <string name="fin_de_repetition">Ends</string>
+    <string name="fin_a_une_date">On a date</string>
+    <string name="fin_apres">After…</string>
+    <string name="jusqu_au">Until</string>
+    <string name="fin_avant_le_debut">This date is before the start of the event.</string>
+    <string name="enregistrer_pour">Save for…</string>
+    <string name="seulement_celui_ci">This one only</string>
+    <string name="celui_ci_et_les_suivants">This and following ones</string>
+    <string name="tous_les_evenements">All</string>
+    <string name="changer_seul">Only the event on %1$s changes. The others stay as they were.</string>
+    <string name="changer_suivants">The event on %1$s and all following ones change. Earlier ones stay as they were.</string>
+    <string name="changer_tous">Every event in the series changes, earlier ones too.</string>
+    <string name="se_repete">“%1$s” repeats %2$s.</string>
+    <string name="se_repete_sans_titre">This event repeats %1$s.</string>
+    <string name="se_repete_sans_dire">“%1$s” repeats.</string>
+    <string name="se_repete_sans_titre_sans_dire">This event repeats.</string>
+    <string name="supprimer_seul_synchronise">Only the event on %1$s will be removed from the %2$s calendar, on this phone and everywhere this calendar is synced.</string>
+    <string name="supprimer_seul_local">Only the event on %1$s will be removed from the %2$s calendar.</string>
+    <string name="supprimer_suivants_synchronise">The event on %1$s and all following ones will be removed from the %2$s calendar, on this phone and everywhere this calendar is synced.</string>
+    <string name="supprimer_suivants_local">The event on %1$s and all following ones will be removed from the %2$s calendar.</string>
+    <string name="supprimer_tous_synchronise">Every event in the series, earlier ones too, will be removed from the %1$s calendar, on this phone and everywhere this calendar is synced.</string>
+    <string name="supprimer_tous_local">Every event in the series, earlier ones too, will be removed from the %1$s calendar.</string>
+    <string name="repetition_finie_avant_debut">The repetition ends before the event starts. Change its end in “Repetition”.</string>
 </resources>

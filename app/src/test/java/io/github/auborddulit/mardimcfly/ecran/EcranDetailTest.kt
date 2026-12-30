@@ -1,5 +1,9 @@
 package io.github.auborddulit.mardimcfly.ecran
 
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import io.github.auborddulit.mardimcfly.calcul.Serie
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -63,6 +67,7 @@ class EcranDetailTest {
             repetition = Repetition.Simple(Frequence.SEMAINE, intervalle = 2, jours = listOf(JourDeRepetition(DayOfWeek.WEDNESDAY))),
             agenda = AgendaAffiche("Projet", Accent.VERT), compte = "camille@nuage.exemple.fr", lectureSeule = lectureSeule,
             rappels = listOf(10, 60), invites = listOf("Thomas", "Camille", "Inès", "Marc"),
+            origine = Serie("FREQ=WEEKLY;INTERVAL=2;BYDAY=WE", premierDebut = LocalDateTime.of(2026, 6, 3, 10, 0).atZone(paris).toInstant().toEpochMilli()),
         ),
     )
 
@@ -95,7 +100,7 @@ class EcranDetailTest {
                     onModifier = { demandes.add("modifier") },
                     onPartager = { partages.add(it); uneAppRepond },
                     onDupliquer = { demandes.add("dupliquer") },
-                    onSupprimer = { demandes.add("supprimer") },
+                    onSupprimer = { lesquels -> demandes.add(if (lesquels == null) "supprimer" else "supprimer $lesquels") },
                     annonce = annonce, onAnnonceVue = { annonce = null },
                     zone = paris,
                 )
@@ -165,13 +170,69 @@ class EcranDetailTest {
         ecran.onNodeWithText("Aucune app pour partager cet événement.").assertExists()
     }
 
-    @Test fun `pour un evenement repete, Supprimer repond encore par le bandeau, sans question`() {
+    @OptIn(ExperimentalRoborazziApi::class)
+    @Test fun `49 pour un evenement repete, la question propose trois choix et dit la consequence de chacun`() {
         montrer(revueDeSprint())
         ecran.onNodeWithContentDescription("Plus d'options").performClick()
         ecran.onNodeWithText("Supprimer").performClick()
-        ecran.onNodeWithText("Pas encore disponible dans cette version d'essai.").assertExists()
+        ecran.onNodeWithText("Supprimer cet événement ?").assertExists()
+        ecran.onNodeWithText("« Revue de sprint » se répète toutes les 2\u00A0semaines, le mercredi.").assertExists()
+        // « Seulement celui-ci » est coché d'office : le choix qui efface le moins.
+        ecran.onNode(isSelectable() and hasText("Seulement celui-ci")).assertIsSelected()
+        ecran.onNodeWithText("Seul l'événement du mercredi 17 juin sera effacé de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.").assertExists()
+        ecran.waitForIdle()
+        captureScreenRoboImage("build/captures/49-supprimer-un-evenement-repete-clair.png")
+        // Rien n'est supprimé tant que « Supprimer » n'est pas touché.
+        assertEquals(emptyList<String>(), demandes)
+
+        ecran.onNode(isSelectable() and hasText("Celui-ci et les suivants")).performClick()
+        ecran.onNodeWithText("L'événement du mercredi 17 juin et tous les suivants seront effacés de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.").assertExists()
+        ecran.onNode(isSelectable() and hasText("Tous")).performClick()
+        ecran.onNodeWithText("Tous les événements de la série, ceux d'avant aussi, seront effacés de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.").assertExists()
+        assertEquals(emptyList<String>(), demandes)
+
+        ecran.onNodeWithText("Supprimer").performClick()
+        assertEquals(listOf("supprimer TOUS"), demandes)
+        ecran.onAllNodesWithText("Supprimer cet événement ?").assertCountEquals(0)
+    }
+
+    @Test fun `pour un evenement repete, Annuler ne supprime rien`() {
+        montrer(revueDeSprint())
+        ecran.onNodeWithContentDescription("Plus d'options").performClick()
+        ecran.onNodeWithText("Supprimer").performClick()
+        ecran.onNodeWithText("Annuler").performClick()
         ecran.onAllNodesWithText("Supprimer cet événement ?").assertCountEquals(0)
         assertEquals(emptyList<String>(), demandes)
+    }
+
+    @Test fun `le choix coche d'office est rendu tel quel`() {
+        montrer(revueDeSprint())
+        ecran.onNodeWithContentDescription("Plus d'options").performClick()
+        ecran.onNodeWithText("Supprimer").performClick()
+        ecran.onNodeWithText("Supprimer").performClick()
+        assertEquals(listOf("supprimer SEUL"), demandes)
+    }
+
+    @Test fun `une serie que l'app ne sait pas arreter a une date ne propose pas Celui-ci et les suivants`() {
+        val revue = revueDeSprint().detail
+        montrer(EtatDetail.Pret(revue.copy(origine = revue.origine!!.copy(coupable = false))))
+        ecran.onNodeWithContentDescription("Plus d'options").performClick()
+        ecran.onNodeWithText("Supprimer").performClick()
+        ecran.onNode(isSelectable() and hasText("Seulement celui-ci")).assertExists()
+        ecran.onNode(isSelectable() and hasText("Tous")).assertExists()
+        ecran.onAllNodesWithText("Celui-ci et les suivants").assertCountEquals(0)
+    }
+
+    @Test fun `un passage deja modifie a part se supprime seul, sans les trois choix`() {
+        val revue = revueDeSprint().detail
+        montrer(EtatDetail.Pret(revue.copy(exception = true, origine = null)))
+        ecran.onNodeWithContentDescription("Plus d'options").performClick()
+        ecran.onNodeWithText("Supprimer").performClick()
+        ecran.onNodeWithText("Supprimer cet événement ?").assertExists()
+        ecran.onAllNodesWithText("Seulement celui-ci").assertCountEquals(0)
+        ecran.onNodeWithText("« Revue de sprint » sera effacé de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.").assertExists()
+        ecran.onNodeWithText("Supprimer").performClick()
+        assertEquals(listOf("supprimer"), demandes)
     }
 
     @Test fun `ce que l'app vient de faire est dit par un bandeau`() {
@@ -226,11 +287,11 @@ class EcranDetailTest {
         ecran.onAllNodesWithText("Supprimer").assertCountEquals(0)
     }
 
-    @Test fun `pour un evenement repete, le crayon repond encore par le bandeau, rien n'est modifie`() {
+    @Test fun `pour un evenement repete, le crayon ouvre le formulaire`() {
         montrer(revueDeSprint())
         ecran.onNodeWithContentDescription("Modifier").performClick()
-        ecran.onNodeWithText("Pas encore disponible dans cette version d'essai.").assertExists()
-        assertEquals(emptyList<String>(), demandes)
+        assertEquals(listOf("modifier"), demandes)
+        ecran.onAllNodesWithText("Pas encore disponible dans cette version d'essai.").assertCountEquals(0)
     }
 
     @Test fun `toucher le lieu le passe a l'app de cartes, toucher l'adresse au navigateur`() {

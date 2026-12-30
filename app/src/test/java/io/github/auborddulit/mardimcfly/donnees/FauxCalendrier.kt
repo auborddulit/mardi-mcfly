@@ -35,6 +35,9 @@ class FauxCalendrier : ContentProvider() {
     /** Une suppression est acceptée mais l'événement reste là. */
     var gardeTout = false
 
+    /** Le téléphone refuse de mettre à part un passage d'une série. */
+    var refuseLesPassages = false
+
     private var suivant = 100L
 
     override fun onCreate() = true
@@ -42,12 +45,54 @@ class FauxCalendrier : ContentProvider() {
 
     private fun estUnEvenement(uri: Uri) = uri.pathSegments.firstOrNull() == "events"
     private fun estUnRappel(uri: Uri) = uri.pathSegments.firstOrNull() == "reminders"
+    private fun estUnPassage(uri: Uri) = uri.pathSegments.firstOrNull() == "exception"
+
+    /** « P3600S » ou « P1D », en millisecondes. */
+    private fun duree(ecrite: String?): Long {
+        val lue = Regex("P(\\d+)([SD])").matchEntire(ecrite.orEmpty()) ?: return 0
+        return lue.groupValues[1].toLong() * if (lue.groupValues[2] == "D") 86_400_000L else 1000L
+    }
+
+    /**
+     * Met à part un passage d'une série, comme le fait le vrai calendrier : une copie de la série
+     * sans sa règle, rattachée à elle, « provisoire » si rien n'est dit, avec les mêmes rappels.
+     */
+    private fun mettreAPart(uri: Uri, valeurs: ContentValues): Uri? {
+        val idSerie = ContentUris.parseId(uri)
+        val serie = evenements[idSerie]
+        val quand = valeurs.getAsLong(CalendarContract.Events.ORIGINAL_INSTANCE_TIME)
+        if (refuseLesPassages || serie == null || quand == null || serie.getAsString(CalendarContract.Events.RRULE).isNullOrBlank()) return null
+        val id = suivant++
+        if (oublie) return ContentUris.withAppendedId(uri, id)
+        val passage = ContentValues(serie)
+        listOf(
+            CalendarContract.Events.RRULE, CalendarContract.Events.RDATE, CalendarContract.Events.EXRULE,
+            CalendarContract.Events.EXDATE, CalendarContract.Events.DURATION, CalendarContract.Events._SYNC_ID,
+        ).forEach(passage::remove)
+        val duree = duree(valeurs.getAsString(CalendarContract.Events.DURATION) ?: serie.getAsString(CalendarContract.Events.DURATION))
+        valeurs.remove(CalendarContract.Events.DURATION)
+        passage.put(CalendarContract.Events.STATUS, CalendarContract.Events.STATUS_TENTATIVE)
+        passage.putAll(valeurs)
+        val debut = valeurs.getAsLong(CalendarContract.Events.DTSTART) ?: quand
+        passage.put(CalendarContract.Events.ORIGINAL_ID, idSerie)
+        passage.put(CalendarContract.Events.DTSTART, debut)
+        passage.put(CalendarContract.Events.DTEND, debut + duree)
+        evenements[id] = passage
+        if (!perdLesRappels) {
+            rappels.addAll(
+                rappels.filter { it.getAsLong(CalendarContract.Reminders.EVENT_ID) == idSerie }
+                    .map { ContentValues(it).apply { put(CalendarContract.Reminders.EVENT_ID, id) } },
+            )
+        }
+        return ContentUris.withAppendedId(uri, id)
+    }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? {
         if (refuse) throw SecurityException("écriture refusée")
         ecritures++
         val valeurs = ContentValues(values)
         return when {
+            estUnPassage(uri) -> mettreAPart(uri, valeurs)
             estUnEvenement(uri) -> {
                 val id = suivant++
                 if (!oublie) evenements[id] = valeurs.apply { put(CalendarContract.Events.DELETED, 0) }

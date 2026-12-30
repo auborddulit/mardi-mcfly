@@ -87,6 +87,8 @@ internal class Ecriture(val langue: Locale, heures24: Boolean) {
     val jourEtMois: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "EEEEdMMMM"), langue)
     /** « mercredi 17 juin 2027 », pour une date d'une autre année. */
     val jourMoisEtAnnee: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "EEEEdMMMMy"), langue)
+    /** « 19 juin », dans l'ordre de la langue. */
+    val jourDuMoisEtMois: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "dMMMM"), langue)
     /** « 30 juin 2027 ». */
     val dateLongue: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(langue)
     /** « juin 2026 », dans l'ordre de la langue. */

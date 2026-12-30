@@ -321,4 +321,49 @@ class FormulaireTest {
         assertFalse(peutEtreModifie(false, aDesInvites = true, organisateur = "ines@exemple.fr", proprietaire = null, invitesPeuventModifier = false))
         assertTrue(peutEtreModifie(false, aDesInvites = true, organisateur = "ines@exemple.fr", proprietaire = "camille@exemple.fr", invitesPeuventModifier = true))
     }
+
+    // ----- La répétition (morceau 7)
+
+    private val chaqueVendredi = Repetition.Simple(Frequence.SEMAINE, jours = listOf(JourDeRepetition(DayOfWeek.FRIDAY)))
+
+    @Test fun `un nouvel evenement ne se repete pas`() {
+        assertNull(nouvelleSaisie(vendredi19, null, maintenant, 3).repetition)
+        assertNull(dejeuner.aEcrire(paris).regle)
+    }
+
+    @Test fun `la repetition choisie est ecrite comme une regle`() {
+        assertEquals("FREQ=WEEKLY;WKST=MO;BYDAY=FR", dejeuner.copy(repetition = chaqueVendredi).aEcrire(paris).regle)
+        // La fin d'une Journée répétée s'écrit en date seule.
+        val journee = dejeuner.copy(journee = true, repetition = Repetition.Simple(Frequence.JOUR, jusquAu = LocalDate.of(2026, 6, 30)))
+        assertEquals("FREQ=DAILY;UNTIL=20260630", journee.aEcrire(paris).regle)
+        assertEquals("FREQ=DAILY;UNTIL=20260630T215959Z", journee.copy(journee = false).aEcrire(paris).regle)
+    }
+
+    @Test fun `une regle creee ailleurs est gardee telle quelle quand le formulaire ne sait pas la changer`() {
+        assertEquals("FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=-1", dejeuner.aEcrire(paris, "FREQ=MONTHLY;BYDAY=MO,TU;BYSETPOS=-1").regle)
+        // Une répétition choisie dans le formulaire passe avant.
+        assertEquals("FREQ=WEEKLY;WKST=MO;BYDAY=FR", dejeuner.copy(repetition = chaqueVendredi).aEcrire(paris, "FREQ=DAILY").regle)
+    }
+
+    @Test fun `changer la date du debut fait suivre la repetition`() {
+        val samedi = dejeuner.copy(repetition = chaqueVendredi).avecDateDeDebut(LocalDate.of(2026, 6, 20))
+        assertEquals(Repetition.Simple(Frequence.SEMAINE, jours = listOf(JourDeRepetition(DayOfWeek.SATURDAY))), samedi.repetition)
+        val le20 = dejeuner.copy(repetition = Repetition.Simple(Frequence.MOIS, joursDuMois = listOf(19))).avecDateDeDebut(LocalDate.of(2026, 6, 20))
+        assertEquals(Repetition.Simple(Frequence.MOIS, joursDuMois = listOf(20)), le20.repetition)
+        // Changer seulement l'heure ne touche pas à la répétition.
+        assertEquals(chaqueVendredi, dejeuner.copy(repetition = chaqueVendredi).avecHeureDeDebut(LocalTime.of(14, 0)).repetition)
+    }
+
+    @Test fun `le formulaire d'un evenement repete est rempli avec sa repetition`() {
+        val s = saisieDepuis("Revue", "", "", false, ms(17, "10:00"), ms(17, "11:30"), 2, listOf(10), paris, Repetition.Simple(Frequence.JOUR, 2))
+        assertEquals(Repetition.Simple(Frequence.JOUR, 2), s.repetition)
+    }
+
+    @Test fun `une repetition qui s'arrete avant le debut se voit`() {
+        val jusquAu19 = dejeuner.copy(repetition = Repetition.Simple(Frequence.JOUR, jusquAu = vendredi19))
+        assertEquals(false, jusquAu19.repetitionFinieAvantDebut)
+        assertEquals(true, jusquAu19.avecDateDeDebut(LocalDate.of(2026, 6, 20)).repetitionFinieAvantDebut)
+        assertEquals(false, dejeuner.repetitionFinieAvantDebut)
+        assertEquals(false, dejeuner.copy(repetition = Repetition.Simple(Frequence.JOUR, fois = 3)).repetitionFinieAvantDebut)
+    }
 }

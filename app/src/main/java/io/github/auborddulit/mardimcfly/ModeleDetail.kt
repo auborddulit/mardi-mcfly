@@ -12,6 +12,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
 import io.github.auborddulit.mardimcfly.calcul.Repetition
+import io.github.auborddulit.mardimcfly.calcul.Portee
+import io.github.auborddulit.mardimcfly.calcul.Serie
+import io.github.auborddulit.mardimcfly.calcul.porteesPourSupprimer
 import io.github.auborddulit.mardimcfly.calcul.lireRepetition
 import io.github.auborddulit.mardimcfly.calcul.peutEtreModifie
 import io.github.auborddulit.mardimcfly.donnees.EvenementLu
@@ -49,7 +52,23 @@ data class DetailEvenement(
     val serie: Boolean = repetition != null,
     /** Vrai si son agenda est rangé sur le téléphone seul, sans compte qui le synchronise. */
     val local: Boolean = false,
-)
+    /** Vrai si c'est un passage d'une série, déjà modifié à part : il se modifie et se supprime seul. */
+    val exception: Boolean = false,
+    /** La série dont c'est un passage, quand l'app sait écrire dedans. */
+    val origine: Serie? = null,
+) {
+    /**
+     * Les choix de la question « Supprimer cet événement ? » pour un événement répété (maquette
+     * 49). Vide pour un événement simple ou un passage déjà modifié à part : ils se suppriment seuls.
+     */
+    val porteesDeSuppression: List<Portee>
+        get() = when {
+            !serie || exception -> emptyList()
+            origine != null -> porteesPourSupprimer(origine)
+            // Une série sans règle, faite de dates ajoutées ailleurs : l'app ne sait que tout supprimer.
+            else -> listOf(Portee.TOUS)
+        }
+}
 
 /** Ce que l'écran « Événement » doit montrer. */
 sealed interface EtatDetail {
@@ -142,9 +161,22 @@ class ModeleDetail(app: Application) : AndroidViewModel(app) {
             lectureSeule = lu.lectureSeule,
             rappels = lu.rappels,
             invites = lu.invites.map { it.nom.ifBlank { it.adresse } }.filter { it.isNotBlank() },
-            modifiable = peutEtreModifie(lu.lectureSeule, lu.invites.isNotEmpty(), lu.organisateur, lu.proprietaire, lu.invitesPeuventModifier),
+            // Une série sans règle (faite de dates ajoutées ailleurs) : l'app ne sait pas écrire dedans.
+            modifiable = peutEtreModifie(lu.lectureSeule, lu.invites.isNotEmpty(), lu.organisateur, lu.proprietaire, lu.invitesPeuventModifier) &&
+                (!lu.serie || lu.exception || !lu.regle.isNullOrBlank()),
             serie = lu.serie,
             local = lu.local,
+            exception = lu.exception,
+            origine = lu.regle?.takeIf { it.isNotBlank() && !lu.exception }?.let { regle ->
+                Serie(
+                    regle = regle, premierDebut = lu.premierDebut, fuseau = lu.fuseau,
+                    // Le téléphone garde la fin du dernier passage : son début est une durée plus tôt.
+                    dernierDebut = lu.dernier?.let { it - (lu.fin - lu.debut) },
+                    statut = lu.statut,
+                    coupable = lu.datesEnPlus.isNullOrBlank() && !lu.exclusion,
+                    aDesInvites = lu.invites.isNotEmpty(),
+                )
+            },
         )
     }
 

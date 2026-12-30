@@ -45,6 +45,8 @@ data class Saisie(
     val rappels: List<Int> = listOf(RAPPEL_D_OFFICE),
     /** En minutes avant minuit du premier jour (négatif : après minuit, donc le jour même). */
     val rappelsJournee: List<Int> = listOf(RAPPEL_D_OFFICE_JOURNEE),
+    /** La répétition choisie, ou rien pour « Jamais ». */
+    val repetition: Repetition.Simple? = null,
 ) {
     /** Les rappels qui comptent : ceux de la sorte d'événement affichée. */
     val rappelsChoisis: List<Int> get() = if (journee) rappelsJournee else rappels
@@ -52,6 +54,10 @@ data class Saisie(
     /** Vrai si la fin tombe avant le début (maquette 37) : rien ne peut être enregistré. */
     val finAvantDebut: Boolean
         get() = if (journee) fin.toLocalDate() < debut.toLocalDate() else fin < debut
+
+    /** Vrai si la répétition s'arrête à une date qui tombe avant le début : rien ne peut être enregistré. */
+    val repetitionFinieAvantDebut: Boolean
+        get() = repetition?.jusquAu?.let { it < debut.toLocalDate() } ?: false
 }
 
 /**
@@ -82,13 +88,15 @@ fun Saisie.avecDateDeDebut(date: LocalDate): Saisie = avecDebut(date.atTime(debu
 fun Saisie.avecHeureDeDebut(heure: LocalTime): Saisie = avecDebut(debut.toLocalDate().atTime(heure))
 
 private fun Saisie.avecDebut(nouveau: LocalDateTime): Saisie {
+    // La répétition suit le jour du début : « chaque semaine, le vendredi » devient « le samedi ».
+    val suivie = repetition?.takeIf { nouveau.toLocalDate() != debut.toLocalDate() }?.suivre(debut.toLocalDate(), nouveau.toLocalDate()) ?: repetition
     // Une fin déjà avant le début ne suit pas : l'erreur reste affichée jusqu'à ce qu'elle soit corrigée.
-    if (finAvantDebut) return copy(debut = nouveau)
+    if (finAvantDebut) return copy(debut = nouveau, repetition = suivie)
     return if (journee) {
         val jours = fin.toLocalDate().toEpochDay() - debut.toLocalDate().toEpochDay()
-        copy(debut = nouveau, fin = nouveau.toLocalDate().plusDays(jours).atTime(fin.toLocalTime()))
+        copy(debut = nouveau, fin = nouveau.toLocalDate().plusDays(jours).atTime(fin.toLocalTime()), repetition = suivie)
     } else {
-        copy(debut = nouveau, fin = nouveau.plus(Duration.between(debut, fin)))
+        copy(debut = nouveau, fin = nouveau.plus(Duration.between(debut, fin)), repetition = suivie)
     }
 }
 
@@ -156,14 +164,17 @@ data class AEcrire(
     val fuseau: String,
     val idAgenda: Long,
     val rappels: List<Int>,
+    /** La règle de répétition (« FREQ=WEEKLY;WKST=MO;BYDAY=WE »), ou rien si l'événement ne se répète pas. */
+    val regle: String? = null,
 )
 
 /**
  * Traduit le formulaire en ce qui sera écrit. Les heures sont celles du fuseau du téléphone
  * ([zone]) ; une « Journée » va de minuit à minuit en temps universel, comme le téléphone la range.
- * Le titre, le lieu et la note sont écrits sans espaces autour.
+ * Le titre, le lieu et la note sont écrits sans espaces autour. [regleGardee] : la règle d'une
+ * répétition créée ailleurs, que le formulaire montre sans savoir la changer.
  */
-fun Saisie.aEcrire(zone: ZoneId): AEcrire {
+fun Saisie.aEcrire(zone: ZoneId, regleGardee: String? = null): AEcrire {
     val (debutMs, finMs) = if (journee) {
         debut.toLocalDate().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() to
             fin.toLocalDate().plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
@@ -174,6 +185,7 @@ fun Saisie.aEcrire(zone: ZoneId): AEcrire {
         titre = titre.trim(), lieu = lieu.trim(), note = note.trim(), journee = journee,
         debut = debutMs, fin = finMs, fuseau = if (journee) "UTC" else zone.id,
         idAgenda = idAgenda, rappels = rappelsChoisis.distinct().sorted(),
+        regle = repetition?.let { ecrireRegle(it, journee, zone) } ?: regleGardee,
     )
 }
 
@@ -184,7 +196,7 @@ fun Saisie.aEcrire(zone: ZoneId): AEcrire {
  */
 fun saisieDepuis(
     titre: String, lieu: String, note: String, journee: Boolean, debut: Long, fin: Long,
-    idAgenda: Long, rappels: List<Int>, zone: ZoneId,
+    idAgenda: Long, rappels: List<Int>, zone: ZoneId, repetition: Repetition.Simple? = null,
 ): Saisie {
     val ranges = rappels.distinct().sorted()
     return if (journee) {
@@ -193,6 +205,7 @@ fun saisieDepuis(
         Saisie(
             titre, true, premier.atTime(9, 0), dernier.atTime(10, 0), lieu, note, idAgenda,
             rappels = if (ranges.isEmpty()) emptyList() else listOf(RAPPEL_D_OFFICE), rappelsJournee = ranges,
+            repetition = repetition,
         )
     } else {
         Saisie(
@@ -200,6 +213,7 @@ fun saisieDepuis(
             LocalDateTime.ofInstant(Instant.ofEpochMilli(debut), zone), LocalDateTime.ofInstant(Instant.ofEpochMilli(maxOf(fin, debut)), zone),
             lieu, note, idAgenda,
             rappels = ranges, rappelsJournee = if (ranges.isEmpty()) emptyList() else listOf(RAPPEL_D_OFFICE_JOURNEE),
+            repetition = repetition,
         )
     }
 }

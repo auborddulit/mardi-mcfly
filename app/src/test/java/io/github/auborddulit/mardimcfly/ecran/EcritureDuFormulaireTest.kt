@@ -1,5 +1,10 @@
 package io.github.auborddulit.mardimcfly.ecran
 
+import io.github.auborddulit.mardimcfly.calcul.Repetition
+import io.github.auborddulit.mardimcfly.calcul.Portee
+import io.github.auborddulit.mardimcfly.calcul.JourDeRepetition
+import io.github.auborddulit.mardimcfly.calcul.Frequence
+import java.time.DayOfWeek
 import android.content.res.Resources
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.mardimcfly.AgendaAffiche
@@ -138,5 +143,91 @@ class EcritureDuFormulaireTest {
         assertEquals("The reminder will ring 2 h before the start.", ecrireCeQueFeraLeRappel(120, false, anglais, textes))
         assertEquals("Reminder: on the day at 9:00 AM.", ecrireCeQueFeraLeRappel(-540, true, anglais, textes))
         assertEquals("“Déjeuner avec Inès” will be erased from the Perso calendar.", ecrireCeQuiSeraSupprime(detail(local = true), textes))
+    }
+
+    // ----- Les répétitions (morceau 7)
+
+    private val tousLes15Jours = Repetition.Simple(Frequence.SEMAINE, 2, jours = listOf(JourDeRepetition(DayOfWeek.WEDNESDAY)))
+    private val vendredi19 = LocalDate.of(2026, 6, 19)
+
+    private fun revue(titre: String = "Revue de sprint", local: Boolean = false, repetition: Repetition = tousLes15Jours) = DetailEvenement(
+        occurrence = Occurrence(
+            1, LocalDateTime.of(2026, 6, 17, 10, 0).atZone(paris).toInstant().toEpochMilli(),
+            LocalDateTime.of(2026, 6, 17, 11, 30).atZone(paris).toInstant().toEpochMilli(), false, titre, "Salle Rhône", 2,
+        ),
+        note = "", repetition = repetition, agenda = AgendaAffiche("Projet", Accent.VERT), compte = "Nextcloud · camille",
+        lectureSeule = false, rappels = listOf(10), invites = emptyList(), local = local,
+    )
+
+    @Test fun `la ligne Repetition du formulaire`() {
+        fun ligne(choisie: Repetition.Simple?, fixe: Repetition? = null) = ecrireLaRepetitionChoisie(choisie, fixe, mercredi17, francais, textes).lisible()
+        assertEquals("Jamais", ligne(null))
+        assertEquals("Chaque semaine, le vendredi", ligne(Repetition.Simple(Frequence.SEMAINE, jours = listOf(JourDeRepetition(DayOfWeek.FRIDAY)))))
+        // Dans le formulaire, une fin dans l'année en cours s'écrit sans l'année (maquette 46).
+        assertEquals("Toutes les 2 semaines, le mercredi, jusqu'au 30 juin", ligne(tousLes15Jours.copy(jusquAu = LocalDate.of(2026, 6, 30))))
+        assertEquals("Toutes les 2 semaines, le mercredi, jusqu'au 30 juin 2027", ligne(tousLes15Jours.copy(jusquAu = LocalDate.of(2027, 6, 30))))
+        // Une répétition que l'app ne sait pas changer (maquette 50).
+        assertEquals("Particulière", ligne(null, Repetition.Particuliere))
+        assertEquals("Chaque mois, le 1ᵉʳ et le 15", ligne(null, Repetition.Simple(Frequence.MOIS, joursDuMois = listOf(1, 15))))
+    }
+
+    @Test fun `le petit texte des repetitions toutes faites suit le jour du debut, maquette 45`() {
+        val (jour, semaine, mois, annee) = io.github.auborddulit.mardimcfly.calcul.repetitionsProposees(vendredi19)
+        assertEquals(null, ecrireLeJourDeLaRepetition(jour, vendredi19, francais, textes))
+        assertEquals("le vendredi", ecrireLeJourDeLaRepetition(semaine, vendredi19, francais, textes))
+        assertEquals("le 19", ecrireLeJourDeLaRepetition(mois, vendredi19, francais, textes))
+        assertEquals("le 19 juin", ecrireLeJourDeLaRepetition(annee, vendredi19, francais, textes))
+    }
+
+    @Test fun `ce qui change, selon le choix de la boite Enregistrer pour, maquette 48`() {
+        assertEquals(
+            "Seul l'événement du mercredi 17 juin change. Les autres restent comme avant.",
+            ecrireCeQuiChange(Portee.SEUL, mercredi17, francais, textes),
+        )
+        assertEquals(
+            "L'événement du mercredi 17 juin et tous les suivants changent. Ceux d'avant restent comme avant.",
+            ecrireCeQuiChange(Portee.SUIVANTS, mercredi17, francais, textes),
+        )
+        assertEquals("Tous les événements de la série changent, ceux d'avant aussi.", ecrireCeQuiChange(Portee.TOUS, mercredi17, francais, textes))
+    }
+
+    @Test fun `la question de suppression dit d'abord que l'evenement se repete, maquette 49`() {
+        assertEquals("« Revue de sprint » se répète toutes les 2 semaines, le mercredi.", ecrireQuIlSeRepete(revue(), mercredi17, francais, textes).lisible())
+        assertEquals("Cet événement se répète toutes les 2 semaines, le mercredi.", ecrireQuIlSeRepete(revue(titre = ""), mercredi17, francais, textes).lisible())
+        // Une répétition trop particulière : l'app dit qu'il se répète, sans inventer comment.
+        assertEquals("« Revue de sprint » se répète.", ecrireQuIlSeRepete(revue(repetition = Repetition.Particuliere), mercredi17, francais, textes))
+        assertEquals("Cet événement se répète.", ecrireQuIlSeRepete(revue(titre = "", repetition = Repetition.Particuliere), mercredi17, francais, textes))
+    }
+
+    @Test fun `ce qui sera supprime d'une serie, selon le choix, maquette 49`() {
+        fun dit(portee: Portee, local: Boolean = false) = ecrireCeQuiSeraSupprimeDeLaSerie(revue(local = local), portee, paris, francais, textes)
+        assertEquals(
+            "Seul l'événement du mercredi 17 juin sera effacé de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.",
+            dit(Portee.SEUL),
+        )
+        assertEquals(
+            "L'événement du mercredi 17 juin et tous les suivants seront effacés de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.",
+            dit(Portee.SUIVANTS),
+        )
+        assertEquals(
+            "Tous les événements de la série, ceux d'avant aussi, seront effacés de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.",
+            dit(Portee.TOUS),
+        )
+        // Un agenda rangé sur le téléphone seul : l'app ne parle pas de synchronisation.
+        assertEquals("Seul l'événement du mercredi 17 juin sera effacé de l'agenda Projet.", dit(Portee.SEUL, local = true))
+        assertEquals("L'événement du mercredi 17 juin et tous les suivants seront effacés de l'agenda Projet.", dit(Portee.SUIVANTS, local = true))
+        assertEquals("Tous les événements de la série, ceux d'avant aussi, seront effacés de l'agenda Projet.", dit(Portee.TOUS, local = true))
+    }
+
+    @Test @Config(qualifiers = "en-rUS") fun `les phrases des repetitions en anglais`() {
+        assertEquals("Never", ecrireLaRepetitionChoisie(null, null, mercredi17, anglais, textes))
+        assertEquals("Every 2 weeks, on Wednesday, until June 30", ecrireLaRepetitionChoisie(tousLes15Jours.copy(jusquAu = LocalDate.of(2026, 6, 30)), null, mercredi17, anglais, textes).lisible())
+        assertEquals("on June 19", ecrireLeJourDeLaRepetition(Repetition.Simple(Frequence.ANNEE), vendredi19, anglais, textes))
+        assertEquals("Only the event on Wednesday, June 17 changes. The others stay as they were.", ecrireCeQuiChange(Portee.SEUL, mercredi17, anglais, textes))
+        assertEquals("“Revue de sprint” repeats every 2 weeks, on Wednesday.", ecrireQuIlSeRepete(revue(), mercredi17, anglais, textes).lisible())
+        assertEquals(
+            "Only the event on Wednesday, June 17 will be removed from the Projet calendar, on this phone and everywhere this calendar is synced.",
+            ecrireCeQuiSeraSupprimeDeLaSerie(revue(), Portee.SEUL, paris, anglais, textes),
+        )
     }
 }

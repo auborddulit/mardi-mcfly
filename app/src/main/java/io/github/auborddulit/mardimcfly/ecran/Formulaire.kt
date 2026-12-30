@@ -97,6 +97,8 @@ import io.github.auborddulit.mardimcfly.AgendaRegle
 import io.github.auborddulit.mardimcfly.CompteRegle
 import io.github.auborddulit.mardimcfly.FormulaireOuvert
 import io.github.auborddulit.mardimcfly.R
+import io.github.auborddulit.mardimcfly.calcul.Personnalisation
+import io.github.auborddulit.mardimcfly.calcul.Portee
 import io.github.auborddulit.mardimcfly.calcul.Saisie
 import io.github.auborddulit.mardimcfly.calcul.UniteDeRappel
 import io.github.auborddulit.mardimcfly.calcul.avecDateDeDebut
@@ -105,6 +107,7 @@ import io.github.auborddulit.mardimcfly.calcul.avecHeureDeDebut
 import io.github.auborddulit.mardimcfly.calcul.avecHeureDeFin
 import io.github.auborddulit.mardimcfly.calcul.avecRappels
 import io.github.auborddulit.mardimcfly.calcul.casesDuMois
+import io.github.auborddulit.mardimcfly.calcul.personnalisationDe
 import io.github.auborddulit.mardimcfly.calcul.rappelSaisi
 import io.github.auborddulit.mardimcfly.calcul.rappelsAProposer
 import io.github.auborddulit.mardimcfly.calcul.unitesDeRappel
@@ -114,11 +117,12 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.ZoneId
 import java.time.format.TextStyle
 import io.github.auborddulit.kit.base.R as KitR
 
 /** Les boîtes que le formulaire ouvre par-dessus lui (maquettes 38 à 43). */
-enum class BoiteDuFormulaire { DATE_DE_DEBUT, DATE_DE_FIN, HEURE_DE_DEBUT, HEURE_DE_FIN, AGENDA, RAPPELS, AUTRE_RAPPEL, QUITTER }
+enum class BoiteDuFormulaire { DATE_DE_DEBUT, DATE_DE_FIN, HEURE_DE_DEBUT, HEURE_DE_FIN, AGENDA, RAPPELS, AUTRE_RAPPEL, QUITTER, REPETITION, ENREGISTRER_POUR }
 
 /**
  * Le formulaire d'un événement (maquettes 07 et 35 à 43) : « Nouvel événement », ou « Modifier
@@ -127,7 +131,10 @@ enum class BoiteDuFormulaire { DATE_DE_DEBUT, DATE_DE_FIN, HEURE_DE_DEBUT, HEURE
  *
  * Rien n'est écrit ici : [onChange] rend ce qui est saisi, [onEnregistrer] demande l'écriture.
  * Un retour en arrière après une saisie pose la question « Quitter sans enregistrer ? » avant
- * d'appeler [onQuitter]. La ligne « Répétition » affiche encore « Pas encore disponible ».
+ * d'appeler [onQuitter]. La ligne « Répétition » ouvre la boîte de la maquette 45, puis l'écran
+ * « Personnaliser » (maquettes 46 et 47) ; une répétition que l'app ne sait pas changer est
+ * affichée sans flèche, et un appui dit pourquoi (maquette 50). Pour un événement répété,
+ * « Enregistrer » demande d'abord pour lesquels (maquette 48) et le rend à [onEnregistrer].
  */
 @Composable
 fun EcranFormulaire(
@@ -136,11 +143,12 @@ fun EcranFormulaire(
     couleursDesAgendas: Boolean,
     debutDeSemaine: DayOfWeek,
     onChange: (Saisie) -> Unit,
-    onEnregistrer: () -> Unit,
+    onEnregistrer: (Portee?) -> Unit,
     onQuitter: () -> Unit,
     annonce: String? = null,
     onAnnonceVue: () -> Unit = {},
     boiteAuDepart: BoiteDuFormulaire? = null,
+    zone: ZoneId = ZoneId.systemDefault(),
 ) {
     val c = Kit.couleurs
     val textes = LocalResources.current
@@ -165,11 +173,32 @@ fun EcranFormulaire(
             dire(annonce)
         }
     }
-    val pasEncore = stringResource(R.string.pas_encore_disponible)
     val agendaNeChangePas = stringResource(R.string.agenda_ne_change_pas)
+    val repetitionFixe = stringResource(if (formulaire.passageAPart) R.string.repetition_d_un_passage else R.string.repetition_creee_ailleurs)
+    val defilement = rememberScrollState()
+
+    // L'écran « Personnaliser » prend la place du formulaire, qui garde tout ce qui est saisi.
+    var personnalisation: Personnalisation? by rememberSaveable { mutableStateOf(null) }
+    personnalisation?.let { depart ->
+        EcranPersonnaliser(depart, saisie.debut.toLocalDate(), aujourdHui, debutDeSemaine, onRetour = { personnalisation = null }) {
+            onChange(saisie.copy(repetition = it))
+            personnalisation = null
+        }
+        return
+    }
 
     val retour = { if (formulaire.change) boite = BoiteDuFormulaire.QUITTER else onQuitter() }
     BackHandler(enabled = !formulaire.enCours) { retour() }
+    // Un événement répété qui a changé : la question « Enregistrer pour… » d'abord (maquette 48).
+    val repetitionTropCourte = stringResource(R.string.repetition_finie_avant_debut)
+    val enregistrer = {
+        when {
+            // Le début a été déplacé après la fin de la répétition : l'app le dit au lieu d'écrire une série vide.
+            saisie.repetitionFinieAvantDebut -> dire(repetitionTropCourte)
+            formulaire.origine != null && saisie != formulaire.depart -> boite = BoiteDuFormulaire.ENREGISTRER_POUR
+            else -> onEnregistrer(null)
+        }
+    }
 
     Scaffold(
         containerColor = c.fond,
@@ -182,7 +211,7 @@ fun EcranFormulaire(
                 Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
                     .imePadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
             ) {
-                BoutonPrincipal(stringResource(R.string.enregistrer), onEnregistrer, actif = !saisie.finAvantDebut && !formulaire.enCours)
+                BoutonPrincipal(stringResource(R.string.enregistrer), enregistrer, actif = !saisie.finAvantDebut && !formulaire.enCours)
             }
         },
         snackbarHost = { SnackbarHost(bandeaux) { Bandeau(it.visuals.message) } },
@@ -190,7 +219,7 @@ fun EcranFormulaire(
         Column(
             Modifier.fillMaxSize().padding(marges)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                .verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                .verticalScroll(defilement).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ChampDeSaisie(
@@ -244,7 +273,14 @@ fun EcranFormulaire(
                     },
                 )
                 SeparateurDeLigne()
-                LigneDuFormulaire(Icones.Repetition, stringResource(R.string.ligne_repetition), stringResource(R.string.jamais), onClick = { dire(pasEncore) })
+                val fixe = formulaire.repetitionFixe
+                LigneDuFormulaire(
+                    Icones.Repetition, stringResource(R.string.ligne_repetition),
+                    ecrireLaRepetitionChoisie(saisie.repetition, fixe, aujourdHui, ecriture, textes),
+                    // Une répétition que l'app ne sait pas changer : pas de flèche, et un appui dit pourquoi (maquette 50).
+                    chevron = fixe == null,
+                    onClick = { if (fixe != null) dire(repetitionFixe) else boite = BoiteDuFormulaire.REPETITION },
+                )
             }
 
             ChampDeNote(saisie.note, { onChange(saisie.copy(note = it)) })
@@ -280,6 +316,26 @@ fun EcranFormulaire(
             titre = stringResource(R.string.quitter_titre), texte = stringResource(R.string.quitter_texte),
             confirmer = stringResource(R.string.quitter), onConfirmer = { fermer(); onQuitter() }, onAnnuler = fermer, efface = true,
         )
+        BoiteDuFormulaire.REPETITION -> BoiteRepetition(
+            saisie.repetition, saisie.debut.toLocalDate(), ecriture, fermer,
+            onChoisir = { onChange(saisie.copy(repetition = it)); fermer() },
+            onPersonnaliser = {
+                fermer()
+                personnalisation = personnalisationDe(saisie.repetition, saisie.debut.toLocalDate())
+            },
+        )
+        BoiteDuFormulaire.ENREGISTRER_POUR -> {
+            val portees = formulaire.portees(zone)
+            if (portees.isEmpty()) {
+                fermer()
+            } else {
+                BoiteDePortee(
+                    titre = stringResource(R.string.enregistrer_pour), avant = null, portees = portees,
+                    consequence = { ecrireCeQuiChange(it, formulaire.depart.debut.toLocalDate(), ecriture, textes) },
+                    confirmer = stringResource(R.string.enregistrer), rouge = false, onAnnuler = fermer,
+                ) { fermer(); onEnregistrer(it) }
+            }
+        }
         null -> Unit
     }
 }
@@ -306,7 +362,7 @@ private fun DateEtHeure(titre: String, date: String, heure: String?, erreur: Str
 
 /** Un champ qui ne se saisit pas au clavier : il ouvre une boîte. Même forme que le champ de saisie du kit. */
 @Composable
-private fun ChampAChoisir(titre: String, valeur: String, erreur: String?, onClick: () -> Unit, modifier: Modifier = Modifier, centre: Boolean = false) {
+internal fun ChampAChoisir(titre: String, valeur: String, erreur: String?, onClick: () -> Unit, modifier: Modifier = Modifier, centre: Boolean = false) {
     val c = Kit.couleurs
     val forme = RoundedCornerShape(16.dp)
     val dit = stringResource(R.string.dit_champ_et_valeur, titre, valeur)
@@ -389,7 +445,7 @@ private fun SeparateurDeLigne() {
 
 /** Le cadre commun des boîtes : fond de carte, coins de 28 dp, le contenu puis les boutons à droite. */
 @Composable
-private fun Boite(
+internal fun Boite(
     onFermer: () -> Unit, boutons: @Composable RowScope.() -> Unit, marge: Dp = 24.dp, contenu: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Kit.couleurs
@@ -411,7 +467,7 @@ private fun Boite(
 }
 
 @Composable
-private fun TitreDeBoite(texte: String) {
+internal fun TitreDeBoite(texte: String) {
     Text(texte, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp).semantics { heading() })
 }
 
@@ -425,7 +481,7 @@ private fun PetitTitre(texte: String, modifier: Modifier = Modifier) {
  * réglages. Aujourd'hui est cerclé, le jour choisi est plein. Rien n'est changé avant « Choisir ».
  */
 @Composable
-private fun BoiteDate(
+internal fun BoiteDate(
     titre: String, date: LocalDate, aujourdHui: LocalDate, debutDeSemaine: DayOfWeek, ecriture: Ecriture,
     onAnnuler: () -> Unit, onChoisir: (LocalDate) -> Unit,
 ) {
