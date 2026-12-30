@@ -38,9 +38,12 @@ import java.time.DayOfWeek
 import io.github.auborddulit.kit.base.R as KitR
 
 /**
- * Les réglages (maquettes 04 et 30), dans l'ordre du guide : Agendas, Affichage, Apparence,
+ * Les réglages (maquettes 04, 30, 55 et 56), dans l'ordre du guide : Agendas, Rappels, Affichage, Apparence,
  * Langue, L'appli, puis la ligne de version. Chaque changement s'applique tout de suite, sans
- * bouton « Enregistrer ». Seuls « Agendas affichés » et « À propos » ouvrent un autre écran.
+ * bouton « Enregistrer ». Seuls « Agendas affichés » et « À propos » ouvrent un autre écran ;
+ * « Notifications » mène à la page de l'app dans les réglages du téléphone.
+ *
+ * [notifications] : vrai si les rappels peuvent s'afficher ; rien tant que ce n'est pas lu.
  */
 @Composable
 fun EcranReglages(
@@ -59,6 +62,8 @@ fun EcranReglages(
     onAgendasAffiches: () -> Unit,
     onAPropos: () -> Unit,
     onRetour: () -> Unit,
+    notifications: Boolean? = null,
+    onNotifications: () -> Unit = {},
 ) {
     val c = Kit.couleurs
     Scaffold(
@@ -89,6 +94,19 @@ fun EcranReglages(
                     )
                     Aide(stringResource(R.string.couleurs_aide))
                 }
+            }
+
+            TitreSection(stringResource(R.string.rappels))
+            Carte(interieur = PaddingValues(0.dp), espacement = 0.dp) {
+                LigneReglage(
+                    stringResource(R.string.notifications),
+                    valeur = notifications?.let { stringResource(if (it) R.string.notifications_autorisees else R.string.notifications_coupees) },
+                    onClick = onNotifications,
+                )
+                Aide(
+                    stringResource(if (notifications == false) R.string.notifications_aide_coupees else R.string.notifications_aide),
+                    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                )
             }
 
             TitreSection(stringResource(R.string.section_affichage))

@@ -29,12 +29,13 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   supprimer un événement répété).
   **Fusionné le 30/12/2026 (demande n° 12), à essayer sur le téléphone.**
 - [ ] Morceau 8 : les rappels.
+  **Écrit le 30/12/2026, à fusionner puis à essayer sur le téléphone.**
 - [ ] Morceau 9 : chercher.
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
 
 L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
+tard. Les morceaux 1 à 8 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -138,6 +139,18 @@ tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
   « Particulière », sans flèche ; un appui dit pourquoi (`50`). Le reste de
   l'événement se modifie quand même.
 - Pas encore : les rappels (morceau 8), la loupe (morceau 9).
+
+### Ce que fait le morceau 8
+- Un rappel affiche une notification (`15`, `51`, `52`) : le titre, les
+  heures, le lieu, et le bouton « Vu ». Le téléphone décompte lui-même « dans
+  10 min » en haut. La toucher ouvre l'événement.
+- Les rappels sont rattrapés après un redémarrage du téléphone.
+- La carte « Autorise les notifications pour recevoir tes rappels » (`16`,
+  `53`, `54`) apparaît en haut des trois vues dès qu'un événement à venir a un
+  rappel. Après un refus, elle ne revient plus.
+- Les Réglages ont une section « Rappels » avec la ligne « Notifications » :
+  « Autorisées » ou « Coupées » (`55`, `56`).
+- Pas encore : la loupe (morceau 9).
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -427,6 +440,46 @@ tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
 - Un événement répété enregistré sans aucun changement : pas de question,
   rien n'est écrit.
 
+## Décisions prises pendant le morceau 8 (30/12/2026)
+- Maquettes ajoutées, en clair seulement : `51` à `56`.
+- « dans 10 min » est décompté par le téléphone, en petit en haut de la
+  notification. L'autre choix était un texte fixe, qui devenait vite faux.
+- Une notification pas encore vue reste là, même une fois l'événement fini.
+- Au départ, un rappel sonne et s'affiche en bandeau en haut de l'écran.
+- Un événement d'un autre jour écrit sa date, et une « Journée » écrit
+  « Mercredi 17 juin · Journée » (`52`).
+- La carte des notifications apparaît dès qu'un événement à venir a un
+  rappel, sur les trois vues. Après un refus, elle disparaît ; la ligne
+  « Notifications » des Réglages permet de changer d'avis.
+
+### Décidé par Claude Code pour le morceau 8
+- L'app écoute l'annonce de rappel du calendrier du téléphone, et garde sa
+  propre liste de ce qui est attendu, déjà sonné et pas encore vu : des
+  numéros et des heures, aucun titre, hors des sauvegardes.
+- Un rappel manqué parce que le téléphone était éteint sonne au redémarrage,
+  même si l'événement est fini, jusqu'à 8 jours après.
+- Un rappel découvert en retard ne sonne que s'il a moins de deux heures et si
+  l'événement n'est pas fini. Créer à 9:45 un événement pour 10:00 avec
+  « 30 min avant » fait donc sonner tout de suite.
+- Une seule notification par événement : son rappel suivant remplace le
+  premier. Les notifications pas encore vues reviennent sans bruit après un
+  redémarrage.
+- Un titre changé se corrige sans bruit ; un événement supprimé ou déplacé
+  retire sa notification.
+- Ne sonnent pas : un événement annulé ou refusé, un agenda caché, un rappel
+  réglé pour partir par mail ou par SMS.
+- Pour une « Journée », le haut de la notification dit depuis quand le rappel
+  est là.
+- Si un formulaire est en cours quand on touche une notification, il reste
+  devant avec sa saisie ; l'événement apparaît quand il se ferme.
+- Si le téléphone ne pose plus sa question, le bouton ouvre ses réglages.
+- Une alarme de secours vérifie une minute après l'heure prévue, au cas où le
+  téléphone oublierait son annonce. Elle peut avoir quelques minutes de retard
+  quand le téléphone dort.
+- Deux autorisations de plus : afficher des notifications, et être prévenue du
+  redémarrage. Rien n'est écrit dans les agendas pour les rappels, donc l'app
+  ne sait pas si Etar a déjà sonné, et Etar ne le sait pas non plus.
+
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
   mini-grille ; sinon à la prochaine demi-heure si c'est aujourd'hui, et à
@@ -480,20 +533,17 @@ tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1, 2, 3, 4, 5, 6 et 7 n'ont pas encore été essayés sur le
-  téléphone.
-- Le travail s'est arrêté après le morceau 7, à la demande de l'utilisateur.
-  À reprendre par le morceau 8 (les rappels), puis 9 (chercher) et 10 (les
-  finitions).
+- Les morceaux 1 à 8 n'ont pas encore été essayés sur le téléphone.
+- Après le morceau 8, restent le 9 (chercher) et le 10 (les finitions).
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
   kit de changer son texte ?
 - Le guide du kit demande un ticket par changement ; aucun n'a été ouvert pour
   le morceau 1.
-- Rappels : tant qu'Etar reste installé, chaque rappel peut s'afficher deux
-  fois. Dire à l'utilisateur comment couper ceux d'Etar, ou attendre la fin de
-  l'étape 1 pour le désinstaller ?
+- Rappels : tant qu'Etar affiche les siens, chaque rappel s'affiche deux fois.
+  Pour essayer le morceau 8, couper ceux d'Etar : Réglages du téléphone →
+  Applis → Etar → Notifications. Etar se désinstalle à la fin de l'étape 1.
 - Étape 2 : quel widget (la liste des prochains événements, le mois, les
   deux) ?
 - Étape 2 : l'icône qui affiche le jour demande un changement dans Paillasson
@@ -607,6 +657,24 @@ tard. Les morceaux 1, 2, 3, 4, 5, 6 et 7 restent donc « à essayer ».
   que DAVx⁵ et le Nextcloud en font ensuite (surtout « Celui-ci et les
   suivants » et un passage supprimé seul) ; les séries « Toute la journée » ;
   le clavier par-dessus « Personnaliser ».
+
+## Ce qui a été vérifié (morceau 8)
+- 541 tests passent. Les 60 nouveaux : 22 sur le choix des rappels à faire
+  sonner (téléphone éteint, événement ajouté en retard, changement d'heure,
+  « Journée », jamais deux fois), 6 sur le texte de la notification dans les
+  deux langues, 23 sur les notifications contre un faux calendrier de
+  téléphone (« Vu », redémarrage, événement modifié ou supprimé, calendrier
+  qui ne répond pas), 4 qui ouvrent l'app entière (depuis une notification,
+  avant et après la réponse), et 5 sur la carte et la ligne des Réglages.
+- L'APK demande maintenant quatre autorisations : lire et écrire les agendas,
+  afficher des notifications, être prévenu du redémarrage. Toujours pas
+  d'accès à Internet.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `53` à
+  `56`.
+- Pas vérifié, car il faut un téléphone : l'annonce réelle d'un rappel à
+  l'heure, le son et le bandeau, le redémarrage, la question « Autoriser les
+  notifications », l'aspect de la notification (`51`, `52`) et de sa petite
+  icône.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,

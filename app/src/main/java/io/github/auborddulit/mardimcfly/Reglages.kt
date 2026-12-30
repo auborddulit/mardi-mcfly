@@ -30,6 +30,19 @@ class Reglages(context: Context) {
         get() = prefs.getLong("dernier_agenda", -1).takeIf { it >= 0 }
         set(valeur) = prefs.edit().apply { if (valeur == null) remove("dernier_agenda") else putLong("dernier_agenda", valeur) }.apply()
 
+    /**
+     * Vrai une fois que l'utilisateur a répondu à la demande des notifications, oui ou non : la carte
+     * de l'accueil (maquette 16) ne revient plus. La ligne « Notifications » des réglages permet de changer d'avis.
+     */
+    var notificationsRepondues: Boolean
+        get() = prefs.getBoolean("notifications_repondues", false)
+        set(valeur) = prefs.edit().putBoolean("notifications_repondues", valeur).apply()
+
+    /** Vrai si la question du téléphone a déjà été posée sans recevoir de réponse. */
+    var notificationsSansReponse: Boolean
+        get() = prefs.getBoolean("notifications_sans_reponse", false)
+        set(valeur) = prefs.edit().putBoolean("notifications_sans_reponse", valeur).apply()
+
     /** « Thème » : Système, Clair ou Sombre. */
     var theme: ModeTheme
         get() = ModeTheme.depuisCle(prefs.getString("theme", null))

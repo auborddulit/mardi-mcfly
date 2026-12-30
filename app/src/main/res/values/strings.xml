@@ -30,6 +30,9 @@
     <string name="aucun_agenda_titre">No calendar on this phone</string>
     <string name="aucun_agenda_texte">Mardi McFly shows the calendars that another app installs, for example DAVx⁵ for a Nextcloud. It does not create any itself.</string>
     <string name="aucun_agenda_action">Check again</string>
+    <string name="demande_notifications_titre">Allow notifications to get your reminders</string>
+    <string name="demande_notifications_texte">Without them, Mardi McFly cannot alert you before an event.</string>
+    <string name="demande_notifications_action">Allow notifications</string>
     <string name="lecture_impossible_titre">The phone\'s calendars are not responding</string>
     <string name="lecture_impossible_texte">Mardi McFly could not read your calendars. Try again in a moment.</string>
 
@@ -82,6 +85,11 @@
     <!-- Détail : la date et les heures -->
     <string name="quand_jour_et_heures">%1$s · %2$s\u00A0–\u00A0%3$s</string>
     <string name="quand_jour_et_heure">%1$s · %2$s</string>
+    <!-- The notification of a reminder -->
+    <string name="rappel">Reminder</string>
+    <string name="rappel_vu">Got it</string>
+    <string name="rappel_heures">%1$s\u00A0–\u00A0%2$s</string>
+    <string name="rappel_plusieurs_journees">%1$s – %2$s · %3$s</string>
     <string name="quand_du_jour">From %1$s</string>
     <string name="quand_au_jour">to %1$s</string>
     <string name="quand_du_jour_heure">From %1$s, %2$s</string>
@@ -176,6 +184,11 @@
     <string name="couleurs_de_l_app">App</string>
     <string name="couleurs_des_agendas">Calendars</string>
     <string name="couleurs_aide">“App” puts each calendar in one of the app\'s six colours. “Calendars” uses the colour chosen in each calendar.</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_autorisees">Allowed</string>
+    <string name="notifications_coupees">Off</string>
+    <string name="notifications_aide">Sound and vibration for your reminders are set in the phone settings.</string>
+    <string name="notifications_aide_coupees">Your reminders cannot be shown. Tap to allow notifications in the phone settings.</string>
     <string name="section_affichage">Display</string>
     <string name="premier_jour_de_la_semaine">First day of the week</string>
     <string name="lundi">Monday</string>

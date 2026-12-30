@@ -171,6 +171,7 @@ fun VueSemaine(
     onAjouter: () -> Unit,
     onAppuiLong: (LocalDate, LocalTime) -> Unit,
     modifier: Modifier = Modifier,
+    enHaut: @Composable () -> Unit = {},
 ) {
     val ecriture = rememberEcriture()
     val premierJourChoisi = premierJourDeLaSemaine(jourChoisi, debutDeSemaine)
@@ -194,6 +195,7 @@ fun VueSemaine(
 
     // La place sous la liste laisse le bouton « + Ajouter » ne rien cacher.
     Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 88.dp)) {
+        enHaut()
         HorizontalPager(pages, beyondViewportPageCount = 1) { page ->
             val premier = premierJourDeLaPage(page, debutDeSemaine)
             CarteSemaine(

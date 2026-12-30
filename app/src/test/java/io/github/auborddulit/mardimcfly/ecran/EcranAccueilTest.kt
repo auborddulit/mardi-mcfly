@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
@@ -64,6 +65,9 @@ class EcranAccueilTest {
         ),
     )
 
+    private var demanderLesNotifications by mutableStateOf(false)
+    private var demandes = 0
+
     private fun montrer(onglet: Onglet, jour: LocalDate = mercredi17) {
         val jours = joursAgenda(evenements, paris, mercredi17, lundi15, LocalDate.of(2026, 6, 30))
         val etat = EtatAccueil.Pret(jours, mercredi17, mapOf(1L to AgendaAffiche("Travail", Accent.BLEU)), aQuelqueChoseAVenir(jours, mercredi17))
@@ -79,6 +83,7 @@ class EcranAccueilTest {
                     onAjouter = { j, h -> ajouts.add(j to h) },
                     annonce = annonce, onAnnonceVue = { annonce = null },
                     jourDemande = jourDemande, onJourDemandeVu = { jourDemande = null },
+                    demanderLesNotifications = demanderLesNotifications, onAutoriserLesNotifications = { demandes++ },
                 )
             }
         }
@@ -114,6 +119,24 @@ class EcranAccueilTest {
         assertEquals(0, heure!!.minute % 30)
         assertEquals(0, heure.second)
     }
+
+    private fun `la carte des notifications ne bloque rien`(onglet: Onglet) {
+        demanderLesNotifications = true
+        montrer(onglet)
+        ecran.onNodeWithText("Autorise les notifications pour recevoir tes rappels").assertIsDisplayed()
+        ecran.onNodeWithText("Sans elles, Mardi McFly ne peut pas te prévenir avant un événement.").assertIsDisplayed()
+        ecran.onNodeWithText("Autoriser les notifications").performClick()
+        assertEquals(1, demandes)
+        // L'app marche comme d'habitude en attendant la réponse.
+        ecran.onNodeWithText("Ajouter", useUnmergedTree = true).performClick()
+        assertEquals(1, ajouts.size)
+        demanderLesNotifications = false
+        ecran.onAllNodesWithText("Autoriser les notifications").assertCountEquals(0)
+    }
+
+    @Test fun `la carte des notifications, sur Agenda`() = `la carte des notifications ne bloque rien`(Onglet.AGENDA)
+    @Test fun `la carte des notifications, sur Semaine`() = `la carte des notifications ne bloque rien`(Onglet.SEMAINE)
+    @Test fun `la carte des notifications, sur Mois`() = `la carte des notifications ne bloque rien`(Onglet.MOIS)
 
     @Test fun `la loupe repond encore par le bandeau`() {
         montrer(Onglet.AGENDA)

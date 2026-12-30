@@ -236,14 +236,22 @@ accès à Internet. » ; Licence, Code source, Auteur, Bibliothèques ; puis les
 crédits (la police Outfit, et Etar si du code en est copié).
 
 ### Rappels
-- **Notification** (`15-notification-rappel`) : le titre de l'événement, ses
-  heures, son lieu et « dans 10 min ». Un seul bouton : « Vu ». Pas de report
-  du rappel. Toucher la notification ouvre l'événement. C'est le téléphone qui
-  dessine la notification ; l'app choisit le texte et le bouton.
-- **Demande des notifications** (`16-demande-notifications`) : une carte
-  d'état en haut de l'accueil, « Autorise les notifications pour recevoir tes
-  rappels », avec le bouton « Autoriser les notifications ». Elle reste tant
-  que l'utilisateur n'a pas répondu et ne bloque rien.
+- **Notification** (`15-notification-rappel`,
+  `51-notification-compte-a-rebours`, `52-notification-autres-cas`) : le titre
+  de l'événement, ses heures et son lieu. « dans 10 min » s'écrit en petit en
+  haut, et c'est le téléphone qui le décompte. Un seul bouton : « Vu ». Pas de
+  report du rappel. Toucher la notification ouvre l'événement. C'est le
+  téléphone qui dessine la notification ; l'app choisit le texte et le bouton.
+- Une notification pas encore vue reste là, même une fois l'événement fini :
+  elle part avec « Vu », un balayage ou un appui. Au départ, un rappel sonne et
+  s'affiche en bandeau ; ça se change dans les réglages du téléphone.
+- **Demande des notifications** (`16-demande-notifications`,
+  `53-demande-notifications-agenda`, `54-demande-notifications-semaine`) : une
+  carte d'état en haut des trois vues, « Autorise les notifications pour
+  recevoir tes rappels », avec le bouton « Autoriser les notifications ». Elle
+  apparaît dès qu'un événement à venir a un rappel, reste tant que
+  l'utilisateur n'a pas répondu et ne bloque rien. Après un refus, elle ne
+  revient plus.
 
 ### Autres états
 - **Chercher, sans résultat** (`17-chercher-sans-resultat`) : « Aucun
@@ -256,11 +264,13 @@ Tous les écrans de l'étape 1 ont une maquette validée.
 
 ### Réglages (`04-reglages`)
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
-événements »), Affichage (« Premier jour de la semaine » : Lundi ·
-Dimanche), Apparence (Thème, Couleur d'accent), Langue, L'appli (« À
+événements »), Rappels (« Notifications » : « Autorisées » ou « Coupées »,
+`55-reglages-notifications` et `56-reglages-notifications-coupees`), Affichage
+(« Premier jour de la semaine » : Lundi · Dimanche), Apparence (Thème, Couleur d'accent), Langue, L'appli (« À
 propos »), puis la ligne de version. La couleur d'accent se choisit sur place,
 avec les sept pastilles du guide. Seuls « Agendas affichés » et « À propos »
-ouvrent un autre écran. Les cases de choix ont la taille de l'image du guide
+ouvrent un autre écran de l'app ; « Notifications » ouvre la question ou les
+réglages du téléphone. Les cases de choix ont la taille de l'image du guide
 (`02-reglages` du kit).
 
 ### Vocabulaire, le même partout

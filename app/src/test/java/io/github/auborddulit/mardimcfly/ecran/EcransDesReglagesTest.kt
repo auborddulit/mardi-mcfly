@@ -89,6 +89,7 @@ class EcransDesReglagesTest {
     private var theme by mutableStateOf(ModeTheme.SYSTEME)
     private var accent by mutableStateOf(Accent.SYSTEME)
     private var langue by mutableStateOf(Langue.SYSTEME)
+    private var notifications by mutableStateOf<Boolean?>(true)
     private val ouverts = ArrayList<String>()
 
     @Composable
@@ -102,14 +103,33 @@ class EcransDesReglagesTest {
             langue = langue, onLangue = { langue = it },
             version = "0.1",
             onAgendasAffiches = { ouverts.add("agendas") }, onAPropos = { ouverts.add("a propos") }, onRetour = { ouverts.add("retour") },
+            notifications = notifications, onNotifications = { ouverts.add("notifications") },
         )
+    }
+
+    @Test fun `55 et 56 la ligne Notifications dit si les rappels peuvent s'afficher`() {
+        montrer { Reglages() }
+        ecran.onNodeWithText("Rappels").assertExists()
+        ecran.onNodeWithText("Autorisées").assertExists()
+        ecran.onNodeWithText("Le son et la vibration de tes rappels se règlent dans le téléphone.").assertExists()
+        capturer("55-reglages-notifications-clair")
+        notifications = false
+        ecran.onNodeWithText("Coupées").assertExists()
+        ecran.onNodeWithText("Tes rappels ne peuvent pas s'afficher. Touche pour autoriser les notifications dans le téléphone.").assertExists()
+        capturer("56-reglages-notifications-coupees-clair")
+        ecran.onNodeWithText("Notifications").performClick()
+        assertEquals(listOf("notifications"), ouverts)
+        // Pas encore lu : la ligne n'affirme rien.
+        notifications = null
+        ecran.onAllNodesWithText("Coupées").assertCountEquals(0)
+        ecran.onAllNodesWithText("Autorisées").assertCountEquals(0)
     }
 
     @Test fun `04 reglages, les sections dans l'ordre du guide`() {
         montrer { Reglages() }
         for (texte in listOf(
             "Réglages", "Agendas", "Agendas affichés", "4 sur 5", "Couleurs des événements", "De l'app", "Des agendas",
-            "Affichage", "Premier jour de la semaine", "Lundi", "Dimanche", "Apparence", "Thème", "Couleur d'accent",
+            "Rappels", "Notifications", "Affichage", "Premier jour de la semaine", "Lundi", "Dimanche", "Apparence", "Thème", "Couleur d'accent",
         )) {
             ecran.onNodeWithText(texte).assertExists()
         }
