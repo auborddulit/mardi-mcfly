@@ -11,8 +11,13 @@ import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.kit.ModeTheme
 import io.github.auborddulit.mardimcfly.AgendaAffiche
+import io.github.auborddulit.mardimcfly.DetailEvenement
+import io.github.auborddulit.mardimcfly.EtatDetail
 import io.github.auborddulit.mardimcfly.EtatAccueil
+import io.github.auborddulit.mardimcfly.calcul.Frequence
+import io.github.auborddulit.mardimcfly.calcul.JourDeRepetition
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
+import io.github.auborddulit.mardimcfly.calcul.Repetition
 import io.github.auborddulit.mardimcfly.calcul.aQuelqueChoseAVenir
 import io.github.auborddulit.mardimcfly.calcul.joursAgenda
 import io.github.auborddulit.mardimcfly.calcul.mois
@@ -23,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -106,7 +112,7 @@ class CapturesTest {
     private fun Accueil(etat: EtatAccueil) {
         EcranAccueil(
             etat, instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
         )
     }
@@ -121,7 +127,7 @@ class CapturesTest {
             etat, instant,
             semaines = mapOf(lundi15 to lue), mois = emptyMap(),
             prochain = jour to prochaineLigne(occurrences.toList(), paris, jour, LocalDate.of(2026, 6, 30)),
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.SEMAINE, jourDeDepart = jour,
         )
@@ -135,7 +141,7 @@ class CapturesTest {
             etat, instant,
             semaines = emptyMap(), mois = mapOf(affiche to mois(occurrences.toList(), paris, affiche)),
             prochain = choisi to prochaineLigne(occurrences.toList(), paris, choisi, choisi.plusDays(31)),
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.MOIS, jourDeDepart = choisi,
         )
@@ -248,7 +254,7 @@ class CapturesTest {
     private fun AccueilMoisPasLu(choisi: LocalDate) {
         EcranAccueil(
             pret(), instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
-            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.MOIS, jourDeDepart = choisi,
         )
@@ -315,6 +321,81 @@ class CapturesTest {
 
     @Test fun `semaine sans acces aux agendas`() {
         capturer("semaine-permission-refusee") { AccueilSemaine(etat = EtatAccueil.AccesRefuse) }
+    }
+
+    /** L'écran « Événement » à 9 h 40, comme sur la maquette 06 : la revue de sprint commence dans 20 minutes. */
+    @Composable
+    private fun Detail(etat: EtatDetail) {
+        EcranDetail(
+            etat, LocalDateTime.of(mercredi17, LocalTime.of(9, 40)), onRetour = {},
+            onOuvrirLeLieu = { true }, onOuvrirLeLien = { true }, zone = paris,
+        )
+    }
+
+    /** L'événement de la maquette 06-detail. */
+    private val revueDeSprint = EtatDetail.Pret(
+        DetailEvenement(
+            occurrence = evenement(projet, "Revue de sprint", "Visio exemple.fr/sprint-12", 17, "10:00", "11:30"),
+            note = "Bilan du sprint 12 : démo des tickets terminés, points bloquants, préparation du sprint 13.",
+            repetition = Repetition.Simple(Frequence.SEMAINE, intervalle = 2, jours = listOf(JourDeRepetition(DayOfWeek.WEDNESDAY))),
+            agenda = agendas.getValue(projet), compte = "camille@nuage.exemple.fr", lectureSeule = false,
+            rappels = listOf(10, 60), invites = listOf("Thomas", "Camille", "Inès", "Marc"),
+        ),
+    )
+
+    @Test fun `06 detail`() {
+        capturer("06-detail") { Detail(revueDeSprint) }
+        capturer("06-detail", sombre = true) { Detail(revueDeSprint) }
+    }
+
+    @Test fun `26 detail, Journee d'un agenda en lecture seule`() {
+        capturer("26-detail-journee-lecture-seule") {
+            Detail(
+                EtatDetail.Pret(
+                    DetailEvenement(
+                        occurrence = journee(fetes, "Fête de la musique", 21), note = "",
+                        repetition = Repetition.Simple(Frequence.ANNEE),
+                        agenda = agendas.getValue(fetes), compte = "camille@nuage.exemple.fr", lectureSeule = true,
+                        rappels = emptyList(), invites = emptyList(),
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test fun `27 detail, plusieurs jours, deja fini`() {
+        capturer("27-detail-plusieurs-jours-passe") {
+            Detail(
+                EtatDetail.Pret(
+                    DetailEvenement(
+                        occurrence = evenement(perso, "Train de nuit Paris → Nice", "Gare d'Austerlitz, 85 quai d'Austerlitz, Paris", 16, "22:00", "07:30", jourFin = 17),
+                        note = "Voiture 12, couchettes 31 et 32. Billets dans l'app du train, ou sur exemple.fr/billets. Petit-déjeuner à bord à partir de 6 h 30.",
+                        repetition = null,
+                        agenda = agendas.getValue(perso), compte = "camille@nuage.exemple.fr", lectureSeule = false,
+                        rappels = listOf(60), invites = listOf("Thomas", "Camille", "ines@exemple.fr", "Marc", "Léa", "noe@exemple.fr"),
+                    ),
+                ),
+            )
+        }
+    }
+
+    @Test fun `29 detail, evenement introuvable`() {
+        capturer("29-detail-evenement-introuvable") { Detail(EtatDetail.Introuvable) }
+    }
+
+    @Test fun `detail, sans titre, vacances en cours, repetition particuliere`() {
+        capturer("detail-sans-titre-en-cours") {
+            Detail(
+                EtatDetail.Pret(
+                    DetailEvenement(
+                        occurrence = journee(perso, "", 16, 18), note = "",
+                        repetition = Repetition.Particuliere,
+                        agenda = agendas.getValue(perso), compte = "Perso", lectureSeule = false,
+                        rappels = listOf(0, 1440, -10), invites = emptyList(),
+                    ),
+                ),
+            )
+        }
     }
 
     @Test fun `01 agenda, liste ouverte sur aujourd'hui`() {

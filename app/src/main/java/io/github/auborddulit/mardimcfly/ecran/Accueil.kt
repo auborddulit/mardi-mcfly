@@ -63,9 +63,9 @@ import io.github.auborddulit.kit.base.R as KitR
  * L'accueil : l'en-tête de la vue en haut, la barre d'onglets en bas ; entre les deux, la vue
  * Agenda, Semaine ou Mois, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
  *
- * La loupe, la roue dentée, « + Ajouter », l'appui sur un événement et l'appui long sur la
- * mini-grille ne mènent encore nulle part : ils affichent le bandeau « Pas encore disponible »
- * (maquette 21).
+ * La loupe, la roue dentée, « + Ajouter » et l'appui long sur la mini-grille ne mènent encore
+ * nulle part : ils affichent le bandeau « Pas encore disponible » (maquette 21). Un appui sur un
+ * événement l'ouvre ([onEvenement]).
  *
  * [semaines] et [onVoirSemaine] servent la vue Semaine, [mois] et [onVoirMois] la vue Mois ;
  * [prochain] et [onJourVide] servent les deux. L'accueil s'ouvre sur [ongletDeDepart] et prévient
@@ -82,6 +82,7 @@ fun EcranAccueil(
     onVoirMois: (YearMonth) -> Unit,
     onJourVide: (LocalDate?) -> Unit,
     onOngletChoisi: (Onglet) -> Unit,
+    onEvenement: (LigneAgenda) -> Unit,
     onOuvrirLesReglages: () -> Unit,
     onRecharger: () -> Unit,
     onVoirPlusTot: () -> Unit,
@@ -196,7 +197,7 @@ fun EcranAccueil(
                         onJour = { jourChoisiEnJours = it.toEpochDay() },
                         onVoirMois = onVoirMois,
                         onOuvrirSemaine = { changerDOnglet(Onglet.SEMAINE) },
-                        onEvenement = { direPasEncore() },
+                        onEvenement = onEvenement,
                         onAjouter = direPasEncore,
                     )
                 } else if (onglet == Onglet.SEMAINE) {
@@ -209,7 +210,7 @@ fun EcranAccueil(
                         prochain = prochain?.takeIf { it.first == jourChoisi }?.second,
                         onJour = { jourChoisiEnJours = it.toEpochDay() },
                         onVoirSemaine = onVoirSemaine,
-                        onEvenement = { direPasEncore() },
+                        onEvenement = onEvenement,
                         onAjouter = direPasEncore,
                         onAppuiLong = { _, _ -> direPasEncore() },
                     )
@@ -225,7 +226,7 @@ fun EcranAccueil(
                         agendas = etat.agendas,
                         etatListe = etatListe,
                         remonter = remonter,
-                        onEvenement = { direPasEncore() },
+                        onEvenement = onEvenement,
                         onVoirPlusTot = onVoirPlusTot,
                         onVoirPlusTard = onVoirPlusTard,
                     )
@@ -277,7 +278,7 @@ private fun RienDePrevu() {
  * Jamais de petit message qui disparaît tout seul façon « toast » : c'est ce bandeau qui sert.
  */
 @Composable
-private fun Bandeau(message: String) {
+internal fun Bandeau(message: String) {
     val c = Kit.couleurs
     Snackbar(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),

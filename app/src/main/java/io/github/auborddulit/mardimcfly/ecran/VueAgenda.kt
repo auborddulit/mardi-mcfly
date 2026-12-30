@@ -1,5 +1,6 @@
 package io.github.auborddulit.mardimcfly.ecran
 
+import android.content.res.Resources
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,6 +35,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -81,6 +83,10 @@ internal class Ecriture(val langue: Locale, heures24: Boolean) {
     val jourEntier: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(langue)
     /** « mercredi 17 juin », dans l'ordre de la langue. */
     val jourEtMois: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "EEEEdMMMM"), langue)
+    /** « mercredi 17 juin 2027 », pour une date d'une autre année. */
+    val jourMoisEtAnnee: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "EEEEdMMMMy"), langue)
+    /** « 30 juin 2027 ». */
+    val dateLongue: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(langue)
     /** « juin 2026 », dans l'ordre de la langue. */
     val moisEtAnnee: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "LLLLy"), langue)
     val colonneHeures: Dp = if (heures24) COLONNE_HEURES else COLONNE_HEURES_12_H
@@ -383,12 +389,14 @@ internal fun LigneEvenement(
 
 /** « 30 min », « 1 h », « 1 h 30 ». */
 @Composable
-internal fun ecrireDuree(minutes: Long): String {
+internal fun ecrireDuree(minutes: Long): String = ecrireDuree(minutes, LocalResources.current)
+
+internal fun ecrireDuree(minutes: Long, textes: Resources): String {
     val d = duree(minutes)
     return when {
-        d.heures == 0L -> stringResource(R.string.duree_minutes, d.minutes)
-        d.minutes == 0L -> stringResource(R.string.duree_heures, d.heures)
-        else -> stringResource(R.string.duree_heures_minutes, d.heures, d.minutes)
+        d.heures == 0L -> textes.getString(R.string.duree_minutes, d.minutes)
+        d.minutes == 0L -> textes.getString(R.string.duree_heures, d.heures)
+        else -> textes.getString(R.string.duree_heures_minutes, d.heures, d.minutes)
     }
 }
 

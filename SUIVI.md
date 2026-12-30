@@ -19,6 +19,7 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 - [ ] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
   **Écrit, à essayer sur le téléphone.**
 - [ ] Morceau 4 : le détail d'un événement, en lecture seule.
+  **Écrit, à essayer sur le téléphone.**
 - [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
 - [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
   première écriture dans les agendas).
@@ -29,8 +30,8 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
 
-L'utilisateur a demandé de continuer sans attendre son essai des morceaux 1 et
-2 : il testera plus tard. Les morceaux 1, 2 et 3 restent donc « à essayer ».
+L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
+tard. Les morceaux 1, 2, 3 et 4 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -62,6 +63,25 @@ L'utilisateur a demandé de continuer sans attendre son essai des morceaux 1 et
 - L'app se rouvre sur la dernière vue utilisée (Agenda, Semaine ou Mois).
 - La loupe, « + Ajouter », « Ajouter un événement » et l'appui sur un
   événement affichent encore le bandeau « Pas encore disponible ».
+
+### Ce que fait le morceau 4
+- Un appui sur un événement, dans Agenda, Semaine ou Mois, ouvre l'écran
+  « Événement » (`06`, `26`, `27`) : le titre avec la barre de couleur de son
+  agenda, la date et les heures, une pastille (« Aujourd'hui · dans 20 min »)
+  et la durée, puis une carte avec le lieu, l'agenda, la répétition, les
+  rappels, les invités et la note. Lecture seule.
+- Une ligne sans contenu n'est pas affichée. Un événement fini a une pastille
+  grise. Un invité sans nom est écrit par son adresse.
+- Toucher le lieu l'ouvre dans l'app de cartes du téléphone ; toucher une
+  adresse de site soulignée l'ouvre dans le navigateur. S'il n'y a aucune app
+  pour ça, un bandeau le dit.
+- Le crayon et le menu ⋮ (« Partager », « Dupliquer », « Supprimer », `28`)
+  affichent encore le bandeau « Pas encore disponible ». Un agenda en lecture
+  seule n'a ni crayon ni « Supprimer ».
+- Un événement supprimé ou déplacé pendant qu'il est ouvert : « Cet événement
+  n'existe plus », avec « Retour » (`29`).
+- La flèche et le geste de retour ramènent à la vue d'où on vient, au même
+  jour et au même endroit de la liste.
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -186,6 +206,46 @@ L'utilisateur a demandé de continuer sans attendre son essai des morceaux 1 et
   l'app, c'est aujourd'hui : seule la vue est retenue, pas le jour.
 - Pour le lecteur d'écran, le jour déjà choisi annonce « voir la semaine ».
 
+## Décisions prises pendant le morceau 4 (30/12/2026)
+- Maquettes ajoutées, en clair seulement : `26` (une Journée d'un agenda en
+  lecture seule), `27` (plusieurs jours, déjà fini), `28` (le menu ⋮) et `29`
+  (l'événement n'existe plus).
+- Les nombres s'écrivent en chiffres : « Toutes les 2 semaines, le mercredi ».
+  La maquette `06` écrit encore « deux » : c'est la seule différence de texte
+  voulue avec elle.
+- Les textes de la pastille, des rappels et des répétitions sont ceux de la
+  planche validée : « Aujourd'hui · dans 20 min », « En cours · finit dans
+  40 min », « Aujourd'hui · terminé », « Demain », « Dans 4 jours », « Dans
+  3 semaines », « Il y a 2 mois » ; « À l'heure », « 10 min avant », « 1 jour
+  avant » ; « Chaque mois, le 17, jusqu'au 30 juin 2027 », « Chaque mois, le
+  2ᵉ mardi », « Chaque jour, 10 fois », et « Répétition particulière, créée
+  dans une autre app » quand l'app ne sait pas la dire sans risque d'erreur.
+- Le lieu et les adresses de sites s'ouvrent dans une autre app (cartes,
+  navigateur). L'app elle-même ne va toujours pas sur Internet.
+
+### Décidé par Claude Code pour le morceau 4
+- La ligne sous le nom de l'agenda écrit le nom du compte tel qu'il est
+  rangé dans le téléphone (souvent une adresse), pas « Agenda Nextcloud ·
+  camille » comme sur les maquettes : le nom de l'app qui synchronise ne se
+  lit qu'en regardant les autres apps installées, ce que l'app ne fait pas.
+  Voir les questions en attente.
+- La date n'écrit l'année que si ce n'est pas l'année en cours : « Jeudi
+  17 juin 2027 · 10:00 – 11:30 ».
+- Les délais : en jours jusqu'à 13 jours, puis en semaines entières jusqu'à
+  deux mois, puis en mois, puis en années.
+- Une adresse de site est reconnue si elle commence par « http » ou « www »,
+  ou si un nom de site est suivi d'un chemin (« exemple.fr/sprint-12 »). Un
+  nom de site seul (« exemple.fr ») reste du texte ordinaire, pour ne pas
+  souligner une fin de phrase par erreur.
+- La note est affichée telle quelle, sans mise en forme.
+- Tous les invités rangés dans l'événement sont comptés, l'organisateur
+  compris.
+- Un rappel réglé ailleurs pour sonner après le début s'écrit « 10 min
+  après ».
+- Si l'événement ne peut pas être lu (accès retiré, panne), l'écran se
+  referme et l'accueil affiche sa carte déjà validée (`11` ou `22`).
+- Les rangs s'écrivent « 1ᵉʳ », « 2ᵉ ».
+
 ### Décidé par Claude Code, sans effet sur ce que l'utilisateur choisit
 - Les outils de fabrication sont ceux de l'essai « outils récents » du kit.
   Le kit est épinglé sur sa version du 30/12/2026 (après sa demande de fusion
@@ -207,7 +267,11 @@ L'utilisateur a demandé de continuer sans attendre son essai des morceaux 1 et
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1, 2 et 3 n'ont pas encore été essayés sur le téléphone.
+- Les morceaux 1, 2, 3 et 4 n'ont pas encore été essayés sur le téléphone.
+- Détail d'un événement : sous le nom de l'agenda, les maquettes écrivent
+  « Agenda Nextcloud · camille », l'app écrit le nom du compte tel qu'il est
+  dans le téléphone. Garder ainsi, ou n'écrire que « lecture seule » quand il
+  y a lieu ?
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
 - « À propos » : le guide du kit écrit « Ce que l'appli envoie sur Internet »,
@@ -255,6 +319,20 @@ L'utilisateur a demandé de continuer sans attendre son essai des morceaux 1 et
   et sombre) et `25`.
 - Pas vérifié : le balayage entre les mois, l'appui et le second appui sur un
   jour, et la réouverture sur la dernière vue, qui demandent un téléphone.
+
+## Ce qui a été vérifié (morceau 4)
+- 217 tests passent, dont 58 sur les calculs du détail (lecture d'une
+  répétition, délai avant ou après l'événement, durée, adresses de sites dans
+  un texte), 20 qui vérifient mot pour mot les phrases en français et en
+  anglais, 9 qui touchent le vrai écran (le menu, la lecture seule, le lieu,
+  un lien, le retour, l'événement disparu) et 5 nouveaux qui le dessinent.
+- L'APK ne demande toujours que la lecture et l'écriture des agendas.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `06` (clair
+  et sombre), `26`, `27`, `28` et `29`.
+- Pas vérifié : la lecture d'un vrai événement dans le téléphone (rappels,
+  invités, répétition), l'ouverture de l'app de cartes et du navigateur, le
+  geste de retour, et la mise à jour de l'écran quand l'événement change
+  pendant qu'il est ouvert, qui demandent un téléphone.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,

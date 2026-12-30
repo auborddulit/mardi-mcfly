@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.Cursor
+import android.net.Uri
 import android.provider.CalendarContract
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
 
@@ -17,6 +19,34 @@ data class Agenda(
     /** La case « affiché » du téléphone, commune à toutes les apps de calendrier. */
     val affiche: Boolean,
     val lectureSeule: Boolean,
+)
+
+/** Un invité d'un événement : son nom s'il est connu, et son adresse. L'app ne lui écrit jamais. */
+data class Invite(val nom: String, val adresse: String)
+
+/** Tout ce que le téléphone sait d'un événement, pour l'un de ses passages ([debut]..[fin]). */
+data class EvenementLu(
+    val id: Long,
+    val debut: Long,
+    val fin: Long,
+    val journee: Boolean,
+    val titre: String,
+    val lieu: String,
+    val note: String,
+    /** La règle de répétition (« FREQ=WEEKLY;BYDAY=WE »), celle de la série pour un passage modifié. */
+    val regle: String?,
+    /** Les dates ajoutées à la main à la répétition. */
+    val datesEnPlus: String?,
+    /** Le début du premier passage de la série, en millisecondes. */
+    val premierDebut: Long,
+    val idAgenda: Long,
+    val nomAgenda: String,
+    val compte: String,
+    val couleurAgenda: Int,
+    val lectureSeule: Boolean,
+    /** Les rappels, en minutes avant le début (négatif : après le début). */
+    val rappels: List<Int>,
+    val invites: List<Invite>,
 )
 
 /** Le téléphone n'a pas répondu à la demande de lecture. */
@@ -64,6 +94,107 @@ class LecteurAgendas(private val context: Context) {
             }
             resultat
         }
+    }
+
+    /**
+     * Le détail de l'événement [id] pour son passage qui commence à [debut] (en millisecondes).
+     * Rend rien si ce passage n'existe plus : l'événement a été supprimé ou déplacé.
+     */
+    fun evenement(id: Long, debut: Long, fin: Long): EvenementLu? {
+        // Le passage existe-t-il toujours ? Une minute de marge de chaque côté de la période.
+        val adresse = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            .also { ContentUris.appendId(it, debut - 60_000); ContentUris.appendId(it, maxOf(fin, debut) + 60_000) }
+            .build()
+        val passage = lire(
+            adresse, arrayOf(CalendarContract.Instances.BEGIN, CalendarContract.Instances.END),
+            "${CalendarContract.Instances.EVENT_ID}=? AND ${CalendarContract.Instances.BEGIN}=?", arrayOf(id.toString(), debut.toString()),
+        ) { c -> if (c.moveToFirst()) c.getLong(0) to c.getLong(1) else null } ?: return null
+
+        val colonnes = arrayOf(
+            CalendarContract.Events.TITLE,
+            CalendarContract.Events.EVENT_LOCATION,
+            CalendarContract.Events.DESCRIPTION,
+            CalendarContract.Events.ALL_DAY,
+            CalendarContract.Events.RRULE,
+            CalendarContract.Events.RDATE,
+            CalendarContract.Events.DTSTART,
+            CalendarContract.Events.CALENDAR_ID,
+            CalendarContract.Events.CALENDAR_DISPLAY_NAME,
+            CalendarContract.Events.ACCOUNT_NAME,
+            CalendarContract.Events.CALENDAR_COLOR,
+            CalendarContract.Events.CALENDAR_ACCESS_LEVEL,
+            CalendarContract.Events.ORIGINAL_ID,
+            CalendarContract.Events.DELETED,
+        )
+        val evenement = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id)
+        return lire(evenement, colonnes, null, null) { c ->
+            if (!c.moveToFirst() || c.getInt(13) != 0) return@lire null
+            var regle = c.getString(4)
+            var datesEnPlus = c.getString(5)
+            var premierDebut = c.getLong(6)
+            // Un passage modifié d'une série n'a pas de règle à lui : c'est celle de la série qui compte.
+            if (regle.isNullOrBlank() && !c.isNull(12)) {
+                val serie = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, c.getLong(12))
+                val colonnesDeSerie = arrayOf(CalendarContract.Events.RRULE, CalendarContract.Events.RDATE, CalendarContract.Events.DTSTART)
+                lire(serie, colonnesDeSerie, null, null) { s ->
+                    if (s.moveToFirst()) {
+                        regle = s.getString(0)
+                        datesEnPlus = s.getString(1)
+                        premierDebut = s.getLong(2)
+                    }
+                }
+            }
+            EvenementLu(
+                id = id,
+                debut = passage.first,
+                fin = passage.second,
+                journee = c.getInt(3) != 0,
+                titre = c.getString(0).orEmpty().trim(),
+                lieu = c.getString(1).orEmpty().trim(),
+                note = c.getString(2).orEmpty().trim(),
+                regle = regle,
+                datesEnPlus = datesEnPlus,
+                premierDebut = premierDebut,
+                idAgenda = c.getLong(7),
+                nomAgenda = c.getString(8).orEmpty(),
+                compte = c.getString(9).orEmpty(),
+                couleurAgenda = c.getInt(10),
+                lectureSeule = c.getInt(11) < CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR,
+                rappels = rappels(id),
+                invites = invites(id),
+            )
+        }
+    }
+
+    private fun rappels(id: Long): List<Int> = lire(
+        CalendarContract.Reminders.CONTENT_URI, arrayOf(CalendarContract.Reminders.MINUTES),
+        "${CalendarContract.Reminders.EVENT_ID}=?", arrayOf(id.toString()),
+    ) { c ->
+        val minutes = ArrayList<Int>(c.count)
+        while (c.moveToNext()) minutes.add(c.getInt(0))
+        minutes.distinct().sorted()
+    }
+
+    private fun invites(id: Long): List<Invite> = lire(
+        CalendarContract.Attendees.CONTENT_URI,
+        arrayOf(CalendarContract.Attendees.ATTENDEE_NAME, CalendarContract.Attendees.ATTENDEE_EMAIL),
+        "${CalendarContract.Attendees.EVENT_ID}=?", arrayOf(id.toString()),
+    ) { c ->
+        val invites = ArrayList<Invite>(c.count)
+        while (c.moveToNext()) invites.add(Invite(c.getString(0).orEmpty().trim(), c.getString(1).orEmpty().trim()))
+        invites.distinct()
+    }
+
+    /** Pose une question au calendrier du téléphone. Un refus d'accès passe tel quel ; toute autre panne devient [LectureImpossible]. */
+    private fun <T> lire(adresse: Uri, colonnes: Array<String>, condition: String?, valeurs: Array<String>?, lecture: (Cursor) -> T): T {
+        val curseur = try {
+            context.contentResolver.query(adresse, colonnes, condition, valeurs, null)
+        } catch (e: SecurityException) {
+            throw e
+        } catch (e: RuntimeException) {
+            throw LectureImpossible(e)
+        } ?: throw LectureImpossible()
+        return curseur.use(lecture)
     }
 
     /**
