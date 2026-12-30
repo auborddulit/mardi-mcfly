@@ -34,38 +34,34 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
   Le détail garde le menu ⋮ et n'a pas de réponse aux invitations. Pas de
   saisie rapide en une phrase.
 - Réglages : la couleur d'accent se choisit sur place, sans autre écran ;
-  « Premier jour de la semaine » est un choix à trois cases.
+  « Premier jour de la semaine » est un choix à deux cases.
 - Chercher et « Agendas affichés » : maquettes validées (`08`, `09`).
 - Premier lancement, permission refusée, agenda vide, aucun agenda : maquettes
   validées (`10` à `13`). Les deux dernières n'existent qu'en clair.
 - « À propos », notification de rappel, demande des notifications, recherche
   sans résultat, « Agendas affichés » en couleurs des agendas : maquettes
   validées (`14` à `18`). Tous les écrans de l'étape 1 sont maquettés.
-- Notification de rappel : deux boutons, « Rappeler dans 24 h » et « Vu ».
+- Notification de rappel : un seul bouton, « Vu ». Pas de report du rappel.
+- Rappel d'office sur un nouvel événement : 30 min avant. Délais proposés :
+  à l'heure, 10 min, 30 min, 1 h, 1 jour avant, et « Autre ».
+- Répétitions : jamais, chaque jour, semaine, mois, année, et
+  « Personnaliser ».
+- « Premier jour de la semaine » : Lundi ou Dimanche.
+- Semaine : toujours sept jours, numéro de semaine toujours affiché.
+- La barre d'onglets reste dans Mardi McFly, pas dans le kit.
+- Le kit est corrigé (sa demande de fusion n° 16, fusionnée le 30/12/2026) :
+  cases de choix et pastilles de couleur d'accent aux tailles de l'image du
+  guide. La zone à toucher de 48 n'a pas encore été essayée au doigt.
 - La demande des notifications est une carte en haut de l'accueil, pas une
   question au premier lancement.
 - Cases de choix : la petite taille de l'image du guide fait foi (32 de haut),
   pas celle du kit programmé (44).
 
 ## Questions en attente
-- Le kit programmé ne suit pas l'image du guide pour les cases de choix et
-  les pastilles de couleur d'accent : à corriger dans le dépôt du kit, par une
-  demande de fusion à part (elle touche les autres apps).
-- « Rappeler dans 24 h » : pour un rappel donné 10 minutes avant, le second
-  rappel arrive le lendemain, après l'événement. À confirmer.
-- « Premier jour de la semaine » : garder Samedi, ou seulement Lundi et
-  Dimanche ?
-- La barre d'onglets du bas n'existe pas dans le kit : l'y ajouter, ou la
-  garder propre à Mardi McFly ?
 - Le mode « Des agendas » en thème sombre n'est pas maquetté.
-- Création d'un événement : quelles répétitions proposer (chaque jour, chaque
-  semaine, chaque mois, chaque année, ou plus fin) ?
 - Rappels : tant qu'Etar reste installé, chaque rappel peut s'afficher deux
   fois. Dire à l'utilisateur comment couper ceux d'Etar, ou attendre la fin de
   l'étape 1 pour le désinstaller ?
-- Semaine : faut-il un réglage pour n'afficher que cinq jours ?
-- Le numéro de semaine s'affiche dans la vue Semaine ; faut-il pouvoir le
-  masquer ?
 - Étape 2 : quel widget (la liste des prochains événements, le mois, les
   deux) ?
 - Étape 2 : l'icône qui affiche le jour demande un changement dans Paillasson

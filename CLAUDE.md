@@ -176,6 +176,9 @@ pour les tailles, les espacements et les textes.
   l'heure touchée arrondie à 30 minutes. La même action existe sans appui
   long : le bouton « + Ajouter ».
 - « Aujourd'hui » ramène à la date du jour et la sélectionne.
+- La vue Semaine montre toujours sept jours et toujours le numéro de semaine.
+  Pas de réglage pour ça.
+- La barre d'onglets du bas est écrite dans cette app, pas dans le kit.
 - Un jour sans événement : « Rien de prévu ce jour-là. », le prochain
   événement s'il y en a un, et un bouton « Ajouter un événement ».
 
@@ -192,6 +195,13 @@ Titre, « Toute la journée », début et fin (date et heure), lieu, une carte
 avec Agenda, Rappel et Répétition, la note, puis le bouton principal
 « Enregistrer ». La modification est le même écran, déjà rempli. Pas de saisie
 rapide en une phrase.
+- **Rappel** : un nouvel événement reçoit d'office un rappel « 30 min avant ».
+  La liste propose : À l'heure, 10 min, 30 min, 1 h, 1 jour avant, et
+  « Autre » pour saisir un délai. Plusieurs rappels possibles par événement.
+- **Répétition** : Jamais, Chaque jour, Chaque semaine, Chaque mois, Chaque
+  année, et « Personnaliser » (par exemple « toutes les 2 semaines, le
+  mercredi, jusqu'au 30 juin »). Une répétition créée ailleurs et que l'app
+  ne sait pas modifier s'affiche quand même, en toutes lettres.
 
 ### Chercher (`08-chercher`)
 Ouvert par la loupe. Un champ avec la loupe et une croix pour effacer, le
@@ -227,9 +237,9 @@ crédits (la police Outfit, et Etar si du code en est copié).
 
 ### Rappels
 - **Notification** (`15-notification-rappel`) : le titre de l'événement, ses
-  heures, son lieu et « dans 10 min ». Deux boutons : « Rappeler dans 24 h »
-  et « Vu ». Toucher la notification ouvre l'événement. C'est le téléphone qui
-  dessine la notification ; l'app choisit le texte et les boutons.
+  heures, son lieu et « dans 10 min ». Un seul bouton : « Vu ». Pas de report
+  du rappel. Toucher la notification ouvre l'événement. C'est le téléphone qui
+  dessine la notification ; l'app choisit le texte et le bouton.
 - **Demande des notifications** (`16-demande-notifications`) : une carte
   d'état en haut de l'accueil, « Autorise les notifications pour recevoir tes
   rappels », avec le bouton « Autoriser les notifications ». Elle reste tant
@@ -246,7 +256,7 @@ Tous les écrans de l'étape 1 ont une maquette validée.
 
 ### Réglages (`04-reglages`)
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
-événements »), Affichage (« Premier jour de la semaine » : Lundi · Samedi ·
+événements »), Affichage (« Premier jour de la semaine » : Lundi ·
 Dimanche), Apparence (Thème, Couleur d'accent), Langue, L'appli (« À
 propos »), puis la ligne de version. La couleur d'accent se choisit sur place,
 avec les sept pastilles du guide. Seuls « Agendas affichés » et « À propos »
