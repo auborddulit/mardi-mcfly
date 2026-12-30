@@ -49,32 +49,39 @@ import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.mardimcfly.EtatAccueil
 import io.github.auborddulit.mardimcfly.R
 import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
+import io.github.auborddulit.mardimcfly.calcul.Mois
 import io.github.auborddulit.mardimcfly.calcul.Semaine
 import io.github.auborddulit.mardimcfly.calcul.premierJourDeLaSemaine
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.YearMonth
 import io.github.auborddulit.kit.base.R as KitR
 
 /**
  * L'accueil : l'en-tête de la vue en haut, la barre d'onglets en bas ; entre les deux, la vue
- * Agenda ou la vue Semaine, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
+ * Agenda, Semaine ou Mois, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
  *
- * La loupe, la roue dentée, « + Ajouter », l'onglet Mois, l'appui sur un événement et l'appui
- * long sur la mini-grille ne mènent encore nulle part : ils affichent le bandeau
- * « Pas encore disponible » (maquette 21).
+ * La loupe, la roue dentée, « + Ajouter », l'appui sur un événement et l'appui long sur la
+ * mini-grille ne mènent encore nulle part : ils affichent le bandeau « Pas encore disponible »
+ * (maquette 21).
  *
- * [semaines], [prochain], [onVoirSemaine] et [onJourVide] servent la vue Semaine : voir VueSemaine.
+ * [semaines] et [onVoirSemaine] servent la vue Semaine, [mois] et [onVoirMois] la vue Mois ;
+ * [prochain] et [onJourVide] servent les deux. L'accueil s'ouvre sur [ongletDeDepart] et prévient
+ * par [onOngletChoisi] quand la vue change : l'app se rouvre sur la dernière vue utilisée.
  */
 @Composable
 fun EcranAccueil(
     etat: EtatAccueil,
     instant: LocalDateTime,
     semaines: Map<LocalDate, Semaine>,
+    mois: Map<YearMonth, Mois>,
     prochain: Pair<LocalDate, LigneAgenda?>?,
     onVoirSemaine: (LocalDate) -> Unit,
+    onVoirMois: (YearMonth) -> Unit,
     onJourVide: (LocalDate?) -> Unit,
+    onOngletChoisi: (Onglet) -> Unit,
     onOuvrirLesReglages: () -> Unit,
     onRecharger: () -> Unit,
     onVoirPlusTot: () -> Unit,
@@ -93,19 +100,26 @@ fun EcranAccueil(
         }
     }
     var onglet by rememberSaveable { mutableStateOf(ongletDeDepart) }
+    val changerDOnglet: (Onglet) -> Unit = {
+        onglet = it
+        onOngletChoisi(it)
+    }
     // Toucher l'onglet où l'on est déjà ramène à aujourd'hui.
     var remonter by remember { mutableIntStateOf(0) }
     val listeVisible = etat is EtatAccueil.Pret && etat.aVenir
 
-    // Vue Semaine : le jour choisi, gardé d'un onglet à l'autre. La semaine commence le lundi ;
+    // Vues Semaine et Mois : le jour choisi, gardé d'un onglet à l'autre. La semaine commence le lundi ;
     // le réglage « Premier jour de la semaine » viendra avec l'écran des réglages.
     val aujourdHui = instant.toLocalDate()
     val debutDeSemaine = DayOfWeek.MONDAY
     var jourChoisiEnJours by rememberSaveable { mutableLongStateOf(jourDeDepart.toEpochDay()) }
     val jourChoisi = LocalDate.ofEpochDay(jourChoisiEnJours)
-    val semaineChoisie = semaines[premierJourDeLaSemaine(jourChoisi, debutDeSemaine)]
-    val jourChoisiVide = onglet == Onglet.SEMAINE && etat is EtatAccueil.Pret &&
-        semaineChoisie?.jour(jourChoisi)?.lignes?.isEmpty() == true
+    val lignesDuJourChoisi = when (onglet) {
+        Onglet.SEMAINE -> semaines[premierJourDeLaSemaine(jourChoisi, debutDeSemaine)]?.jour(jourChoisi)?.lignes
+        Onglet.MOIS -> mois[YearMonth.from(jourChoisi)]?.jour(jourChoisi)?.lignes
+        Onglet.AGENDA -> null
+    }
+    val jourChoisiVide = etat is EtatAccueil.Pret && lignesDuJourChoisi?.isEmpty() == true
     LaunchedEffect(jourChoisi, jourChoisiVide) { onJourVide(if (jourChoisiVide) jourChoisi else null) }
 
     Scaffold(
@@ -115,10 +129,11 @@ fun EcranAccueil(
             val marges = Modifier.windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
             )
-            if (onglet == Onglet.SEMAINE) {
-                EnTeteSemaine(
+            if (onglet != Onglet.AGENDA) {
+                EnTetePeriode(
                     jourChoisi = jourChoisi,
                     debutDeSemaine = debutDeSemaine,
+                    avecNumero = onglet == Onglet.SEMAINE,
                     onAujourdHui = { jourChoisiEnJours = aujourdHui.toEpochDay() },
                     onChercher = direPasEncore,
                     modifier = marges,
@@ -142,8 +157,7 @@ fun EcranAccueil(
                 choisi = onglet,
                 onOnglet = {
                     when {
-                        it == Onglet.MOIS -> direPasEncore()
-                        it != onglet -> onglet = it
+                        it != onglet -> changerDOnglet(it)
                         it == Onglet.AGENDA -> remonter++
                         else -> jourChoisiEnJours = aujourdHui.toEpochDay()
                     }
@@ -171,7 +185,21 @@ fun EcranAccueil(
                     R.string.lecture_impossible_titre, R.string.lecture_impossible_texte,
                     stringResource(KitR.string.kit_reessayer), onRecharger,
                 )
-                is EtatAccueil.Pret -> if (onglet == Onglet.SEMAINE) {
+                is EtatAccueil.Pret -> if (onglet == Onglet.MOIS) {
+                    VueMois(
+                        jourChoisi = jourChoisi,
+                        aujourdHui = aujourdHui,
+                        debutDeSemaine = debutDeSemaine,
+                        mois = mois,
+                        agendas = etat.agendas,
+                        prochain = prochain?.takeIf { it.first == jourChoisi }?.second,
+                        onJour = { jourChoisiEnJours = it.toEpochDay() },
+                        onVoirMois = onVoirMois,
+                        onOuvrirSemaine = { changerDOnglet(Onglet.SEMAINE) },
+                        onEvenement = { direPasEncore() },
+                        onAjouter = direPasEncore,
+                    )
+                } else if (onglet == Onglet.SEMAINE) {
                     VueSemaine(
                         jourChoisi = jourChoisi,
                         aujourdHui = aujourdHui,

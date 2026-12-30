@@ -15,10 +15,13 @@ import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.couleurAccent
 import io.github.auborddulit.mardimcfly.calcul.JourAgenda
 import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
+import io.github.auborddulit.mardimcfly.calcul.Mois
 import io.github.auborddulit.mardimcfly.calcul.Semaine
 import io.github.auborddulit.mardimcfly.calcul.aQuelqueChoseAVenir
 import io.github.auborddulit.mardimcfly.calcul.accentLePlusProche
+import io.github.auborddulit.mardimcfly.calcul.bornesDuMois
 import io.github.auborddulit.mardimcfly.calcul.joursAgenda
+import io.github.auborddulit.mardimcfly.calcul.mois
 import io.github.auborddulit.mardimcfly.calcul.prochaineLigne
 import io.github.auborddulit.mardimcfly.calcul.semaine
 import io.github.auborddulit.mardimcfly.donnees.LecteurAgendas
@@ -29,6 +32,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 /** Ce que la vue affiche d'un agenda : son nom, et l'accent du kit où il est rangé. */
@@ -83,16 +87,22 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
     var semaines: Map<LocalDate, Semaine> by mutableStateOf(emptyMap())
         private set
 
+    /** Vue Mois : les mois déjà lus. */
+    var lesMois: Map<YearMonth, Mois> by mutableStateOf(emptyMap())
+        private set
+
     /**
-     * Vue Semaine : le prochain événement après un jour sans rien. Le jour en question, puis la
+     * Vues Semaine et Mois : le prochain événement après un jour sans rien. Le jour en question, puis la
      * ligne trouvée, ou rien s'il n'y a pas d'événement dans l'année qui suit.
      */
     var prochain: Pair<LocalDate, LigneAgenda?>? by mutableStateOf(null)
         private set
 
     private var semaineVoulue: LocalDate? = null
+    private var moisVoulu: YearMonth? = null
     private var jourVide: LocalDate? = null
     private var lectureSemaines: Job? = null
+    private var lectureMois: Job? = null
     private var lectureProchain: Job? = null
 
     private var lecture: Job? = null
@@ -108,9 +118,10 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
         lecture = viewModelScope.launch {
             if (attente > 0) delay(attente)
             lire()
-            // La vue Semaine relit aussi ce qu'elle montre.
+            // Les vues Semaine et Mois relisent aussi ce qu'elles montrent.
             if (etat is EtatAccueil.Pret) {
                 lireLesSemaines()
+                lireLesMois()
                 lireLeProchain()
             }
         }
@@ -123,7 +134,14 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
         lireLesSemaines()
     }
 
-    /** Le jour choisi dans la vue Semaine n'a aucun événement ([jour]), ou il en a ([jour] absent). */
+    /** La vue Mois montre le [mois] : le lire, avec ses deux voisins. */
+    fun voirMois(mois: YearMonth) {
+        if (moisVoulu == mois) return
+        moisVoulu = mois
+        lireLesMois()
+    }
+
+    /** Le jour choisi dans la vue Semaine ou Mois n'a aucun événement ([jour]), ou il en a ([jour] absent). */
     fun chercherLeProchain(jour: LocalDate?) {
         if (jourVide == jour) return
         jourVide = jour
@@ -144,6 +162,23 @@ class ModeleAccueil(app: Application) : AndroidViewModel(app) {
                 premiers.associateWith { semaine(occurrences, zone, it) }
             }
             if (lues != null) semaines = lues
+        }
+    }
+
+    private fun lireLesMois() {
+        val milieu = moisVoulu ?: return
+        lectureMois?.cancel()
+        lectureMois = viewModelScope.launch {
+            val zone = ZoneId.systemDefault()
+            val lus = lireOuDireLEchec {
+                // Le mois d'avant et celui d'après sont lus d'avance, pour le balayage.
+                val trois = listOf(milieu.minusMonths(1), milieu, milieu.plusMonths(1))
+                val occurrences = lecteur.occurrences(
+                    debutDeLecture(bornesDuMois(trois.first()).first, zone), finDeLecture(bornesDuMois(trois.last()).second, zone),
+                )
+                trois.associateWith { mois(occurrences, zone, it) }
+            }
+            if (lus != null) lesMois = lus
         }
     }
 

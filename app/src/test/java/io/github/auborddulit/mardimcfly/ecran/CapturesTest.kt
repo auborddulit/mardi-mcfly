@@ -15,6 +15,7 @@ import io.github.auborddulit.mardimcfly.EtatAccueil
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
 import io.github.auborddulit.mardimcfly.calcul.aQuelqueChoseAVenir
 import io.github.auborddulit.mardimcfly.calcul.joursAgenda
+import io.github.auborddulit.mardimcfly.calcul.mois
 import io.github.auborddulit.mardimcfly.calcul.prochaineLigne
 import io.github.auborddulit.mardimcfly.calcul.semaine
 import org.junit.Test
@@ -25,6 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.YearMonth
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -58,18 +60,18 @@ class CapturesTest {
     )
 
     private fun evenement(
-        agenda: Long, titre: String, lieu: String, jour: Int, debut: String, fin: String, jourFin: Int = jour,
+        agenda: Long, titre: String, lieu: String, jour: Int, debut: String, fin: String, jourFin: Int = jour, mois: Int = 6,
     ) = Occurrence(
         idEvenement = ++numero,
-        debut = LocalDateTime.of(LocalDate.of(2026, 6, jour), LocalTime.parse(debut)).atZone(paris).toInstant().toEpochMilli(),
-        fin = LocalDateTime.of(LocalDate.of(2026, 6, jourFin), LocalTime.parse(fin)).atZone(paris).toInstant().toEpochMilli(),
+        debut = LocalDateTime.of(LocalDate.of(2026, mois, jour), LocalTime.parse(debut)).atZone(paris).toInstant().toEpochMilli(),
+        fin = LocalDateTime.of(LocalDate.of(2026, mois, jourFin), LocalTime.parse(fin)).atZone(paris).toInstant().toEpochMilli(),
         journee = false, titre = titre, lieu = lieu, idAgenda = agenda,
     )
 
-    private fun journee(agenda: Long, titre: String, premier: Int, dernier: Int = premier) = Occurrence(
+    private fun journee(agenda: Long, titre: String, premier: Int, dernier: Int = premier, mois: Int = 6) = Occurrence(
         idEvenement = ++numero,
-        debut = LocalDate.of(2026, 6, premier).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        fin = LocalDate.of(2026, 6, dernier).plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        debut = LocalDate.of(2026, mois, premier).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
+        fin = LocalDate.of(2026, mois, dernier).plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
         journee = true, titre = titre, lieu = "", idAgenda = agenda,
     )
 
@@ -103,7 +105,8 @@ class CapturesTest {
     @Composable
     private fun Accueil(etat: EtatAccueil) {
         EcranAccueil(
-            etat, instant, semaines = emptyMap(), prochain = null, onVoirSemaine = {}, onJourVide = {},
+            etat, instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
         )
     }
@@ -116,11 +119,138 @@ class CapturesTest {
         val lue = semaine(occurrences.toList(), paris, lundi15)
         EcranAccueil(
             etat, instant,
-            semaines = mapOf(lundi15 to lue),
+            semaines = mapOf(lundi15 to lue), mois = emptyMap(),
             prochain = jour to prochaineLigne(occurrences.toList(), paris, jour, LocalDate.of(2026, 6, 30)),
-            onVoirSemaine = {}, onJourVide = {},
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
             onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
             ongletDeDepart = Onglet.SEMAINE, jourDeDepart = jour,
+        )
+    }
+
+    /** L'accueil ouvert sur l'onglet Mois, le jour [choisi] sélectionné, avec les [occurrences] du mois. */
+    @Composable
+    private fun AccueilMois(vararg occurrences: Occurrence, choisi: LocalDate = mercredi17, etat: EtatAccueil = pret(*occurrences)) {
+        val affiche = YearMonth.from(choisi)
+        EcranAccueil(
+            etat, instant,
+            semaines = emptyMap(), mois = mapOf(affiche to mois(occurrences.toList(), paris, affiche)),
+            prochain = choisi to prochaineLigne(occurrences.toList(), paris, choisi, choisi.plusDays(31)),
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
+            onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
+            ongletDeDepart = Onglet.MOIS, jourDeDepart = choisi,
+        )
+    }
+
+    /** Les événements de la maquette 03-mois : juin 2026, et le début de juillet en gris. */
+    private val moisDeLaMaquette03 = arrayOf(
+        evenement(travail, "Point d'équipe", "", 1, "09:00", "09:30"),
+        evenement(perso, "Sport", "Salle Vauban", 2, "18:00", "19:00"),
+        evenement(travail, "Point d'équipe", "", 3, "09:00", "09:30"),
+        evenement(perso, "Cinéma", "", 3, "20:30", "22:30"),
+        evenement(projet, "Atelier maquettes", "", 5, "14:00", "16:00"),
+        journee(fetes, "Vide-grenier", 6),
+        journee(fetes, "Fête des mères", 7),
+        evenement(travail, "Point d'équipe", "", 8, "09:00", "09:30"),
+        evenement(sante, "Kiné", "", 9, "08:30", "09:00"),
+        evenement(perso, "Sport", "Salle Vauban", 9, "18:00", "19:00"),
+        evenement(travail, "Point d'équipe", "", 10, "09:00", "09:30"),
+        evenement(projet, "Comité de pilotage", "", 10, "11:00", "12:00"),
+        evenement(perso, "Dîner chez Malo", "", 10, "20:00", "22:30"),
+        evenement(projet, "Atelier maquettes", "", 12, "14:00", "16:00"),
+        evenement(travail, "Point d'équipe", "", 15, "09:00", "09:30"),
+        evenement(perso, "Déjeuner Camille", "Chez Paulette", 15, "12:30", "13:30"),
+        evenement(sante, "Dentiste", "Dr Morel, 12 rue de la République", 16, "08:30", "09:30"),
+        evenement(travail, "Atelier produit", "Salle Rhône", 16, "14:00", "16:00"),
+        evenement(travail, "Point d'équipe", "", 17, "09:00", "09:30"),
+        evenement(projet, "Revue de sprint", "Visio", 17, "10:00", "11:30"),
+        evenement(travail, "Appel fournisseur", "", 17, "15:00", "15:30"),
+        evenement(perso, "Sport", "Salle Vauban", 17, "18:00", "19:00"),
+        evenement(perso, "Train Paris → Lyon", "Gare de Lyon", 18, "08:00", "10:00"),
+        evenement(projet, "Conf. Mobilis", "Lyon, Cité internationale", 18, "10:30", "17:00"),
+        evenement(travail, "Point d'équipe", "", 19, "09:00", "09:30"),
+        evenement(travail, "Démo client", "Visio", 19, "11:00", "12:00"),
+        evenement(projet, "Bilan hebdo", "", 19, "16:00", "17:00"),
+        evenement(perso, "Marché", "", 20, "10:00", "11:00"),
+        journee(fetes, "Anniv. Léa", 21),
+        evenement(perso, "Brunch", "", 21, "11:30", "13:00"),
+        evenement(travail, "Point d'équipe", "", 22, "09:00", "09:30"),
+        evenement(perso, "Sport", "Salle Vauban", 23, "18:00", "19:00"),
+        evenement(travail, "Point d'équipe", "", 24, "09:00", "09:30"),
+        evenement(projet, "Revue de sprint", "Visio", 24, "10:00", "11:30"),
+        journee(fetes, "Fête de l'école", 26),
+        journee(fetes, "Pique-nique", 27),
+        evenement(travail, "Point d'équipe", "", 29, "09:00", "09:30"),
+        evenement(perso, "Sport", "Salle Vauban", 30, "18:00", "19:00"),
+        evenement(travail, "Point d'équipe", "", 1, "09:00", "09:30", mois = 7),
+        journee(fetes, "Départ en vacances", 4, mois = 7),
+    )
+
+    @Test fun `03 mois`() {
+        capturer("03-mois") { AccueilMois(*moisDeLaMaquette03) }
+        capturer("03-mois", sombre = true) { AccueilMois(*moisDeLaMaquette03) }
+    }
+
+    @Test fun `25 mois de six semaines, jour sans evenement, jours tres remplis`() {
+        capturer("25-mois-six-semaines-jour-sans-evenement") {
+            AccueilMois(
+                evenement(travail, "Point d'équipe", "", 28, "09:00", "09:30", mois = 7),
+                evenement(perso, "Sport", "", 30, "18:00", "19:00", mois = 7),
+                evenement(travail, "Point d'équipe", "", 31, "09:00", "09:30", mois = 7),
+                evenement(projet, "Revue de sprint", "", 31, "10:00", "11:30", mois = 7),
+                evenement(travail, "Point d'équipe", "", 3, "09:00", "09:30", mois = 8),
+                evenement(travail, "Point d'équipe", "", 4, "09:00", "09:30", mois = 8),
+                evenement(perso, "Sport", "", 4, "18:00", "19:00", mois = 8),
+                evenement(sante, "Kiné", "", 5, "08:30", "09:00", mois = 8),
+                // Six événements le 6 : quatre points au plus.
+                journee(fetes, "Braderie", 6, mois = 8),
+                evenement(travail, "Point d'équipe", "", 6, "09:00", "09:30", mois = 8),
+                evenement(projet, "Comité de pilotage", "", 6, "11:00", "12:00", mois = 8),
+                evenement(perso, "Déjeuner Camille", "", 6, "12:30", "13:30", mois = 8),
+                evenement(travail, "Appel fournisseur", "", 6, "15:00", "15:30", mois = 8),
+                evenement(perso, "Sport", "", 6, "18:00", "19:00", mois = 8),
+                evenement(projet, "Atelier maquettes", "", 7, "14:00", "16:00", mois = 8),
+                evenement(perso, "Marché", "", 8, "10:00", "11:00", mois = 8),
+                evenement(travail, "Point d'équipe", "", 10, "09:00", "09:30", mois = 8),
+                evenement(travail, "Atelier produit", "", 11, "14:00", "16:00", mois = 8),
+                evenement(perso, "Sport", "", 11, "18:00", "19:00", mois = 8),
+                journee(fetes, "Vacances à Annecy", 12, 14, mois = 8),
+                evenement(perso, "Randonnée", "", 13, "09:00", "16:00", mois = 8),
+                evenement(perso, "Brunch", "", 16, "11:30", "13:00", mois = 8),
+                evenement(travail, "Point d'équipe", "", 17, "09:00", "09:30", mois = 8),
+                evenement(travail, "Point d'équipe", "", 18, "09:00", "09:30", mois = 8),
+                evenement(projet, "Revue de sprint", "", 18, "10:00", "11:30", mois = 8),
+                evenement(perso, "Déjeuner Camille", "", 18, "12:30", "13:30", mois = 8),
+                evenement(sante, "Dentiste", "", 18, "17:00", "18:00", mois = 8),
+                evenement(travail, "Point d'équipe", "", 31, "09:00", "09:30", mois = 8),
+                evenement(travail, "Point d'équipe", "", 1, "09:00", "09:30", mois = 9),
+                evenement(projet, "Revue de sprint", "", 1, "10:00", "11:30", mois = 9),
+                evenement(perso, "Sport", "", 2, "18:00", "19:00", mois = 9),
+                evenement(travail, "Point d'équipe", "", 4, "09:00", "09:30", mois = 9),
+                choisi = LocalDate.of(2026, 8, 15),
+            )
+        }
+    }
+
+    @Test fun `mois, un jour gris du mois voisin, et rien apres`() {
+        // Février 2027 tient en quatre semaines ; le mois n'est pas encore lu : pas de point, pas de liste.
+        capturer("mois-quatre-semaines-pas-encore-lu") { AccueilMoisPasLu(LocalDate.of(2027, 2, 10)) }
+        // Le 30 juin est choisi, sans événement, et rien ne suit : pas de « Prochain événement ».
+        capturer("mois-jour-sans-evenement-ni-suite") {
+            AccueilMois(evenement(travail, "Point d'équipe", "", 1, "09:00", "09:30"), choisi = LocalDate.of(2026, 6, 30))
+        }
+    }
+
+    @Test fun `mois sans acces aux agendas`() {
+        capturer("mois-permission-refusee") { AccueilMois(etat = EtatAccueil.AccesRefuse) }
+    }
+
+    @Composable
+    private fun AccueilMoisPasLu(choisi: LocalDate) {
+        EcranAccueil(
+            pret(), instant, semaines = emptyMap(), mois = emptyMap(), prochain = null,
+            onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {},
+            onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
+            ongletDeDepart = Onglet.MOIS, jourDeDepart = choisi,
         )
     }
 
