@@ -49,15 +49,15 @@ Aucun code n'est encore écrit. Le dépôt contient le cahier des charges
 - « Premier jour de la semaine » : Lundi ou Dimanche.
 - Semaine : toujours sept jours, numéro de semaine toujours affiché.
 - La barre d'onglets reste dans Mardi McFly, pas dans le kit.
+- Le kit est corrigé (sa demande de fusion n° 16, fusionnée le 30/12/2026) :
+  cases de choix et pastilles de couleur d'accent aux tailles de l'image du
+  guide. La zone à toucher de 48 n'a pas encore été essayée au doigt.
 - La demande des notifications est une carte en haut de l'accueil, pas une
   question au premier lancement.
 - Cases de choix : la petite taille de l'image du guide fait foi (32 de haut),
   pas celle du kit programmé (44).
 
 ## Questions en attente
-- Le kit programmé ne suit pas l'image du guide pour les cases de choix et
-  les pastilles de couleur d'accent : à corriger dans le dépôt du kit, par une
-  demande de fusion à part (elle touche les autres apps).
 - Le mode « Des agendas » en thème sombre n'est pas maquetté.
 - Rappels : tant qu'Etar reste installé, chaque rappel peut s'afficher deux
   fois. Dire à l'utilisateur comment couper ceux d'Etar, ou attendre la fin de
