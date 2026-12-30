@@ -17,6 +17,7 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 - [ ] Morceau 2 : la vue Semaine, en lecture seule.
   **Écrit, à essayer sur le téléphone.**
 - [ ] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
+  **Écrit, à essayer sur le téléphone.**
 - [ ] Morceau 4 : le détail d'un événement, en lecture seule.
 - [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
 - [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
@@ -28,8 +29,8 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
 
-L'utilisateur a demandé de continuer sans attendre son essai du morceau 1 : il
-testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
+L'utilisateur a demandé de continuer sans attendre son essai des morceaux 1 et
+2 : il testera plus tard. Les morceaux 1, 2 et 3 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -51,6 +52,16 @@ testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
 - La loupe, « + Ajouter », « Ajouter un événement », l'appui sur un événement
   et l'appui long sur la mini-grille affichent encore le bandeau « Pas encore
   disponible ». L'onglet Mois aussi.
+
+### Ce que fait le morceau 3
+- Vue Mois (`03`, `25`) : l'en-tête « Juin 2026 », la pastille « Aujourd'hui »,
+  la carte du mois en points de couleur avec la semaine du jour choisi
+  dépliée, puis la liste du jour choisi. Lecture seule.
+- Un appui sur un jour le choisit ; un second appui sur le jour déjà choisi
+  ouvre la vue Semaine à ce jour. Un balayage sur la carte change de mois.
+- L'app se rouvre sur la dernière vue utilisée (Agenda, Semaine ou Mois).
+- La loupe, « + Ajouter », « Ajouter un événement » et l'appui sur un
+  événement affichent encore le bandeau « Pas encore disponible ».
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -149,6 +160,32 @@ testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
 - L'app ne retient pas encore la dernière vue utilisée : c'est prévu au
   morceau 3.
 
+## Décisions prises pendant le morceau 3 (30/12/2026)
+- Mois : un point de couleur par événement, quatre au plus, dans l'ordre de la
+  liste du jour. Trois réunions « Travail » et un dîner « Perso » donnent
+  trois points bleus et un cuivre.
+- Un mois de six semaines rend la carte plus haute et l'écran défile ; un jour
+  sans événement affiche le même bloc que dans la vue Semaine (`25`).
+- Après un balayage vers un autre mois, le même numéro de jour est choisi (du
+  17 juin au 17 juillet) ; dans un mois plus court, son dernier jour (du
+  31 mars au 30 avril).
+- Maquette ajoutée : `25`, en clair seulement.
+
+### Décidé par Claude Code pour le morceau 3
+- Pendant un balayage, le mois voisin montre déjà dépliée la semaine du jour
+  qui sera choisi en y arrivant.
+- Toucher un jour gris du mois voisin le choisit et passe à son mois.
+- Dans la semaine dépliée, un titre passe à la ligne entre deux mots ; un mot
+  trop long pour la colonne est coupé au bord, comme sur la maquette `03`.
+- Les points des jours gris du mois voisin sont plus pâles, comme sur la
+  maquette `03`.
+- La vue Mois n'écrit pas le temps occupé (« 3 h 30 ») après le nombre
+  d'événements : la maquette `03` ne le montre pas.
+- Un second appui sur l'onglet Mois ramène à aujourd'hui.
+- Le jour choisi est le même dans Semaine et dans Mois. À chaque ouverture de
+  l'app, c'est aujourd'hui : seule la vue est retenue, pas le jour.
+- Pour le lecteur d'écran, le jour déjà choisi annonce « voir la semaine ».
+
 ### Décidé par Claude Code, sans effet sur ce que l'utilisateur choisit
 - Les outils de fabrication sont ceux de l'essai « outils récents » du kit.
   Le kit est épinglé sur sa version du 30/12/2026 (après sa demande de fusion
@@ -170,7 +207,7 @@ testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1 et 2 n'ont pas encore été essayés sur le téléphone.
+- Les morceaux 1, 2 et 3 n'ont pas encore été essayés sur le téléphone.
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
 - « À propos » : le guide du kit écrit « Ce que l'appli envoie sur Internet »,
@@ -208,6 +245,16 @@ testera plus tard. Les morceaux 1 et 2 restent donc « à essayer ».
   et sombre), `23` et `24`.
 - Pas vérifié : le balayage entre les semaines, l'appui sur un jour et l'appui
   long, qui demandent un téléphone.
+
+## Ce qui a été vérifié (morceau 3)
+- 125 tests passent, dont 20 sur les calculs du mois (semaines d'un mois de
+  quatre, cinq ou six semaines, points de couleur, titres et « +1 », jour
+  choisi après un balayage) et 4 nouveaux qui dessinent les écrans.
+- L'APK ne demande toujours que la lecture et l'écriture des agendas.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `03` (clair
+  et sombre) et `25`.
+- Pas vérifié : le balayage entre les mois, l'appui et le second appui sur un
+  jour, et la réouverture sur la dernière vue, qui demandent un téléphone.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,
