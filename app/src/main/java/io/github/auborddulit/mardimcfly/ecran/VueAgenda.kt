@@ -77,6 +77,8 @@ private val BARRE = 3.5.dp
 /** Comment écrire les heures et les dates, selon la langue et les réglages du téléphone. */
 internal class Ecriture(val langue: Locale, heures24: Boolean) {
     val heure: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "HH:mm" else "h:mm a", langue)
+    /** L'heure d'un rappel de « Journée » : « 9:00 », ou « 9:00 AM » sur 12 heures. */
+    val heureCourte: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "H:mm" else "h:mm a", langue)
     /** Les étiquettes de la mini-grille de la semaine : « 8:00 », ou « 8 AM » sur 12 heures. */
     val heureDeGrille: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "H:mm" else "h a", langue)
     val jourCourt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", langue)

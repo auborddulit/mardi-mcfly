@@ -375,4 +375,27 @@ class SemaineTest {
         assertNull(prochaineLigne(listOf(evenement("Loin", 29, h(9), 29, h(10))), paris, jour(20), jour(28)))
         assertNull(prochaineLigne(emptyList(), paris, jour(20), jour(30)))
     }
+
+    // ----- L'heure touchée par un appui long
+
+    @Test fun `l'heure touchee s'arrondit a la demi-heure la plus proche`() {
+        val grille = PlageHoraire(8, 20)
+        assertEquals(LocalTime.of(8, 0), grille.heureTouchee(0f))
+        assertEquals(LocalTime.of(14, 0), grille.heureTouchee(0.5f))
+        // 12 h de grille : un douzième par heure. 9:10 donne 9:00, 9:20 donne 9:30.
+        assertEquals(LocalTime.of(9, 0), grille.heureTouchee((60 + 10) / 720f))
+        assertEquals(LocalTime.of(9, 30), grille.heureTouchee((60 + 20) / 720f))
+        assertEquals(LocalTime.of(20, 0), grille.heureTouchee(1f))
+    }
+
+    @Test fun `l'heure touchee suit une grille etiree, et reste dans la journee`() {
+        assertEquals(LocalTime.of(6, 0), PlageHoraire(6, 20).heureTouchee(0f))
+        assertEquals(LocalTime.of(13, 0), PlageHoraire(6, 20).heureTouchee(0.5f))
+        // Tout en bas d'une grille qui va jusqu'à minuit : 23:30, pas le lendemain.
+        assertEquals(LocalTime.of(23, 30), PlageHoraire(0, 24).heureTouchee(1f))
+        assertEquals(LocalTime.of(0, 0), PlageHoraire(0, 24).heureTouchee(0f))
+        // Un doigt qui déborde de la grille ne sort pas de ses heures.
+        assertEquals(LocalTime.of(8, 0), PlageHoraire(8, 20).heureTouchee(-0.2f))
+        assertEquals(LocalTime.of(20, 0), PlageHoraire(8, 20).heureTouchee(1.3f))
+    }
 }

@@ -10,6 +10,7 @@
 - L'app se rouvre sur la dernière vue utilisée.
 - Détail d'un événement en lecture seule : la date, le lieu, l'agenda, la répétition, les rappels, les invités et la note. Le lieu s'ouvre dans ton app de cartes, une adresse de site dans ton navigateur.
 - Réglages : agendas affichés, couleurs des événements, premier jour de la semaine, thème, couleur d'accent et langue. Et l'écran « À propos ».
+- Créer, modifier, dupliquer, partager et supprimer un événement qui ne se répète pas. Rien n'est supprimé sans une question, et l'app relit ce qu'elle a écrit avant de dire que c'est enregistré.
 
 ### English
 - First launch: what the app does, then the request to access your calendars.
@@ -19,3 +20,4 @@
 - The app reopens on the last view you used.
 - Read-only event details: date, location, calendar, repeat, reminders, guests and note. The location opens in your maps app, a site address in your browser.
 - Settings: calendars shown, event colours, first day of the week, theme, accent colour and language. And the “About” screen.
+- Create, edit, duplicate, share and delete an event that does not repeat. Nothing is deleted without a question, and the app reads back what it wrote before saying it is saved.

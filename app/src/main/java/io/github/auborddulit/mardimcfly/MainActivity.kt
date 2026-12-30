@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -30,6 +31,7 @@ import io.github.auborddulit.mardimcfly.ecran.EcranAPropos
 import io.github.auborddulit.mardimcfly.ecran.EcranAccueil
 import io.github.auborddulit.mardimcfly.ecran.EcranAgendasAffiches
 import io.github.auborddulit.mardimcfly.ecran.EcranDetail
+import io.github.auborddulit.mardimcfly.ecran.EcranFormulaire
 import io.github.auborddulit.mardimcfly.ecran.EcranPremierLancement
 import io.github.auborddulit.mardimcfly.ecran.EcranQuoiDeNeuf
 import io.github.auborddulit.mardimcfly.ecran.EcranReglages
@@ -37,6 +39,7 @@ import io.github.auborddulit.mardimcfly.ecran.Onglet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.IOException
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /** Les écrans ouverts depuis la roue dentée, par-dessus l'accueil. */
@@ -46,6 +49,7 @@ class MainActivity : ComponentActivity() {
     private val modele: ModeleAccueil by viewModels()
     private val detail: ModeleDetail by viewModels()
     private val choix: ModeleReglages by viewModels()
+    private val formulaire: ModeleFormulaire by viewModels()
     private lateinit var reglages: Reglages
 
     /** Vrai tant que l'utilisateur n'a pas répondu à l'écran du premier lancement. */
@@ -98,6 +102,45 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(choix.changements) { if (choix.changements > 0) modele.recharger() }
                 // L'accueil retrouve sa vue, son jour choisi et sa place dans la liste au retour d'un événement.
                 val accueil = rememberSaveableStateHolder()
+                // Ce que l'app vient d'écrire dans un agenda, ou n'a pas pu écrire : un bandeau le dit sur l'écran affiché.
+                var jourDemande by remember { mutableStateOf<LocalDate?>(null) }
+                val annonce = formulaire.annonce
+                LaunchedEffect(annonce) {
+                    when (annonce) {
+                        is Annonce.Enregistre -> {
+                            modele.recharger()
+                            // Un événement modifié se rouvre à ses nouvelles heures ; un nouveau se montre à son jour.
+                            if (annonce.cree) {
+                                detail.fermer()
+                                jourDemande = annonce.jour
+                            } else {
+                                detail.ouvrir(annonce.occurrence)
+                            }
+                        }
+                        Annonce.Supprime -> {
+                            detail.fermer()
+                            modele.recharger()
+                        }
+                        Annonce.PasEnregistre, Annonce.PasSupprime, Annonce.AucunAgendaOuEcrire, null -> Unit
+                    }
+                }
+                val bandeau = when (annonce) {
+                    is Annonce.Enregistre -> stringResource(R.string.evenement_enregistre)
+                    Annonce.Supprime -> stringResource(R.string.evenement_supprime)
+                    Annonce.PasEnregistre -> stringResource(R.string.evenement_pas_enregistre)
+                    Annonce.PasSupprime -> stringResource(R.string.evenement_pas_supprime)
+                    Annonce.AucunAgendaOuEcrire -> stringResource(R.string.aucun_agenda_ou_ecrire)
+                    null -> null
+                }
+                // Chaque annonce est dite par l'écran qui reste affiché après elle : le détail pour un événement
+                // modifié, l'accueil pour un événement créé ou supprimé (le détail se referme alors).
+                val bandeauDuDetail = bandeau.takeIf {
+                    annonce == Annonce.PasSupprime || annonce == Annonce.AucunAgendaOuEcrire || (annonce is Annonce.Enregistre && !annonce.cree)
+                }
+                val bandeauDeLAccueil = bandeau.takeIf {
+                    annonce == Annonce.Supprime || annonce == Annonce.AucunAgendaOuEcrire || (annonce is Annonce.Enregistre && annonce.cree)
+                }
+                val ouvertDansLeFormulaire = formulaire.ouvert
                 // L'événement ouvert n'a pas pu être lu : l'écran s'est refermé, l'accueil relit et dit pourquoi.
                 LaunchedEffect(detail.echec) {
                     if (detail.echec) {
@@ -111,6 +154,19 @@ class MainActivity : ComponentActivity() {
                         onAutoriser = {
                             demandeAcces.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR))
                         },
+                    )
+                } else if (ouvertDansLeFormulaire != null) {
+                    EcranFormulaire(
+                        formulaire = ouvertDansLeFormulaire,
+                        instant = instant,
+                        couleursDesAgendas = choix.couleursDesAgendas,
+                        debutDeSemaine = choix.premierJour,
+                        onChange = formulaire::changer,
+                        onEnregistrer = { formulaire.enregistrer() },
+                        onQuitter = formulaire::fermer,
+                        // Seul un échec s'annonce ici : une réussite referme le formulaire.
+                        annonce = bandeau.takeIf { annonce == Annonce.PasEnregistre },
+                        onAnnonceVue = formulaire::annonceVue,
                     )
                 } else if (ouvert != null) {
                     BackHandler { fermer() }
@@ -160,6 +216,12 @@ class MainActivity : ComponentActivity() {
                         onRetour = detail::fermer,
                         onOuvrirLeLieu = ::ouvrirDansLesCartes,
                         onOuvrirLeLien = ::ouvrirLeLien,
+                        onModifier = { (detail.etat as? EtatDetail.Pret)?.let { formulaire.modifier(it.detail) } },
+                        onPartager = ::partager,
+                        onDupliquer = { (detail.etat as? EtatDetail.Pret)?.let { formulaire.dupliquer(it.detail) } },
+                        onSupprimer = { (detail.etat as? EtatDetail.Pret)?.let { formulaire.supprimer(it.detail) } },
+                        annonce = bandeauDuDetail,
+                        onAnnonceVue = formulaire::annonceVue,
                     )
                 } else accueil.SaveableStateProvider("accueil") {
                     EcranAccueil(
@@ -184,6 +246,11 @@ class MainActivity : ComponentActivity() {
                         // L'app se rouvre sur la dernière vue utilisée ; la toute première fois, sur Agenda.
                         ongletDeDepart = Onglet.entries.firstOrNull { it.name == reglages.derniereVue } ?: Onglet.AGENDA,
                         debutDeSemaine = choix.premierJour,
+                        onAjouter = { jour, heure -> formulaire.nouveau(jour, heure, instant) },
+                        annonce = bandeauDeLAccueil,
+                        onAnnonceVue = formulaire::annonceVue,
+                        jourDemande = jourDemande,
+                        onJourDemandeVu = { jourDemande = null },
                     )
                 }
             }
@@ -221,6 +288,19 @@ class MainActivity : ComponentActivity() {
      */
     private fun ouvrirDansLesCartes(lieu: String): Boolean =
         ouvrirAilleurs(Uri.parse("geo:0,0?q=" + Uri.encode(lieu)))
+
+    /**
+     * Passe le [texte] d'un événement à l'app que l'utilisateur choisit (messagerie, notes…).
+     * C'est cette autre app qui l'envoie : Mardi McFly n'envoie rien lui-même. Rend faux s'il n'y a aucune app.
+     */
+    private fun partager(texte: String): Boolean = try {
+        startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texte), null))
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
+    } catch (e: SecurityException) {
+        false
+    }
 
     /** Passe l'[adresse] d'un site au navigateur du téléphone. Rend faux s'il n'y a aucune app pour l'ouvrir. */
     private fun ouvrirLeLien(adresse: String): Boolean = ouvrirAilleurs(Uri.parse(adresse))

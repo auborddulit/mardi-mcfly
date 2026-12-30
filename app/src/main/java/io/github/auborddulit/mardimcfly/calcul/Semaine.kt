@@ -2,6 +2,7 @@ package io.github.auborddulit.mardimcfly.calcul
 
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import java.time.temporal.IsoFields
@@ -114,6 +115,16 @@ fun placerLesBlocs(parts: List<PartHoraire>): List<BlocSemaine> {
 /** Les heures que montre la grille : de [debut] h à [fin] h. */
 data class PlageHoraire(val debut: Int, val fin: Int) {
     val heures: Int get() = fin - debut
+}
+
+/**
+ * L'heure touchée dans la grille, arrondie à la demi-heure la plus proche. [hauteur] va de 0, le
+ * haut de la grille, à 1, le bas. Le résultat reste dans la journée : au plus tard 23:30.
+ */
+fun PlageHoraire.heureTouchee(hauteur: Float): LocalTime {
+    val minutes = debut * 60 + hauteur.coerceIn(0f, 1f) * heures * 60
+    val demiHeures = (minutes / 30f + 0.5f).toInt().coerceIn(0, 47)
+    return LocalTime.of(demiHeures / 2, demiHeures % 2 * 30)
 }
 
 const val GRILLE_DEBUT = 8

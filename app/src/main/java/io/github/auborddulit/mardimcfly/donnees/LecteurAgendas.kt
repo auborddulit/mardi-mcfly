@@ -49,6 +49,16 @@ data class EvenementLu(
     /** Les rappels, en minutes avant le début (négatif : après le début). */
     val rappels: List<Int>,
     val invites: List<Invite>,
+    /** Vrai si l'événement se répète, ou s'il est un passage modifié d'une série. */
+    val serie: Boolean = false,
+    /** L'adresse de la personne qui organise l'événement, si le téléphone la connaît. */
+    val organisateur: String? = null,
+    /** L'adresse du propriétaire de l'agenda : l'utilisateur. */
+    val proprietaire: String? = null,
+    /** Vrai si l'organisateur a permis aux invités de modifier l'événement. */
+    val invitesPeuventModifier: Boolean = false,
+    /** Vrai si l'agenda est rangé sur le téléphone seul, sans compte qui le synchronise. */
+    val local: Boolean = false,
 )
 
 /** Le téléphone n'a pas répondu à la demande de lecture. */
@@ -129,6 +139,10 @@ class LecteurAgendas(private val context: Context) {
             CalendarContract.Events.CALENDAR_ACCESS_LEVEL,
             CalendarContract.Events.ORIGINAL_ID,
             CalendarContract.Events.DELETED,
+            CalendarContract.Events.ORGANIZER,
+            CalendarContract.Events.OWNER_ACCOUNT,
+            CalendarContract.Events.GUESTS_CAN_MODIFY,
+            CalendarContract.Events.ACCOUNT_TYPE,
         )
         val evenement = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, id)
         return lire(evenement, colonnes, null, null) { c ->
@@ -136,6 +150,7 @@ class LecteurAgendas(private val context: Context) {
             var regle = c.getString(4)
             var datesEnPlus = c.getString(5)
             var premierDebut = c.getLong(6)
+            val serie = !regle.isNullOrBlank() || !datesEnPlus.isNullOrBlank() || !c.isNull(12)
             // Un passage modifié d'une série n'a pas de règle à lui : c'est celle de la série qui compte.
             if (regle.isNullOrBlank() && !c.isNull(12)) {
                 val serie = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, c.getLong(12))
@@ -166,6 +181,11 @@ class LecteurAgendas(private val context: Context) {
                 lectureSeule = c.getInt(11) < CalendarContract.Calendars.CAL_ACCESS_CONTRIBUTOR,
                 rappels = rappels(id),
                 invites = invites(id),
+                serie = serie,
+                organisateur = c.getString(14),
+                proprietaire = c.getString(15),
+                invitesPeuventModifier = c.getInt(16) != 0,
+                local = c.getString(17) == CalendarContract.ACCOUNT_TYPE_LOCAL,
             )
         }
     }

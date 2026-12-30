@@ -66,6 +66,9 @@ import androidx.compose.ui.unit.sp
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.CarteEtat
 import io.github.auborddulit.kit.EnTeteSecondaire
+import io.github.auborddulit.kit.BoiteConfirmation
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.kit.Pastille
@@ -87,8 +90,13 @@ import io.github.auborddulit.kit.base.R as KitR
  * 20 min ») et la durée, puis une carte avec le lieu, l'agenda, la répétition, les rappels, les
  * invités et la note. Une ligne sans contenu n'est pas affichée.
  *
- * Le crayon et le menu ⋮ ne mènent encore nulle part : ils affichent le bandeau « Pas encore
- * disponible ». Un agenda en lecture seule n'a ni crayon ni « Supprimer ».
+ * Le crayon ouvre le formulaire ([onModifier]) ; le menu ⋮ partage un texte ([onPartager]),
+ * duplique ([onDupliquer]) ou supprime, après la question « Supprimer cet événement ? »
+ * ([onSupprimer], maquette 44). Un agenda en lecture seule n'a ni crayon ni « Supprimer » ; un
+ * événement organisé par quelqu'un d'autre n'a pas de crayon. Pour un événement répété, le crayon
+ * et « Supprimer » affichent encore « Pas encore disponible ».
+ *
+ * [annonce] : ce que l'app vient de faire (« Événement enregistré. »), dit par un bandeau.
  *
  * [onOuvrirLeLieu] et [onOuvrirLeLien] passent la main à une autre app (cartes, navigateur) et
  * rendent faux s'il n'y en a aucune : l'app elle-même ne va jamais sur Internet.
@@ -100,9 +108,18 @@ fun EcranDetail(
     onRetour: () -> Unit,
     onOuvrirLeLieu: (String) -> Boolean,
     onOuvrirLeLien: (String) -> Boolean,
+    onModifier: () -> Unit = {},
+    onPartager: (String) -> Boolean = { false },
+    onDupliquer: () -> Unit = {},
+    onSupprimer: () -> Unit = {},
+    annonce: String? = null,
+    onAnnonceVue: () -> Unit = {},
     zone: ZoneId = ZoneId.systemDefault(),
 ) {
     val c = Kit.couleurs
+    val textes = LocalResources.current
+    val ecriture = rememberEcriture()
+    var questionDeSuppression by rememberSaveable { mutableStateOf(false) }
     val bandeaux = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
     val dire: (String) -> Unit = { message ->
@@ -114,7 +131,14 @@ fun EcranDetail(
     val pasEncore = stringResource(R.string.pas_encore_disponible)
     val aucuneAppDeCartes = stringResource(R.string.aucune_app_de_cartes)
     val aucuneAppPourCeLien = stringResource(R.string.aucune_app_pour_ce_lien)
+    val aucuneAppPourPartager = stringResource(R.string.aucune_app_pour_partager)
     val detail = (etat as? EtatDetail.Pret)?.detail
+    LaunchedEffect(annonce) {
+        if (annonce != null) {
+            onAnnonceVue()
+            dire(annonce)
+        }
+    }
 
     Scaffold(
         containerColor = c.fond,
@@ -128,12 +152,20 @@ fun EcranDetail(
             ) {
                 if (detail != null) {
                     // Un agenda en lecture seule reste en lecture seule : pas de crayon, pas de « Supprimer ».
-                    if (!detail.lectureSeule) {
-                        IconButton(onClick = { dire(pasEncore) }) {
+                    // Pas de crayon non plus sur un événement organisé par quelqu'un d'autre.
+                    if (detail.modifiable) {
+                        IconButton(onClick = { if (detail.serie) dire(pasEncore) else onModifier() }) {
                             Icon(KitIcones.Crayon, contentDescription = stringResource(R.string.modifier), tint = c.texte)
                         }
                     }
-                    MenuDeLEvenement(detail.lectureSeule, onChoix = { dire(pasEncore) })
+                    MenuDeLEvenement(
+                        detail.lectureSeule,
+                        onPartager = {
+                            if (!onPartager(ecrirePartage(detail, zone, instant.toLocalDate(), ecriture, textes))) dire(aucuneAppPourPartager)
+                        },
+                        onDupliquer = onDupliquer,
+                        onSupprimer = { if (detail.serie) dire(pasEncore) else questionDeSuppression = true },
+                    )
                 }
             }
         },
@@ -165,11 +197,21 @@ fun EcranDetail(
             }
         }
     }
+
+    // Rien n'est supprimé sans une question : ce qui sera effacé, puis « Supprimer » en rouge (maquette 44).
+    if (questionDeSuppression && detail != null) {
+        BoiteConfirmation(
+            titre = stringResource(R.string.supprimer_titre), texte = ecrireCeQuiSeraSupprime(detail, textes),
+            confirmer = stringResource(R.string.supprimer),
+            onConfirmer = { questionDeSuppression = false; onSupprimer() },
+            onAnnuler = { questionDeSuppression = false }, efface = true,
+        )
+    }
 }
 
 /** Le menu ⋮ : « Partager », « Dupliquer », puis « Supprimer » en dernier et en rouge (maquette 28). */
 @Composable
-private fun MenuDeLEvenement(lectureSeule: Boolean, onChoix: () -> Unit) {
+private fun MenuDeLEvenement(lectureSeule: Boolean, onPartager: () -> Unit, onDupliquer: () -> Unit, onSupprimer: () -> Unit) {
     val c = Kit.couleurs
     var ouvert by remember { mutableStateOf(false) }
     Box {
@@ -182,14 +224,14 @@ private fun MenuDeLEvenement(lectureSeule: Boolean, onChoix: () -> Unit) {
             shape = RoundedCornerShape(14.dp), containerColor = if (c.sombre) c.carte else c.fond,
         ) {
             @Composable
-            fun Choix(texte: Int, couleur: Color = c.texte) = DropdownMenuItem(
+            fun Choix(texte: Int, onChoix: () -> Unit, couleur: Color = c.texte) = DropdownMenuItem(
                 text = { Text(stringResource(texte), fontSize = 16.sp, fontWeight = FontWeight.Normal, color = couleur) },
                 onClick = { ouvert = false; onChoix() },
                 contentPadding = PaddingValues(horizontal = 20.dp),
             )
-            Choix(R.string.partager)
-            Choix(R.string.dupliquer)
-            if (!lectureSeule) Choix(R.string.supprimer, c.erreur)
+            Choix(R.string.partager, onPartager)
+            Choix(R.string.dupliquer, onDupliquer)
+            if (!lectureSeule) Choix(R.string.supprimer, onSupprimer, c.erreur)
         }
     }
 }
@@ -308,7 +350,7 @@ private fun CarteDuDetail(detail: DetailEvenement, onLieu: (String) -> Unit, onL
                     Modifier.padding(vertical = 1.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    detail.rappels.forEach { Pastille(ecrireRappel(it, textes)) }
+                    detail.rappels.forEach { Pastille(ecrireRappelDe(it, detail.occurrence.journee, ecriture, textes)) }
                 }
             }
         }

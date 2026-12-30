@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
 import io.github.auborddulit.mardimcfly.calcul.Repetition
 import io.github.auborddulit.mardimcfly.calcul.lireRepetition
+import io.github.auborddulit.mardimcfly.calcul.peutEtreModifie
 import io.github.auborddulit.mardimcfly.donnees.EvenementLu
 import io.github.auborddulit.mardimcfly.donnees.LecteurAgendas
 import io.github.auborddulit.mardimcfly.donnees.LectureImpossible
@@ -39,6 +40,15 @@ data class DetailEvenement(
     val rappels: List<Int>,
     /** Les invités : leur nom, ou leur adresse quand le nom manque. */
     val invites: List<String>,
+    /**
+     * Faux si le crayon n'a pas lieu d'être : agenda en lecture seule, ou événement organisé par
+     * quelqu'un d'autre. Un événement organisé par un autre peut quand même être supprimé.
+     */
+    val modifiable: Boolean = !lectureSeule,
+    /** Vrai si l'événement se répète, ou s'il est un passage modifié d'une série. */
+    val serie: Boolean = repetition != null,
+    /** Vrai si son agenda est rangé sur le téléphone seul, sans compte qui le synchronise. */
+    val local: Boolean = false,
 )
 
 /** Ce que l'écran « Événement » doit montrer. */
@@ -132,6 +142,9 @@ class ModeleDetail(app: Application) : AndroidViewModel(app) {
             lectureSeule = lu.lectureSeule,
             rappels = lu.rappels,
             invites = lu.invites.map { it.nom.ifBlank { it.adresse } }.filter { it.isNotBlank() },
+            modifiable = peutEtreModifie(lu.lectureSeule, lu.invites.isNotEmpty(), lu.organisateur, lu.proprietaire, lu.invitesPeuventModifier),
+            serie = lu.serie,
+            local = lu.local,
         )
     }
 

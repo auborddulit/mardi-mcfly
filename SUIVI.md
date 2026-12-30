@@ -21,9 +21,10 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 - [ ] Morceau 4 : le détail d'un événement, en lecture seule.
   **Fusionné le 30/12/2026 (demande n° 9), à essayer sur le téléphone.**
 - [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
-  **Écrit (demande de fusion n° 10), à essayer sur le téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 10), à essayer sur le téléphone.**
 - [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
   première écriture dans les agendas).
+  **Écrit (demande de fusion n° 11), à essayer sur le téléphone.**
 - [ ] Morceau 7 : les répétitions, avec la maquette de « Personnaliser » à
   valider avant.
 - [ ] Morceau 8 : les rappels.
@@ -32,7 +33,7 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   texte agrandi, première vraie version).
 
 L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1, 2, 3, 4 et 5 restent donc « à essayer ».
+tard. Les morceaux 1, 2, 3, 4, 5 et 6 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -99,6 +100,24 @@ tard. Les morceaux 1, 2, 3, 4 et 5 restent donc « à essayer ».
   dépliées sur place, crédit de la police.
 - La loupe, « + Ajouter », le crayon et le menu ⋮ affichent encore le bandeau
   « Pas encore disponible ».
+
+### Ce que fait le morceau 6
+- « + Ajouter », « Ajouter un événement » d'un jour vide et l'appui long sur
+  la mini-grille ouvrent « Nouvel événement » (`07`, `36`, `37`) : titre,
+  « Toute la journée », début et fin, lieu, agenda, rappels, note, puis
+  « Enregistrer ».
+- Le crayon du détail ouvre le même écran déjà rempli (`35`).
+- Les boîtes du formulaire : choisir une date (`38`), une heure (`39`),
+  l'agenda (`40`), les rappels (`41`), un autre délai (`42`), et « Quitter
+  sans enregistrer ? » (`43`).
+- Le menu ⋮ du détail : « Partager » passe un texte à une autre app,
+  « Dupliquer » ouvre un nouvel événement déjà rempli, « Supprimer » pose la
+  question « Supprimer cet événement ? » (`44`).
+- Après chaque écriture, l'app relit l'événement dans le téléphone avant de
+  dire « Événement enregistré. » ou « Événement supprimé. ». Sinon elle dit
+  que ça n'a pas marché, et le formulaire reste ouvert avec la saisie.
+- Pas encore : la répétition (la ligne affiche « Jamais » et répond « Pas
+  encore disponible »), modifier ou supprimer un événement répété, la loupe.
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -304,6 +323,55 @@ tard. Les morceaux 1, 2, 3, 4 et 5 restent donc « à essayer ».
   AndroidX Activity et Kotlin (Apache-2.0), le kit graphisme (MIT). Toutes
   compatibles avec la GPL-3.0.
 
+## Décisions prises pendant le morceau 6 (30/12/2026)
+- Maquettes ajoutées, en clair seulement : `35` à `44` (le formulaire déjà
+  rempli, la Journée, la fin avant le début, les boîtes de date, d'heure,
+  d'agenda, de rappels et d'autre délai, « Quitter sans enregistrer ? »,
+  « Supprimer cet événement ? »).
+- Un événement organisé par quelqu'un d'autre : l'app permet de le supprimer
+  de son agenda, pas de le modifier. Il n'a donc pas de crayon.
+- Agenda d'un nouvel événement : le dernier utilisé.
+- Rappel d'une Journée : à heure fixe, d'office « Le jour même à 9:00 ». La
+  liste propose aussi « La veille à 18:00 », « La veille à 9:00 »,
+  « 1 semaine avant à 9:00 » et « Autre… ».
+- « Partager » envoie un texte : le titre, la date et les heures, le lieu. Ni
+  la note, ni les invités. Le fichier de calendrier viendra à l'étape 2.
+
+### Décidé par Claude Code pour le morceau 6
+- Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
+  mini-grille ; sinon à la prochaine demi-heure si c'est aujourd'hui, et à
+  9:00 un autre jour. Depuis l'onglet Agenda, « + Ajouter » propose
+  aujourd'hui ; depuis Semaine et Mois, le jour sélectionné.
+- Changer le début déplace la fin d'autant : la durée reste la même.
+- Seuls les agendas affichés et où l'on peut écrire sont proposés : un
+  événement créé dans un agenda caché disparaîtrait aussitôt. La phrase de la
+  boîte le dit (« Les agendas cachés ou en lecture seule ne sont pas
+  proposés. ») ; elle est donc plus longue que sur la maquette `40`.
+- S'il n'y a aucun agenda où écrire, un bandeau le dit et le formulaire ne
+  s'ouvre pas.
+- Un événement ne change pas d'agenda quand on le modifie : la ligne n'a pas
+  de flèche, et un appui dit de le dupliquer pour le mettre ailleurs.
+- Quand on modifie, l'app n'écrit que ce qui a changé, et garde le fuseau
+  horaire d'origine de l'événement. Les invités ne sont pas touchés.
+- « Dupliquer » ne copie ni les invités ni la répétition. La copie va dans le
+  même agenda s'il accepte les écritures, sinon dans celui d'office.
+- « Autre… » pour une Journée compte en jours ou en semaines, à 9:00. Un
+  délai va de 0 à 999.
+- Un événement sans titre s'enregistre : il s'affiche « Sans titre ».
+- Un événement répété (ou un passage modifié d'une série) : le crayon et
+  « Supprimer » répondent « Pas encore disponible » jusqu'au morceau 7. La
+  maquette `44` montre un événement répété ; dans l'app, la question est pour
+  l'instant posée pour un événement simple.
+- La question avant de supprimer dit où l'événement sera effacé : « sur ce
+  téléphone et partout où cet agenda est synchronisé », ou rien de plus pour
+  un agenda qui ne vit que sur le téléphone.
+- Après une création, l'app montre le jour du nouvel événement ; après une
+  modification, elle rouvre l'événement.
+- Le cadran de l'heure est celui d'Android : en 24 heures, ses chiffres ne
+  sont pas rangés tout à fait comme sur la maquette `39`.
+- Les boîtes du formulaire font toute la largeur de l'écran moins 20 dp de
+  chaque côté ; dans celle de la date, chaque jour fait 48 dp à toucher.
+
 ### Décidé par Claude Code, sans effet sur ce que l'utilisateur choisit
 - Les outils de fabrication sont ceux de l'essai « outils récents » du kit.
   Le kit est épinglé sur sa version du 30/12/2026 (après sa demande de fusion
@@ -325,7 +393,10 @@ tard. Les morceaux 1, 2, 3, 4 et 5 restent donc « à essayer ».
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1, 2, 3, 4 et 5 n'ont pas encore été essayés sur le téléphone.
+- Les morceaux 1, 2, 3, 4, 5 et 6 n'ont pas encore été essayés sur le
+  téléphone.
+- La phrase de la boîte « Agenda » est plus longue que sur la maquette `40`
+  (elle parle aussi des agendas cachés) : à confirmer.
 - L'écran « Personnaliser » d'une répétition n'a pas de maquette : à dessiner
   et à valider avant de le coder.
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
@@ -408,6 +479,24 @@ tard. Les morceaux 1, 2, 3, 4 et 5 restent donc « à essayer ».
   son effet dans Etar, le changement de langue, de thème et de couleur
   d'accent sur le téléphone (dont la couleur « Système » du fond d'écran),
   l'ouverture du navigateur, qui demandent un téléphone.
+
+## Ce qui a été vérifié (morceau 6)
+- 370 tests passent. Les nouveaux : 35 sur les calculs du formulaire (heure
+  d'office, fin qui suit le début, rappels, ce qui est écrit pour une Journée,
+  qui peut modifier quoi, les cases d'un mois), 2 sur l'heure touchée dans la
+  mini-grille, 18 sur l'écriture contre un faux calendrier de téléphone
+  (créer, modifier seulement ce qui a changé, supprimer, et chaque cas où le
+  téléphone refuse, oublie ou garde l'événement), 12 sur le formulaire de
+  l'ouverture à l'annonce, 9 sur ses textes dans les deux langues, 24 qui
+  touchent puis dessinent le formulaire et ses boîtes, 9 de plus sur le
+  détail (crayon, partage, copie, question avant de supprimer) et 7 sur les
+  boutons d'ajout de l'accueil.
+- L'APK ne demande toujours que la lecture et l'écriture des agendas.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `07` et
+  `35` à `44`.
+- Pas vérifié : toute écriture dans un vrai téléphone (créer, modifier,
+  supprimer), et donc ce que DAVx⁵ en fait ensuite ; le clavier par-dessus le
+  formulaire ; la feuille de partage ; l'appui long avec un vrai doigt.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,

@@ -22,6 +22,14 @@ class Reglages(context: Context) {
         get() = prefs.getString("derniere_vue", null)
         set(valeur) = prefs.edit().putString("derniere_vue", valeur).apply()
 
+    /**
+     * L'agenda du dernier événement créé : le formulaire le propose pour le suivant. Absent tant
+     * qu'aucun événement n'a été créé avec l'app.
+     */
+    var dernierAgenda: Long?
+        get() = prefs.getLong("dernier_agenda", -1).takeIf { it >= 0 }
+        set(valeur) = prefs.edit().apply { if (valeur == null) remove("dernier_agenda") else putLong("dernier_agenda", valeur) }.apply()
+
     /** « Thème » : Système, Clair ou Sombre. */
     var theme: ModeTheme
         get() = ModeTheme.depuisCle(prefs.getString("theme", null))
