@@ -559,8 +559,9 @@ L'utilisateur a essayé les dix morceaux ensemble, à la fin.
   en haut de l'app et dans les notifications. Taille choisie : « B, la plus
   grande » (`64-icone-au-trait-tailles`).
 - Les 32 dessins de `branding/arcticons/` occupent maintenant 43 × 39 au lieu de
-  35 × 32, avec le même trait de 1. Le pack Trait d'Union les reprend tout seul,
-  au plus tard une semaine après la fusion.
+  35 × 32, avec le même trait de 1.
+- Trait d'Union les reprend quand il est refabriqué : à la fusion de sa propre
+  demande (préparée le même jour, à fusionner après celle-ci), sinon le lundi.
 - L'icône du premier lancement et d'« À propos » grandit aussi : c'est le même
   dessin. Les maquettes plus anciennes montrent encore l'ancienne taille.
 - L'icône en couleur de l'app garde sa taille : plus grande, un téléphone
@@ -626,8 +627,8 @@ L'utilisateur a essayé les dix morceaux ensemble, à la fin.
   le morceau 1.
 - Étape 2 : quel widget (la liste des prochains événements, le mois, les
   deux) ?
-- Étape 2 : l'icône qui affiche le jour demande un changement dans Paillasson
-  et dans Trait d'Union, qui ne savent pas encore le faire.
+- Étape 2 : l'icône qui affiche le jour demande un changement dans Paillasson.
+  Trait d'Union contient déjà les 31 dessins et la ligne qu'il faut.
 - Ce que l'app ne reprend pas d'Etar (liste dans `CLAUDE.md`) : à confirmer.
 
 ## Ce qui a été vérifié (morceau 1)
