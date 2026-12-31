@@ -17,6 +17,9 @@ object Icones {
     /** Onglet Agenda : une liste. */
     val Agenda: ImageVector by lazy { icone("Agenda", "M5 7.5h14M5 12h14M5 16.5h9") }
 
+    /** Effacer ce qui est écrit dans un champ. */
+    val Croix: ImageVector by lazy { icone("Croix", "M6 6l12 12M18 6L6 18") }
+
     /** Onglet Semaine : des colonnes. */
     val Semaine: ImageVector by lazy {
         icone(

@@ -29,14 +29,14 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   supprimer un événement répété).
   **Fusionné le 30/12/2026 (demande n° 12), à essayer sur le téléphone.**
 - [ ] Morceau 8 : les rappels.
-  **Demande de fusion n° 14 ouverte le 30/12/2026, à essayer sur le
-  téléphone.**
+  **Fusionné le 30/12/2026 (demande n° 14), à essayer sur le téléphone.**
 - [ ] Morceau 9 : chercher.
+  **Écrit le 31/12/2026, à fusionner puis à essayer sur le téléphone.**
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
 
 L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1 à 8 restent donc « à essayer ».
+tard. Les morceaux 1 à 9 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -152,6 +152,16 @@ tard. Les morceaux 1 à 8 restent donc « à essayer ».
 - Les Réglages ont une section « Rappels » avec la ligne « Notifications » :
   « Autorisées » ou « Coupées » (`55`, `56`).
 - Pas encore : la loupe (morceau 9).
+
+### Ce que fait le morceau 9
+- La loupe, dans Agenda, Semaine et Mois, ouvre « Chercher » (`08`, `57`) : le
+  clavier s'ouvre, et la liste se remplit pendant qu'on écrit.
+- Les résultats (`08`, `58`, `59`) : le nombre d'événements, puis « À venir »
+  du plus proche au plus lointain, et « Passés » du plus récent au plus ancien.
+  Sans résultat : « Aucun événement trouvé. » (`17`).
+- Un appui ouvre l'événement ; le retour ramène à la même liste.
+- Le bandeau « Pas encore disponible » (`21`) n'existe plus : tout ce qui
+  était prévu à l'étape 1 est là, sauf les finitions (morceau 10).
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -481,6 +491,32 @@ tard. Les morceaux 1 à 8 restent donc « à essayer ».
   redémarrage. Rien n'est écrit dans les agendas pour les rappels, donc l'app
   ne sait pas si Etar a déjà sonné, et Etar ne le sait pas non plus.
 
+## Décisions prises pendant le morceau 9 (31/12/2026)
+- Maquettes ajoutées, en clair seulement : `57` à `59`.
+- Un événement répété n'apparaît qu'une fois, à sa prochaine date, avec « se
+  répète ». L'autre choix, chaque date sur deux ans, remplissait la liste.
+- Un agenda caché n'est pas fouillé.
+- À l'ouverture : le clavier, « Titre ou lieu » dans le champ, et « Que
+  cherches-tu ? » au milieu.
+- L'année s'écrit seulement si ce n'est pas celle en cours. Un événement de
+  plusieurs jours apparaît une fois, avec « Jour 1 sur 3 ».
+
+### Décidé par Claude Code pour le morceau 9
+- Ni les majuscules ni les accents ne comptent. Un bout de mot suffit, et
+  plusieurs mots peuvent être dans n'importe quel ordre, à cheval sur le titre
+  et le lieu (« train lyon »).
+- Aucune limite de date, dans le passé comme dans le futur.
+- Un événement en cours est rangé dans « À venir ».
+- Une date d'une série modifiée à part est montrée seule si elle est la seule
+  à correspondre (un « Point d'équipe » déplacé à Lyon, en cherchant « lyon »).
+- Faire défiler la liste, ou la touche « chercher » du clavier, range le
+  clavier.
+- Fermer la recherche oublie ce qui était écrit. Rien n'en est gardé.
+- Dupliquer un événement trouvé ferme la recherche et montre le jour du nouvel
+  événement.
+- Accès refusé ou téléphone qui ne répond pas : les mêmes cartes que sur
+  l'accueil (`11`, `22`).
+
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
   mini-grille ; sinon à la prochaine demi-heure si c'est aujourd'hui, et à
@@ -534,8 +570,8 @@ tard. Les morceaux 1 à 8 restent donc « à essayer ».
   d'Union. À revoir en fin d'étape 1.
 
 ## Questions en attente
-- Les morceaux 1 à 8 n'ont pas encore été essayés sur le téléphone.
-- Après le morceau 8, restent le 9 (chercher) et le 10 (les finitions).
+- Les morceaux 1 à 9 n'ont pas encore été essayés sur le téléphone.
+- Après le morceau 9, il reste le 10 (les finitions).
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
@@ -676,6 +712,23 @@ tard. Les morceaux 1 à 8 restent donc « à essayer ».
   l'heure, le son et le bandeau, le redémarrage, la question « Autoriser les
   notifications », l'aspect de la notification (`51`, `52`) et de sa petite
   icône.
+
+## Ce qui a été vérifié (morceau 9)
+- 578 tests passent. Les 37 nouveaux : 13 sur les calculs (accents, plusieurs
+  mots, rangement, événements répétés ou sur plusieurs jours), 12 sur la
+  lecture d'un faux calendrier de téléphone (agendas cachés, séries lointaines
+  ou finies, téléphone qui ne répond pas, rien n'est écrit), 8 qui touchent
+  l'écran, 1 qui dessine les images, 1 qui parcourt l'app entière (loupe,
+  résultat, retour), et 2 de plus sur la loupe des trois vues.
+- Un ancien test disait que la loupe répond « Pas encore disponible » : il
+  vérifie maintenant qu'elle ouvre la recherche.
+- L'APK demande les mêmes quatre autorisations qu'au morceau 8. Toujours pas
+  d'accès à Internet.
+- Les écrans dessinés par les tests ont été comparés aux maquettes `08` (clair
+  et sombre), `17`, `57`, `58` et `59`.
+- Pas vérifié, car il faut un téléphone : le clavier (ouverture, place
+  laissée à la liste), et la vitesse avec beaucoup d'événements répétés
+  anciens, que le téléphone doit calculer.
 
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,

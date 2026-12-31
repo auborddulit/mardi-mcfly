@@ -7,11 +7,13 @@ import android.content.ContentValues
 import android.content.Intent
 import android.provider.CalendarContract
 import android.provider.Settings
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import io.github.auborddulit.mardimcfly.MainActivity
@@ -130,6 +132,28 @@ class OuvrirDepuisUnRappelTest {
             ecran.onNodeWithContentDescription("Retour").performClick()
             attendre("Agenda")
             ecran.onAllNodesWithText("Autoriser les notifications").fetchSemanticsNodes().let { assertTrue(it.isEmpty()) }
+        }
+    }
+
+    @Test fun `chercher, ouvrir un resultat, revenir a la liste, puis a l'accueil`() {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        ActivityScenario.launch(MainActivity::class.java).use {
+            attendre("Agenda")
+            ecran.onNodeWithContentDescription("Chercher").performClick()
+            attendre("Que cherches-tu\u00A0?")
+            ecran.onNodeWithContentDescription("Titre ou lieu").performTextInput("visio")
+            attendre("1 événement, cherché dans les titres et les lieux.")
+            ecran.onNodeWithContentDescription("Revue de sprint", substring = true).performClick()
+            attendre("Événement")
+            ecran.onNodeWithContentDescription("Retour").performClick()
+            // La liste est restée là, avec ce qui était cherché, et le clavier ne se rouvre pas.
+            attendre("1 événement, cherché dans les titres et les lieux.")
+            ecran.onNodeWithContentDescription("Titre ou lieu").assertIsNotFocused()
+            ecran.onNodeWithContentDescription("Retour").performClick()
+            attendre("Agenda")
+            // Rouverte, la recherche est vide.
+            ecran.onNodeWithContentDescription("Chercher").performClick()
+            attendre("Que cherches-tu\u00A0?")
         }
     }
 }

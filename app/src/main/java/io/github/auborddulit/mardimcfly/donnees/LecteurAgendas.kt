@@ -7,8 +7,11 @@ import android.content.pm.PackageManager
 import android.database.Cursor
 import android.net.Uri
 import android.provider.CalendarContract
+import io.github.auborddulit.mardimcfly.calcul.Fiche
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
 import io.github.auborddulit.mardimcfly.calcul.Rappel
+import io.github.auborddulit.mardimcfly.calcul.estAVenir
+import io.github.auborddulit.mardimcfly.calcul.lireDuree
 import io.github.auborddulit.mardimcfly.calcul.quandSonne
 import java.time.ZoneId
 
@@ -352,8 +355,102 @@ class LecteurAgendas(private val context: Context) {
         }
     }
 
+    /** Tous les événements des agendas affichés, une seule fois chacun, même répétés. Ni les supprimés ni les annulés. */
+    fun fiches(): List<Fiche> = lire(
+        CalendarContract.Events.CONTENT_URI,
+        arrayOf(
+            CalendarContract.Events._ID,
+            CalendarContract.Events.DTSTART,
+            CalendarContract.Events.DTEND,
+            CalendarContract.Events.DURATION,
+            CalendarContract.Events.ALL_DAY,
+            CalendarContract.Events.TITLE,
+            CalendarContract.Events.EVENT_LOCATION,
+            CalendarContract.Events.CALENDAR_ID,
+            CalendarContract.Events.RRULE,
+            CalendarContract.Events.RDATE,
+            CalendarContract.Events.ORIGINAL_ID,
+            CalendarContract.Events.LAST_DATE,
+            CalendarContract.Events.STATUS,
+        ),
+        "${CalendarContract.Events.VISIBLE}=1 AND ${CalendarContract.Events.DELETED}=0", null,
+    ) { c ->
+        val fiches = ArrayList<Fiche>(c.count)
+        while (c.moveToNext()) {
+            if (c.isNull(1) || (!c.isNull(12) && c.getInt(12) == CalendarContract.Events.STATUS_CANCELED)) continue
+            val debut = c.getLong(1)
+            fiches.add(
+                Fiche(
+                    premier = Occurrence(
+                        idEvenement = c.getLong(0),
+                        debut = debut,
+                        fin = if (c.isNull(2)) debut + lireDuree(c.getString(3)) else c.getLong(2),
+                        journee = c.getInt(4) != 0,
+                        titre = c.getString(5).orEmpty().trim(),
+                        lieu = c.getString(6).orEmpty().trim(),
+                        idAgenda = c.getLong(7),
+                    ),
+                    repete = !c.getString(8).isNullOrBlank() || !c.getString(9).isNullOrBlank(),
+                    serie = if (c.isNull(10)) null else c.getLong(10),
+                    dernier = if (c.isNull(11)) null else c.getLong(11),
+                ),
+            )
+        }
+        fiches
+    }
+
+    /**
+     * Pour chacune des [series], son prochain passage ; sinon son dernier. Le téléphone calcule les
+     * passages période par période : on regarde d'abord tout près, puis plus loin pour ce qui manque.
+     */
+    fun passagesAMontrer(series: List<Fiche>, maintenant: Long, zone: ZoneId): Map<Long, Occurrence> {
+        val trouves = HashMap<Long, Occurrence>()
+        fun manquants(liste: List<Fiche>) = liste.filter { it.premier.idEvenement !in trouves }
+
+        // Une série dont la fin est connue et passée n'a plus rien à venir. Un jour de marge : « Journée » est en temps universel.
+        val enCours = series.filter { it.dernier == null || it.dernier > maintenant - UN_JOUR }
+        for (loin in VERS_LE_FUTUR) {
+            val reste = manquants(enCours)
+            if (reste.isEmpty()) break
+            // Une série peut ne commencer que dans plusieurs années.
+            val jusquA = if (loin == VERS_LE_FUTUR.last()) maxOf(maintenant, reste.maxOf { it.premier.debut }) + loin else maintenant + loin
+            passagesDesSeries(reste, maintenant - UN_JOUR, jusquA)
+                .filter { estAVenir(it, maintenant, zone) }.groupBy { it.idEvenement }
+                .forEach { (id, passages) -> trouves[id] = passages.minBy { it.debut } }
+        }
+        val finies = manquants(series)
+        for (depuis in listOf(maintenant - UN_AN, finies.minOfOrNull { it.premier.debut } ?: maintenant)) {
+            val reste = manquants(finies)
+            if (reste.isEmpty()) break
+            passagesDesSeries(reste, depuis - UN_JOUR, maintenant + UN_JOUR).groupBy { it.idEvenement }
+                .forEach { (id, passages) -> trouves[id] = passages.maxBy { it.debut } }
+        }
+        return trouves
+    }
+
+    private fun passagesDesSeries(series: List<Fiche>, du: Long, au: Long): List<Occurrence> {
+        val parNumero = series.associateBy { it.premier.idEvenement }
+        val adresse = CalendarContract.Instances.CONTENT_URI.buildUpon()
+            .also { ContentUris.appendId(it, minOf(du, au)); ContentUris.appendId(it, au) }
+            .build()
+        val colonnes = arrayOf(CalendarContract.Instances.EVENT_ID, CalendarContract.Instances.BEGIN, CalendarContract.Instances.END)
+        return parNumero.keys.chunked(500).flatMap { numeros ->
+            lire(adresse, colonnes, "${CalendarContract.Instances.EVENT_ID} IN (${numeros.joinToString(",")})", null) { c ->
+                val passages = ArrayList<Occurrence>(c.count)
+                while (c.moveToNext()) {
+                    val serie = parNumero[c.getLong(0)] ?: continue
+                    passages.add(serie.premier.copy(debut = c.getLong(1), fin = c.getLong(2)))
+                }
+                passages
+            }
+        }
+    }
+
     private companion object {
         const val UN_JOUR = 24 * 60 * 60_000L
+        const val UN_AN = 366 * UN_JOUR
+        /** Où chercher le prochain passage d'une série : deux mois, un an, puis six ans (un anniversaire du 29 février). */
+        val VERS_LE_FUTUR = listOf(62 * UN_JOUR, UN_AN, 6 * UN_AN)
         /** Un rappel réglé plus de deux ans avant l'événement n'est lu qu'à deux ans : chercher plus loin serait trop long. */
         const val AVANCE_MAXIMUM = 2 * 366 * UN_JOUR
     }

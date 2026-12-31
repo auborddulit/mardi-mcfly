@@ -203,10 +203,16 @@ rapide en une phrase.
   mercredi, jusqu'au 30 juin »). Une répétition créée ailleurs et que l'app
   ne sait pas modifier s'affiche quand même, en toutes lettres.
 
-### Chercher (`08-chercher`)
+### Chercher (`08-chercher`, `57-chercher-ouverture` à `59-chercher-autres-cas`)
 Ouvert par la loupe. Un champ avec la loupe et une croix pour effacer, le
 nombre d'événements trouvés, puis les résultats rangés par jour : « À venir »
 d'abord, « Passés » ensuite. La recherche porte sur les titres et les lieux.
+- À l'ouverture, le clavier s'ouvre et le milieu dit « Que cherches-tu ? ».
+- Un événement répété n'apparaît qu'une fois, à sa prochaine date (la dernière
+  s'il est terminé), avec « se répète ».
+- Un événement de plusieurs jours apparaît une fois, à son premier jour, avec
+  « Jour 1 sur 3 ». L'année n'est écrite que si ce n'est pas celle en cours.
+- Un agenda caché n'est pas fouillé.
 
 ### Agendas affichés (`09-agendas-affiches`)
 Les agendas rangés par compte. Chaque ligne : la couleur, le nom de l'agenda,
@@ -266,8 +272,8 @@ Tous les écrans de l'étape 1 ont une maquette validée.
 Dans l'ordre du guide : Agendas (« Agendas affichés », « Couleurs des
 événements »), Rappels (« Notifications » : « Autorisées » ou « Coupées »,
 `55-reglages-notifications` et `56-reglages-notifications-coupees`), Affichage
-(« Premier jour de la semaine » : Lundi · Dimanche), Apparence (Thème, Couleur d'accent), Langue, L'appli (« À
-propos »), puis la ligne de version. La couleur d'accent se choisit sur place,
+(« Premier jour de la semaine » : Lundi · Dimanche), Apparence (Thème, Couleur
+d'accent), Langue, L'appli (« À propos »), puis la ligne de version. La couleur d'accent se choisit sur place,
 avec les sept pastilles du guide. Seuls « Agendas affichés » et « À propos »
 ouvrent un autre écran de l'app ; « Notifications » ouvre la question ou les
 réglages du téléphone. Les cases de choix ont la taille de l'image du guide

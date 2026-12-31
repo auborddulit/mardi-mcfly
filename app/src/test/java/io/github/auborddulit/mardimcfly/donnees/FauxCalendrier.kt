@@ -38,6 +38,11 @@ class FauxCalendrier : ContentProvider() {
     /** Le téléphone ne répond pas à la lecture. */
     var muet = false
 
+    /** Les débuts des passages d'une série, par numéro d'événement : ce faux téléphone ne sait pas les calculer. */
+    val debutsDesPassages = HashMap<Long, List<Long>>()
+    /** Le nombre de lectures reçues. */
+    var lectures = 0
+
     /** Le téléphone refuse de mettre à part un passage d'une série. */
     var refuseLesPassages = false
 
@@ -135,13 +140,20 @@ class FauxCalendrier : ContentProvider() {
     }
 
     override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor? {
+        lectures++
         if (muet) return null
         val colonnes = projection!!
         val curseur = MatrixCursor(colonnes)
         val lignes = when {
+            estUnEvenement(uri) && uri.pathSegments.size == 1 -> evenements.map { (id, e) -> ContentValues(e).apply { put(CalendarContract.Events._ID, id) } }
+                .filter { it.getAsInteger(CalendarContract.Events.DELETED) != 1 && it.getAsInteger(CalendarContract.Events.VISIBLE) != 0 }
             estUnEvenement(uri) -> listOfNotNull(evenements[ContentUris.parseId(uri)])
             estUnRappel(uri) -> rappels.filter { selectionArgs == null || it.getAsLong(CalendarContract.Reminders.EVENT_ID) == selectionArgs[0].toLong() }
-            uri.pathSegments.firstOrNull() == "instances" -> passages(uri.pathSegments[2].toLong(), uri.pathSegments[3].toLong())
+            uri.pathSegments.firstOrNull() == "instances" -> {
+                val voulus = Regex("event_id IN \\(([0-9,]+)\\)").find(selection.orEmpty())?.groupValues?.get(1)?.split(',')?.map { it.toLong() }
+                passages(uri.pathSegments[2].toLong(), uri.pathSegments[3].toLong())
+                    .filter { voulus == null || it.getAsLong(CalendarContract.Instances.EVENT_ID) in voulus }
+            }
             uri.pathSegments.firstOrNull() == "calendars" -> agendas
             else -> emptyList()
         }
@@ -149,13 +161,17 @@ class FauxCalendrier : ContentProvider() {
         return curseur
     }
 
-    /** Les passages qui touchent la période. Ce faux téléphone ne déroule pas les répétitions : un passage par événement. */
+    /** Les passages qui touchent la période. Un passage par événement, sauf si [debutsDesPassages] en donne d'autres. */
     private fun passages(du: Long, au: Long) = evenements.filterValues { it.getAsInteger(CalendarContract.Events.DELETED) != 1 }
-        .map { (id, e) ->
-            ContentValues(e).apply {
-                put(CalendarContract.Instances.EVENT_ID, id)
-                put(CalendarContract.Instances.BEGIN, e.getAsLong(CalendarContract.Events.DTSTART))
-                put(CalendarContract.Instances.END, e.getAsLong(CalendarContract.Events.DTEND))
+        .flatMap { (id, e) ->
+            val premier = e.getAsLong(CalendarContract.Events.DTSTART)
+            val duree = e.getAsLong(CalendarContract.Events.DTEND)?.minus(premier) ?: duree(e.getAsString(CalendarContract.Events.DURATION))
+            (debutsDesPassages[id] ?: listOf(premier)).map { debut ->
+                ContentValues(e).apply {
+                    put(CalendarContract.Instances.EVENT_ID, id)
+                    put(CalendarContract.Instances.BEGIN, debut)
+                    put(CalendarContract.Instances.END, debut + duree)
+                }
             }
         }
         .filter { it.getAsLong(CalendarContract.Instances.BEGIN) <= au && it.getAsLong(CalendarContract.Instances.END) >= du }

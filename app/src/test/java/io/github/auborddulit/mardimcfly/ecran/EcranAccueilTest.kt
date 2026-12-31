@@ -67,6 +67,7 @@ class EcranAccueilTest {
 
     private var demanderLesNotifications by mutableStateOf(false)
     private var demandes = 0
+    private var recherches = 0
 
     private fun montrer(onglet: Onglet, jour: LocalDate = mercredi17) {
         val jours = joursAgenda(evenements, paris, mercredi17, lundi15, LocalDate.of(2026, 6, 30))
@@ -83,6 +84,7 @@ class EcranAccueilTest {
                     onAjouter = { j, h -> ajouts.add(j to h) },
                     annonce = annonce, onAnnonceVue = { annonce = null },
                     jourDemande = jourDemande, onJourDemandeVu = { jourDemande = null },
+                    onChercher = { recherches++ },
                     demanderLesNotifications = demanderLesNotifications, onAutoriserLesNotifications = { demandes++ },
                 )
             }
@@ -138,11 +140,16 @@ class EcranAccueilTest {
     @Test fun `la carte des notifications, sur Semaine`() = `la carte des notifications ne bloque rien`(Onglet.SEMAINE)
     @Test fun `la carte des notifications, sur Mois`() = `la carte des notifications ne bloque rien`(Onglet.MOIS)
 
-    @Test fun `la loupe repond encore par le bandeau`() {
-        montrer(Onglet.AGENDA)
+    private fun `la loupe ouvre la recherche`(onglet: Onglet) {
+        montrer(onglet)
         ecran.onNodeWithContentDescription("Chercher").performClick()
-        ecran.onNodeWithText("Pas encore disponible dans cette version d'essai.").assertExists()
+        assertEquals(1, recherches)
+        ecran.onAllNodesWithText("Pas encore disponible dans cette version d'essai.").assertCountEquals(0)
     }
+
+    @Test fun `la loupe ouvre la recherche, depuis Agenda`() = `la loupe ouvre la recherche`(Onglet.AGENDA)
+    @Test fun `la loupe ouvre la recherche, depuis Semaine`() = `la loupe ouvre la recherche`(Onglet.SEMAINE)
+    @Test fun `la loupe ouvre la recherche, depuis Mois`() = `la loupe ouvre la recherche`(Onglet.MOIS)
 
     @Test fun `ce que l'app vient de faire est dit par un bandeau, une seule fois`() {
         montrer(Onglet.AGENDA)
