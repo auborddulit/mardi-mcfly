@@ -63,7 +63,7 @@ open class EcranDetailTest {
             ),
             note = "Bilan du sprint 12 : démo des tickets terminés, points bloquants, préparation du sprint 13.",
             repetition = Repetition.Simple(Frequence.SEMAINE, intervalle = 2, jours = listOf(JourDeRepetition(DayOfWeek.WEDNESDAY))),
-            agenda = AgendaAffiche("Projet", Accent.VERT), compte = "camille@nuage.exemple.fr", lectureSeule = lectureSeule,
+            agenda = AgendaAffiche("Projet", Accent.SAPIN), compte = "camille@nuage.exemple.fr", lectureSeule = lectureSeule,
             rappels = listOf(10, 60), invites = listOf("Thomas", "Camille", "Inès", "Marc"),
             origine = Serie("FREQ=WEEKLY;INTERVAL=2;BYDAY=WE", premierDebut = LocalDateTime.of(2026, 6, 3, 10, 0).atZone(paris).toInstant().toEpochMilli()),
         ),
@@ -82,7 +82,7 @@ open class EcranDetailTest {
                 fin = LocalDateTime.of(2026, 6, 19, 13, 30).atZone(paris).toInstant().toEpochMilli(),
                 journee = false, titre = titre, lieu = "Le Bouchon", idAgenda = 3,
             ),
-            note = "Réserver pour deux.", repetition = null, agenda = AgendaAffiche("Perso", Accent.CUIVRE),
+            note = "Réserver pour deux.", repetition = null, agenda = AgendaAffiche("Perso", Accent.ABRICOT),
             compte = "Nextcloud · camille", lectureSeule = false, rappels = listOf(30), invites = emptyList(),
             modifiable = modifiable, local = local,
         ),
@@ -90,7 +90,7 @@ open class EcranDetailTest {
 
     private fun montrer(etat: EtatDetail, uneAppRepond: Boolean = true) {
         ecran.setContent {
-            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 EcranDetail(
                     etat, LocalDateTime.of(mercredi17, LocalTime.of(9, 40)), onRetour = { retours++ },
                     onOuvrirLeLieu = { lieuxOuverts.add(it); uneAppRepond },

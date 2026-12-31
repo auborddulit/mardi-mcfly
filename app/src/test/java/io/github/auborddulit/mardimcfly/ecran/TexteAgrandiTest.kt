@@ -35,7 +35,7 @@ abstract class CapturesControlees : CapturesTest() {
             ecran.setContent {
                 montre?.let { (rang, sombre, contenu) ->
                     key(rang) {
-                        KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+                        KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.TORRENT) {
                             Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) { contenu() }
                         }
                     }

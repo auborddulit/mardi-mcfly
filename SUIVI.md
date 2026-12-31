@@ -275,7 +275,7 @@ L'utilisateur a essayé les dix morceaux ensemble, à la fin.
 ## Décisions prises pendant le morceau 3 (30/12/2026)
 - Mois : un point de couleur par événement, quatre au plus, dans l'ordre de la
   liste du jour. Trois réunions « Travail » et un dîner « Perso » donnent
-  trois points bleus et un cuivre.
+  trois points bleus et un orange.
 - Un mois de six semaines rend la carte plus haute et l'écran défile ; un jour
   sans événement affiche le même bloc que dans la vue Semaine (`25`).
 - Après un balayage vers un autre mois, le même numéro de jour est choisi (du
@@ -793,3 +793,16 @@ L'utilisateur a essayé les dix morceaux ensemble, à la fin.
 - Les maquettes ont été contrôlées à l'œil, pas avec un lecteur d'écran.
 - Personne n'a vérifié que le nom « Mardi McFly » est libre sur les magasins
   d'applications.
+
+## Palette Conflent (31/12/2026)
+- L'utilisateur a choisi une nouvelle palette pour toutes ses apps : Grenat,
+  Abricot, Genêt, Sapin, Torrent, Gentiane (kit, demande n° 17).
+- Un accent choisi à la main, pour l'app ou pour un agenda, devient celui qui
+  le remplace : Sarcelle → Torrent, Bleu → Gentiane, Prune → Grenat, Cuivre →
+  Abricot, Ocre → Genêt, Vert → Sapin.
+- Un agenda jamais rangé à la main va dans l'accent le plus proche parmi les
+  nouveaux : un bleu Nextcloud dans Torrent, un rouge dans Grenat, un violet
+  dans Gentiane. Un vert clair reste dans Sapin, un gris va dans Torrent.
+- L'icône de l'app garde sa couleur sarcelle.
+- Les images de `maquettes/` montrent encore l'ancienne palette : elles font
+  toujours foi pour les tailles et les textes, plus pour les accents.

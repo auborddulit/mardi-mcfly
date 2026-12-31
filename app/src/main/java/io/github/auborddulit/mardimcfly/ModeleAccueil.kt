@@ -48,9 +48,18 @@ internal fun agendaAffiche(reglages: Reglages, id: Long, nom: String, compte: St
     couleur = if (reglages.couleursDesAgendas) couleur else null,
 )
 
-/** Les six accents du kit où ranger un agenda (mode « De l'app »), avec leur couleur en thème clair. */
+/**
+ * Les six accents du kit où ranger un agenda (mode « De l'app »), avec leur couleur en thème clair.
+ * Torrent vient en premier : c'est lui que reçoit un agenda gris, noir ou blanc.
+ * Sapin est un vert presque bleu : pour le rangement, un vert franc le remplace, sinon un agenda
+ * vert clair irait dans Genêt, le jaune.
+ */
 internal fun paletteDesAccents(): List<Pair<Accent, Int>> =
-    Accent.entries.filter { it != Accent.SYSTEME }.map { it to couleurAccent(it, sombre = false).toArgb() }
+    Accent.entries.filter { it != Accent.SYSTEME }.sortedByDescending { it == Accent.TORRENT }
+        .map { it to if (it == Accent.SAPIN) VERT_FRANC else couleurAccent(it, sombre = false).toArgb() }
+
+/** Sert seulement à ranger les agendas verts : cette couleur n'est jamais dessinée. */
+private const val VERT_FRANC = 0x2E7D32
 
 /** Ce que l'accueil doit montrer. */
 sealed interface EtatAccueil {

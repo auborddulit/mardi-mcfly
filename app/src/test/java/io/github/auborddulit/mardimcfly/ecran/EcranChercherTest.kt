@@ -54,7 +54,7 @@ class EcranChercherTest {
     private var reglages = 0
 
     private fun montrer() = ecran.setContent {
-        KitTheme(mode = ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+        KitTheme(mode = ModeTheme.CLAIR, accent = Accent.TORRENT) {
             EcranChercher(
                 saisie, etat, LocalDate.of(2026, 6, 17), onSaisie = { saisie = it }, onEvenement = { ouverts.add(it) },
                 onOuvrirLesReglages = { reglages++ }, onRecharger = { relectures++ }, onRetour = { retours++ },
@@ -68,7 +68,7 @@ class EcranChercherTest {
             fiches.toList(), motsCherches("lyon"), fiches.filter { it.repete }.associate { it.premier.idEvenement to listOf(it.premier) },
             instant("2026-06-17T13:42"), paris,
         ),
-        mapOf(1L to AgendaAffiche("Perso", Accent.CUIVRE)),
+        mapOf(1L to AgendaAffiche("Perso", Accent.ABRICOT)),
     )
 
     private fun evenement(id: Long, titre: String, jour: String, lieu: String = "") =

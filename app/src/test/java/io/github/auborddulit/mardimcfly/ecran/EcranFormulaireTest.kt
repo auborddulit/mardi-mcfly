@@ -64,12 +64,12 @@ open class EcranFormulaireTest {
         CompteRegle(
             "Nextcloud · camille",
             listOf(
-                AgendaRegle(1, "Travail", Accent.BLEU, 0x039BE5, affiche = true, lectureSeule = false),
-                AgendaRegle(2, "Projet", Accent.VERT, 0x0B8043, affiche = true, lectureSeule = false),
-                AgendaRegle(3, "Perso", Accent.CUIVRE, 0xF4511E, affiche = true, lectureSeule = false),
+                AgendaRegle(1, "Travail", Accent.GENTIANE, 0x039BE5, affiche = true, lectureSeule = false),
+                AgendaRegle(2, "Projet", Accent.SAPIN, 0x0B8043, affiche = true, lectureSeule = false),
+                AgendaRegle(3, "Perso", Accent.ABRICOT, 0xF4511E, affiche = true, lectureSeule = false),
             ),
         ),
-        CompteRegle("", listOf(AgendaRegle(6, "Sport", Accent.PRUNE, 0x8E24AA, affiche = true, lectureSeule = false))),
+        CompteRegle("", listOf(AgendaRegle(6, "Sport", Accent.GRENAT, 0x8E24AA, affiche = true, lectureSeule = false))),
     )
 
     /** Le déjeuner de la maquette 07. */
@@ -82,7 +82,7 @@ open class EcranFormulaireTest {
     private fun nouveau(saisie: Saisie = dejeuner, depart: Saisie = saisie) = FormulaireOuvert(null, saisie, depart, agendas)
 
     private fun modification(saisie: Saisie = dejeuner.copy(rappels = listOf(30, 1440), note = "Réserver pour deux.")) =
-        FormulaireOuvert(7, saisie, saisie, emptyList(), agendaFixe = AgendaAffiche("Perso", Accent.CUIVRE))
+        FormulaireOuvert(7, saisie, saisie, emptyList(), agendaFixe = AgendaAffiche("Perso", Accent.ABRICOT))
 
     private var formulaire by mutableStateOf(nouveau())
     private var annonce by mutableStateOf<String?>(null)
@@ -93,7 +93,7 @@ open class EcranFormulaireTest {
     private fun montrer(depart: FormulaireOuvert = nouveau(), boite: BoiteDuFormulaire? = null, debutDeSemaine: DayOfWeek = DayOfWeek.MONDAY) {
         formulaire = depart
         ecran.setContent {
-            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 EcranFormulaire(
                     formulaire, maintenant, couleursDesAgendas = false, debutDeSemaine = debutDeSemaine,
                     onChange = { formulaire = formulaire.copy(saisie = it) },

@@ -54,16 +54,16 @@ open class EcransDesReglagesTest {
             CompteRegle(
                 "Nextcloud · camille",
                 listOf(
-                    AgendaRegle(1, "Travail", Accent.BLEU, 0x039BE5, affiche = true, lectureSeule = false),
-                    AgendaRegle(2, "Projet", Accent.VERT, 0x0B8043, affiche = true, lectureSeule = false),
-                    AgendaRegle(3, "Perso", Accent.CUIVRE, 0xF4511E, affiche = true, lectureSeule = false),
+                    AgendaRegle(1, "Travail", Accent.GENTIANE, 0x039BE5, affiche = true, lectureSeule = false),
+                    AgendaRegle(2, "Projet", Accent.SAPIN, 0x0B8043, affiche = true, lectureSeule = false),
+                    AgendaRegle(3, "Perso", Accent.ABRICOT, 0xF4511E, affiche = true, lectureSeule = false),
                 ),
             ),
             CompteRegle(
                 "",
                 listOf(
-                    AgendaRegle(4, "Anniversaires", Accent.PRUNE, 0x8E24AA, affiche = true, lectureSeule = true),
-                    AgendaRegle(5, "Jours fériés", Accent.OCRE, 0xE4B100, affiche = false, lectureSeule = true),
+                    AgendaRegle(4, "Anniversaires", Accent.GRENAT, 0x8E24AA, affiche = true, lectureSeule = true),
+                    AgendaRegle(5, "Jours fériés", Accent.GENET, 0xE4B100, affiche = false, lectureSeule = true),
                 ),
             ),
         ),
@@ -71,7 +71,7 @@ open class EcransDesReglagesTest {
 
     private fun montrer(sombre: Boolean = false, contenu: @Composable () -> Unit) {
         ecran.setContent {
-            KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) { contenu() }
             }
         }
@@ -151,8 +151,8 @@ open class EcransDesReglagesTest {
         assertEquals(DayOfWeek.SUNDAY, premierJour)
         ecran.onNodeWithText("Sombre").performScrollTo().performClick()
         assertEquals(ModeTheme.SOMBRE, theme)
-        ecran.onNodeWithContentDescription("Cuivre").performScrollTo().performClick()
-        assertEquals(Accent.CUIVRE, accent)
+        ecran.onNodeWithContentDescription("Abricot").performScrollTo().performClick()
+        assertEquals(Accent.ABRICOT, accent)
         ecran.onNodeWithText("English").performScrollTo().performClick()
         assertEquals(Langue.ANGLAIS, langue)
         ecran.onAllNodesWithText("Enregistrer").assertCountEquals(0)
@@ -191,15 +191,15 @@ open class EcransDesReglagesTest {
     @Test fun `09 agendas affiches, ranges par compte, les six accents deplies sous Travail`() {
         montrer { AgendasAffiches(deplie = 1) }
         for (texte in listOf(
-            "Agendas affichés", "Nextcloud · camille", "Travail", "Bleu", "Projet", "Vert", "Perso", "Cuivre",
-            "Sur le téléphone", "Anniversaires", "Prune · lecture seule", "Jours fériés", "Ocre · lecture seule",
+            "Agendas affichés", "Nextcloud · camille", "Travail", "Gentiane", "Projet", "Sapin", "Perso", "Abricot",
+            "Sur le téléphone", "Anniversaires", "Grenat · lecture seule", "Jours fériés", "Genêt · lecture seule",
         )) {
             ecran.onNodeWithText(texte).assertExists()
         }
         ecran.onNodeWithContentDescription("Afficher Travail").assertIsOn()
         ecran.onNodeWithContentDescription("Afficher Jours fériés").assertIsOff()
         // Six pastilles, pas de « Système » : un agenda est toujours rangé dans un vrai accent.
-        ecran.onNodeWithContentDescription("Bleu").assertIsSelected()
+        ecran.onNodeWithContentDescription("Gentiane").assertIsSelected()
         ecran.onAllNodesWithContentDescription("Système").assertCountEquals(0)
         capturer("09-agendas-affiches-clair")
     }
@@ -211,17 +211,17 @@ open class EcransDesReglagesTest {
 
     @Test fun `toucher un agenda deplie ses accents, en toucher un le range dedans`() {
         montrer { AgendasAffiches() }
-        ecran.onAllNodesWithContentDescription("Prune").assertCountEquals(0)
+        ecran.onAllNodesWithContentDescription("Grenat").assertCountEquals(0)
         ecran.onNodeWithText("Projet").performClick()
-        ecran.onNodeWithContentDescription("Vert").assertIsSelected()
-        ecran.onNodeWithContentDescription("Prune").performClick()
-        assertEquals(listOf(2L to Accent.PRUNE), accents)
+        ecran.onNodeWithContentDescription("Sapin").assertIsSelected()
+        ecran.onNodeWithContentDescription("Grenat").performClick()
+        assertEquals(listOf(2L to Accent.GRENAT), accents)
         // Un seul agenda déplié à la fois ; le retoucher le replie.
         ecran.onNodeWithText("Perso").performClick()
-        ecran.onNodeWithContentDescription("Cuivre").assertIsSelected()
+        ecran.onNodeWithContentDescription("Abricot").assertIsSelected()
         ecran.onNodeWithText("Perso").performClick()
         ecran.waitForIdle()
-        ecran.onAllNodesWithContentDescription("Prune").assertCountEquals(0)
+        ecran.onAllNodesWithContentDescription("Grenat").assertCountEquals(0)
         // Rien n'a été affiché ni caché en changeant une couleur.
         assertEquals(emptyList<Pair<Long, Boolean>>(), affiches)
     }
@@ -236,12 +236,12 @@ open class EcransDesReglagesTest {
 
     @Test fun `18 couleurs des agendas, la couleur d'origine, sans accents a deplier`() {
         montrer { AgendasAffiches(desAgendas = true) }
-        ecran.onAllNodesWithText("Bleu").assertCountEquals(0)
+        ecran.onAllNodesWithText("Gentiane").assertCountEquals(0)
         ecran.onAllNodesWithText("Lecture seule").assertCountEquals(2)
         // Toute la ligne est l'interrupteur : toucher le nom cache l'agenda, sans rien déplier.
         ecran.onNodeWithText("Travail").performClick()
         assertEquals(listOf(1L to false), affiches)
-        ecran.onAllNodesWithContentDescription("Prune").assertCountEquals(0)
+        ecran.onAllNodesWithContentDescription("Grenat").assertCountEquals(0)
         capturer("18-agendas-affiches-couleurs-des-agendas-clair")
     }
 

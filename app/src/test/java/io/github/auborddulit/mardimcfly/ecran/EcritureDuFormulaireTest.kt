@@ -56,7 +56,7 @@ class EcritureDuFormulaireTest {
                 LocalDateTime.of(2026, 6, 19, 13, 30).atZone(paris).toInstant().toEpochMilli(), false, titre, lieu, 3,
             )
         },
-        note = "Réserver pour deux.", repetition = null, agenda = AgendaAffiche("Perso", Accent.CUIVRE), compte = "Nextcloud · camille",
+        note = "Réserver pour deux.", repetition = null, agenda = AgendaAffiche("Perso", Accent.ABRICOT), compte = "Nextcloud · camille",
         lectureSeule = false, rappels = listOf(30), invites = listOf("Inès"), local = local,
     )
 
@@ -155,7 +155,7 @@ class EcritureDuFormulaireTest {
             1, LocalDateTime.of(2026, 6, 17, 10, 0).atZone(paris).toInstant().toEpochMilli(),
             LocalDateTime.of(2026, 6, 17, 11, 30).atZone(paris).toInstant().toEpochMilli(), false, titre, "Salle Rhône", 2,
         ),
-        note = "", repetition = repetition, agenda = AgendaAffiche("Projet", Accent.VERT), compte = "Nextcloud · camille",
+        note = "", repetition = repetition, agenda = AgendaAffiche("Projet", Accent.SAPIN), compte = "Nextcloud · camille",
         lectureSeule = false, rappels = listOf(10), invites = emptyList(), local = local,
     )
 

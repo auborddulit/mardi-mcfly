@@ -65,7 +65,7 @@ open class EcranRepetitionTest {
     private val maintenant = LocalDateTime.of(mercredi17, LocalTime.of(9, 40))
 
     private val agendas = listOf(
-        CompteRegle("Nextcloud · camille", listOf(AgendaRegle(3, "Perso", Accent.CUIVRE, 0xF4511E, affiche = true, lectureSeule = false))),
+        CompteRegle("Nextcloud · camille", listOf(AgendaRegle(3, "Perso", Accent.ABRICOT, 0xF4511E, affiche = true, lectureSeule = false))),
     )
 
     /** Le déjeuner de la maquette 45 : un nouvel événement, le vendredi 19 juin. */
@@ -91,7 +91,7 @@ open class EcranRepetitionTest {
 
     /** La revue ouverte par le crayon. [saisie] : ce que le formulaire contient déjà de différent. */
     private fun serieOuverte(saisie: Saisie = revue, depart: Saisie = revue, origine: Serie = serie) =
-        FormulaireOuvert(7, saisie, depart, emptyList(), agendaFixe = AgendaAffiche("Projet", Accent.VERT), origine = origine)
+        FormulaireOuvert(7, saisie, depart, emptyList(), agendaFixe = AgendaAffiche("Projet", Accent.SAPIN), origine = origine)
 
     private var formulaire by mutableStateOf(nouveau())
     private val demandes = ArrayList<Portee?>()
@@ -100,7 +100,7 @@ open class EcranRepetitionTest {
     private fun montrer(depart: FormulaireOuvert, boite: BoiteDuFormulaire? = null, debutDeSemaine: DayOfWeek = DayOfWeek.MONDAY) {
         formulaire = depart
         ecran.setContent {
-            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 EcranFormulaire(
                     formulaire, maintenant, couleursDesAgendas = false, debutDeSemaine = debutDeSemaine,
                     onChange = { formulaire = formulaire.copy(saisie = it) },
@@ -397,7 +397,7 @@ open class EcranRepetitionTest {
 
     @Test fun `un passage deja modifie a part dit ou sa repetition se change`() {
         val sans = revue.copy(repetition = null)
-        montrer(FormulaireOuvert(8, sans, sans, emptyList(), agendaFixe = AgendaAffiche("Projet", Accent.VERT), repetitionFixe = tousLes15Jours, passageAPart = true))
+        montrer(FormulaireOuvert(8, sans, sans, emptyList(), agendaFixe = AgendaAffiche("Projet", Accent.SAPIN), repetitionFixe = tousLes15Jours, passageAPart = true))
         ecran.onNodeWithContentDescription("Répétition, Toutes les 2\u00A0semaines, le mercredi").performClick()
         ecran.onNodeWithText("Cet événement a déjà été modifié à part. Sa répétition se change depuis un autre événement de la série.").assertExists()
         ecran.onAllNodesWithText("Personnaliser…").assertCountEquals(0)
