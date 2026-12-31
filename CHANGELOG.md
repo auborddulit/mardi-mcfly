@@ -16,6 +16,7 @@
 - Chercher : la loupe trouve un événement par son titre ou son lieu, sans tenir compte des majuscules ni des accents. À venir d'abord, passés ensuite ; un événement répété n'apparaît qu'une fois.
 - Texte agrandi : l'app suit la taille de texte du téléphone, jusqu'à la plus grande, sans rien couper. Chaque bouton a un nom pour le lecteur d'écran.
 - Icône au trait plus grande, sur l'écran d'accueil, dans l'app et dans les notifications.
+- Nouvelle icône : le même dessin au trait, sur fond turquoise, dans le style commun à toutes mes applis.
 
 ### English
 - First launch: what the app does, then the request to access your calendars.
@@ -31,3 +32,4 @@
 - Search: the magnifying glass finds an event by its title or location, ignoring capitals and accents. Upcoming first, then past; a repeating event appears only once.
 - Large text: the app follows the text size of your phone, up to the largest, without cutting anything. Every button has a name for screen readers.
 - Larger line icon, on the home screen, in the app and in notifications.
+- New icon: the same line drawing, on a turquoise background, in the style shared by all my apps.
