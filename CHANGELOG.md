@@ -15,6 +15,7 @@
 - Rappels : une notification avant chaque événement qui en a un, avec « Vu ». Ils survivent au redémarrage du téléphone. Si une autre app de calendrier affiche aussi les rappels, coupe les siens pour ne pas les voir en double.
 - Chercher : la loupe trouve un événement par son titre ou son lieu, sans tenir compte des majuscules ni des accents. À venir d'abord, passés ensuite ; un événement répété n'apparaît qu'une fois.
 - Texte agrandi : l'app suit la taille de texte du téléphone, jusqu'à la plus grande, sans rien couper. Chaque bouton a un nom pour le lecteur d'écran.
+- Icône au trait plus grande, sur l'écran d'accueil, dans l'app et dans les notifications.
 
 ### English
 - First launch: what the app does, then the request to access your calendars.
@@ -29,3 +30,4 @@
 - Reminders: a notification before each event that has one, with a “Got it” button. They survive a phone restart. If another calendar app also shows reminders, turn its own off so you do not see them twice.
 - Search: the magnifying glass finds an event by its title or location, ignoring capitals and accents. Upcoming first, then past; a repeating event appears only once.
 - Large text: the app follows the text size of your phone, up to the largest, without cutting anything. Every button has a name for screen readers.
+- Larger line icon, on the home screen, in the app and in notifications.

@@ -1,8 +1,9 @@
 # Suivi
 
 ## Étapes
-- [ ] 1. Le calendrier complet : Agenda, Semaine, Mois, détail d'un événement,
-  créer, modifier et supprimer, rappels, recherche, réglages, « À propos »
+- [x] 1. Le calendrier complet : Agenda, Semaine, Mois, détail d'un événement,
+  créer, modifier et supprimer, rappels, recherche, réglages, « À propos ».
+  **Essayée sur le téléphone le 31/12/2026 (version 0.1.28) : « Ça marche ».**
 - [ ] 2. Les à-côtés : widget, icône qui affiche le jour, fichiers `.ics`
 
 ### Les morceaux de l'étape 1
@@ -11,35 +12,33 @@ fusion, chacune essayable sur le téléphone.
 
 Découpage validé par l'utilisateur le 30/12/2026 :
 
-- [ ] Morceau 1 : le squelette de l'app, le premier lancement et la demande
+- [x] Morceau 1 : le squelette de l'app, le premier lancement et la demande
   d'accès aux agendas, la barre d'onglets et la vue Agenda en lecture seule.
-  **Fusionné le 30/12/2026 (demande n° 6), à essayer sur le téléphone.**
-- [ ] Morceau 2 : la vue Semaine, en lecture seule.
-  **Fusionné le 30/12/2026 (demande n° 7), à essayer sur le téléphone.**
-- [ ] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
-  **Fusionné le 30/12/2026 (demande n° 8), à essayer sur le téléphone.**
-- [ ] Morceau 4 : le détail d'un événement, en lecture seule.
-  **Fusionné le 30/12/2026 (demande n° 9), à essayer sur le téléphone.**
-- [ ] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
-  **Fusionné le 30/12/2026 (demande n° 10), à essayer sur le téléphone.**
-- [ ] Morceau 6 : créer, modifier et supprimer un événement simple (la
+  **Fusionné le 30/12/2026 (demande n° 6).**
+- [x] Morceau 2 : la vue Semaine, en lecture seule.
+  **Fusionné le 30/12/2026 (demande n° 7).**
+- [x] Morceau 3 : la vue Mois, et la réouverture sur la dernière vue utilisée.
+  **Fusionné le 30/12/2026 (demande n° 8).**
+- [x] Morceau 4 : le détail d'un événement, en lecture seule.
+  **Fusionné le 30/12/2026 (demande n° 9).**
+- [x] Morceau 5 : les réglages, « Agendas affichés » et « À propos ».
+  **Fusionné le 30/12/2026 (demande n° 10).**
+- [x] Morceau 6 : créer, modifier et supprimer un événement simple (la
   première écriture dans les agendas).
-  **Fusionné le 30/12/2026 (demande n° 11), à essayer sur le téléphone.**
-- [ ] Morceau 7 : les répétitions (choisir, personnaliser, modifier et
+  **Fusionné le 30/12/2026 (demande n° 11).**
+- [x] Morceau 7 : les répétitions (choisir, personnaliser, modifier et
   supprimer un événement répété).
-  **Fusionné le 30/12/2026 (demande n° 12), à essayer sur le téléphone.**
-- [ ] Morceau 8 : les rappels.
-  **Fusionné le 30/12/2026 (demande n° 14), à essayer sur le téléphone.**
-- [ ] Morceau 9 : chercher.
-  **Fusionné le 31/12/2026 (demande n° 15), à essayer sur le téléphone.**
-- [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
+  **Fusionné le 30/12/2026 (demande n° 12).**
+- [x] Morceau 8 : les rappels.
+  **Fusionné le 30/12/2026 (demande n° 14).**
+- [x] Morceau 9 : chercher.
+  **Fusionné le 31/12/2026 (demande n° 15).**
+- [x] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
-  **Demande de fusion n° 16 ouverte le 31/12/2026, à essayer sur le téléphone. La
-  première vraie version attend la clé de signature (voir « Questions en
-  attente »).**
+  **Fusionné le 31/12/2026 (demande n° 16). Premières vraies versions : 0.1.25,
+  puis 0.1.28 avec les finitions.**
 
-L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1 à 10 restent donc « à essayer ».
+L'utilisateur a essayé les dix morceaux ensemble, à la fin.
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -537,8 +536,8 @@ tard. Les morceaux 1 à 10 restent donc « à essayer ».
 - Mois, texte très agrandi : des points dans la semaine du jour choisi, pas des
   bouts de titres.
 - « Sept. 2026 » quand le mois ne tient pas dans l'en-tête.
-- La version reste 0.1. Elle passe en 1.0 quand l'utilisateur aura essayé
-  l'app et dit « Ça marche ».
+- La version reste 0.1. Après son essai, l'utilisateur a préféré y rester : ne
+  pas passer en 1.0 sans qu'il le demande.
 
 ### Décidé par Claude Code pour le morceau 10
 - Avec un texte agrandi, les noms des jours deviennent « L M M J V S D » et les
@@ -554,6 +553,18 @@ tard. Les morceaux 1 à 10 restent donc « à essayer ».
 - Deux défauts viennent du kit et sont contournés ici : le bouton flottant sans
   nom pour le lecteur d'écran, et le bouton principal qui ne grandit pas avec
   le texte. À corriger dans le kit.
+
+## L'icône agrandie (31/12/2026)
+- L'utilisateur trouvait l'icône au trait trop petite sur l'écran d'accueil,
+  en haut de l'app et dans les notifications. Taille choisie : « B, la plus
+  grande » (`64-icone-au-trait-tailles`).
+- Les 32 dessins de `branding/arcticons/` occupent maintenant 43 × 39 au lieu de
+  35 × 32, avec le même trait de 1. Le pack Trait d'Union les reprend tout seul,
+  au plus tard une semaine après la fusion.
+- L'icône du premier lancement et d'« À propos » grandit aussi : c'est le même
+  dessin. Les maquettes plus anciennes montrent encore l'ancienne taille.
+- L'icône en couleur de l'app garde sa taille : plus grande, un téléphone
+  pourrait en rogner les coins.
 
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
@@ -607,23 +618,12 @@ tard. Les morceaux 1 à 10 restent donc « à essayer ».
 - L'APK pesait environ 25 Mo ; il est allégé depuis le morceau 10 (2,9 Mo).
 
 ## Questions en attente
-- Les morceaux 1 à 10 n'ont pas encore été essayés sur le téléphone.
-- **La clé de signature manque.** Aucune vraie version n'a été publiée : après
-  chaque fusion, la fabrication s'affiche « réussie » mais ne publie rien, car
-  les Secrets du dépôt n'ont pas de clé. Seules les apps d'essai existent.
-  L'utilisateur a choisi une nouvelle clé, créée le 31/12/2026 et remise à
-  lui seul. Il doit la garder en lieu sûr et ajouter deux Secrets au dépôt :
-  `KEYSTORE_BASE64` et `KEYSTORE_PASSWORD`. Il dit l'avoir fait le 31/12/2026 ; à
-  confirmer par la première publication.
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
   kit de changer son texte ?
 - Le guide du kit demande un ticket par changement ; aucun n'a été ouvert pour
   le morceau 1.
-- Rappels : tant qu'Etar affiche les siens, chaque rappel s'affiche deux fois.
-  Pour essayer le morceau 8, couper ceux d'Etar : Réglages du téléphone →
-  Applis → Etar → Notifications. Etar se désinstalle à la fin de l'étape 1.
 - Étape 2 : quel widget (la liste des prochains événements, le mois, les
   deux) ?
 - Étape 2 : l'icône qui affiche le jour demande un changement dans Paillasson
@@ -784,12 +784,11 @@ tard. Les morceaux 1 à 10 restent donc « à essayer ».
   l'app allégée, que les tests ne lancent pas.
 
 ## Ce qui n'a pas été vérifié
-- Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,
-  la question d'accès, la mise à jour quand un agenda change, le défilement
-  vers le passé et le futur, les marges autour de l'encoche et de la barre de
-  gestes.
+- L'utilisateur a essayé l'app le 31/12/2026 et dit « Ça marche », sans donner
+  le détail de ce qu'il a testé.
 - Le texte agrandi et les noms lus par le lecteur d'écran sont contrôlés par les
-  tests depuis le morceau 10, mais jamais sur un vrai téléphone.
+  tests depuis le morceau 10 ; on ne sait pas s'ils ont été essayés sur le
+  téléphone.
 - Les maquettes ont été contrôlées à l'œil, pas avec un lecteur d'écran.
 - Personne n'a vérifié que le nom « Mardi McFly » est libre sur les magasins
   d'applications.
