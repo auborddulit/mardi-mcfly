@@ -279,6 +279,16 @@ ouvrent un autre écran de l'app ; « Notifications » ouvre la question ou les
 réglages du téléphone. Les cases de choix ont la taille de l'image du guide
 (`02-reglages` du kit).
 
+### Texte agrandi (`60-semaine-mois-long` à `63-mois-texte-agrandi`)
+Le texte suit la taille choisie dans le téléphone, jusqu'à 200 %, et rien n'est
+coupé.
+- À partir de 130 % : un titre passe à la ligne, et l'en-tête de Semaine et de
+  Mois prend deux lignes.
+- À partir de 150 % : dans Mois, la semaine du jour sélectionné montre des
+  points comme les autres ; les titres se lisent dans la liste du jour.
+- Un mois qui ne tient pas dans l'en-tête est raccourci : « Sept. 2026 ».
+- Une adresse trop longue est coupée avant le nom de l'agenda, jamais lui.
+
 ### Vocabulaire, le même partout
 - « agenda » : un calendrier du téléphone (Travail, Perso…).
 - « événement », jamais « rendez-vous » ni « entrée ».

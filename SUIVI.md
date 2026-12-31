@@ -35,9 +35,12 @@ Découpage validé par l'utilisateur le 30/12/2026 :
   téléphone.**
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
+  **Écrit le 31/12/2026, à fusionner puis à essayer sur le téléphone. La
+  première vraie version attend la clé de signature (voir « Questions en
+  attente »).**
 
 L'utilisateur a demandé de continuer sans attendre son essai : il testera plus
-tard. Les morceaux 1 à 9 restent donc « à essayer ».
+tard. Les morceaux 1 à 10 restent donc « à essayer ».
 
 ### Ce que fait le morceau 1
 - Premier lancement (`10`), accès refusé (`11`), agenda vide (`12`), aucun
@@ -163,6 +166,16 @@ tard. Les morceaux 1 à 9 restent donc « à essayer ».
 - Un appui ouvre l'événement ; le retour ramène à la même liste.
 - Le bandeau « Pas encore disponible » (`21`) n'existe plus : tout ce qui
   était prévu à l'étape 1 est là, sauf les finitions (morceau 10).
+
+### Ce que fait le morceau 10
+- Le texte agrandi, jusqu'à 200 % (`61` à `63`) : avant, les heures étaient
+  coupées (« 09:0 ») dans toutes les listes, ainsi que l'en-tête de Semaine et
+  de Mois, le bouton du premier lancement et plusieurs choix du formulaire.
+- À la taille normale, deux corrections (`60`) : l'année disparaissait en
+  septembre dans la vue Semaine, et une longue adresse pouvait cacher le nom de
+  l'agenda.
+- Le bouton « + Ajouter » n'avait pas de nom pour le lecteur d'écran.
+- L'app pèse 2,9 Mo au lieu de 25.
 
 ## Décisions prises (30/12/2026)
 - Nom : Mardi McFly. Signature : « Nom de Zeus, on est quel jour ? »
@@ -518,6 +531,29 @@ tard. Les morceaux 1 à 9 restent donc « à essayer ».
 - Accès refusé ou téléphone qui ne répond pas : les mêmes cartes que sur
   l'accueil (`11`, `22`).
 
+## Décisions prises pendant le morceau 10 (31/12/2026)
+- Images ajoutées : `60` à `63`. Ce sont les vrais écrans, dessinés par les
+  tests.
+- Texte agrandi : les titres passent à la ligne et l'en-tête prend deux lignes.
+- Mois, texte très agrandi : des points dans la semaine du jour choisi, pas des
+  bouts de titres.
+- « Sept. 2026 » quand le mois ne tient pas dans l'en-tête.
+- La version reste 0.1. Elle passe en 1.0 quand l'utilisateur aura essayé
+  l'app et dit « Ça marche ».
+
+### Décidé par Claude Code pour le morceau 10
+- Avec un texte agrandi, les noms des jours deviennent « L M M J V S D » et les
+  heures de la grille « 8, 10, 12 » quand ils ne tiennent plus.
+- Le cadran de l'heure ne grandit pas au-delà de 115 % : ses chiffres se
+  chevaucheraient.
+- Les choix de « Personnaliser » passent sur plusieurs lignes s'ils ne tiennent
+  pas sur une seule.
+- L'APK est allégé : l'outil d'Android retire le code qui ne sert pas. L'APK
+  d'essai est allégé de la même façon, pour essayer la même app que la vraie.
+- Deux défauts viennent du kit et sont contournés ici : le bouton flottant sans
+  nom pour le lecteur d'écran, et le bouton principal qui ne grandit pas avec
+  le texte. À corriger dans le kit.
+
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
   mini-grille ; sinon à la prochaine demi-heure si c'est aujourd'hui, et à
@@ -567,12 +603,15 @@ tard. Les morceaux 1 à 9 restent donc « à essayer ».
 - Les tests dessinent aussi les vrais écrans en image (`app/build/captures/`)
   pour les comparer aux maquettes ; les outils qui font ça ne sont pas dans
   l'app.
-- L'APK pèse environ 25 Mo : il n'est pas allégé, comme celui de Trait
-  d'Union. À revoir en fin d'étape 1.
+- L'APK pesait environ 25 Mo ; il est allégé depuis le morceau 10 (2,9 Mo).
 
 ## Questions en attente
-- Les morceaux 1 à 9 n'ont pas encore été essayés sur le téléphone.
-- Après le morceau 9, il reste le 10 (les finitions).
+- Les morceaux 1 à 10 n'ont pas encore été essayés sur le téléphone.
+- **La clé de signature manque.** Aucune vraie version n'a été publiée : après
+  chaque fusion, la fabrication s'affiche « réussie » mais ne publie rien, car
+  les Secrets du dépôt n'ont pas de clé. Seules les apps d'essai existent. À
+  décider avec l'utilisateur : une nouvelle clé pour Mardi McFly, ou celle
+  d'une de ses autres apps. À régler avant de désinstaller Etar.
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au
@@ -731,12 +770,23 @@ tard. Les morceaux 1 à 9 restent donc « à essayer ».
   laissée à la liste), et la vitesse avec beaucoup d'événements répétés
   anciens, que le téléphone doit calculer.
 
+## Ce qui a été vérifié (morceau 10)
+- 721 tests passent. Les écrans sont redessinés avec le texte à 200 %, et ceux
+  des vues aussi sur un petit écran (360 dp).
+- Chaque image est contrôlée : tout ce qui se touche a un nom pour le lecteur
+  d'écran et fait au moins 48 dp ; à 200 %, aucun texte n'est coupé. Ce contrôle
+  échoue 27 fois sur l'app du morceau 9, et plus du tout maintenant.
+- À la taille normale, les écrans sont les mêmes qu'avant.
+- Pas vérifié, car il faut un téléphone : le vrai lecteur d'écran (TalkBack), et
+  l'app allégée, que les tests ne lancent pas.
+
 ## Ce qui n'a pas été vérifié
 - Rien n'a encore été essayé sur un téléphone : la lecture des vrais agendas,
   la question d'accès, la mise à jour quand un agenda change, le défilement
   vers le passé et le futur, les marges autour de l'encoche et de la barre de
   gestes.
-- Rien n'a été essayé avec un lecteur d'écran ni avec un texte agrandi.
+- Le texte agrandi et les noms lus par le lecteur d'écran sont contrôlés par les
+  tests depuis le morceau 10, mais jamais sur un vrai téléphone.
 - Les maquettes ont été contrôlées à l'œil, pas avec un lecteur d'écran.
 - Personne n'a vérifié que le nom « Mardi McFly » est libre sur les magasins
   d'applications.

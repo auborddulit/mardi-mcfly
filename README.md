@@ -6,7 +6,7 @@ Un calendrier pour Android qui affiche et modifie les agendas déjà présents s
 
 *Nom de Zeus, on est quel jour ?*
 
-**En construction.** Pour l'instant, l'app affiche les vues Agenda, Semaine et Mois et le détail d'un événement, avec ses réglages, et elle sait créer, modifier et supprimer un événement, répété ou non, afficher tes rappels et chercher un événement ; il reste les finitions avant la première vraie version. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
+**En construction.** Pour l'instant, l'app affiche les vues Agenda, Semaine et Mois et le détail d'un événement, avec ses réglages, et elle sait créer, modifier et supprimer un événement, répété ou non, afficher tes rappels et chercher un événement. Il reste à l'essayer sur un téléphone avant la première vraie version. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
 
 ## Ce qu'elle fera
 
@@ -41,4 +41,4 @@ A calendar for Android that shows and edits the calendars already on your phone,
 
 *Great Scott, what day is it?*
 
-Work in progress: for now the app shows the Agenda, Week and Month views, event details and settings, and can create, edit and delete events, repeating or not, show your reminders and search your events; finishing touches remain before the first real release. The specification is in [`CLAUDE.md`](CLAUDE.md) (in French). License: GPL-3.0-or-later; line icons under CC BY-SA 4.0.
+Work in progress: for now the app shows the Agenda, Week and Month views, event details and settings, and can create, edit and delete events, repeating or not, show your reminders and search your events. It still has to be tried on a phone before the first real release. The specification is in [`CLAUDE.md`](CLAUDE.md) (in French). License: GPL-3.0-or-later; line icons under CC BY-SA 4.0.
