@@ -566,6 +566,9 @@ L'utilisateur a essayé les dix morceaux ensemble, à la fin.
   dessin. Les maquettes plus anciennes montrent encore l'ancienne taille.
 - L'icône en couleur de l'app garde sa taille : plus grande, un téléphone
   pourrait en rogner les coins.
+- Le même jour, l'icône en couleur passe au style commun des apps : trait encre
+  sur fond turquoise `#1FD6B5` (guide du kit, § 2). Les 32 dessins au trait ne
+  changent pas : ils gardent la taille choisie ci-dessus.
 
 ### Décidé par Claude Code pour le morceau 6
 - Un nouvel événement dure 1 heure. Il commence à l'heure touchée sur la
