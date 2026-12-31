@@ -19,8 +19,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitTheme
@@ -44,11 +42,10 @@ import java.time.DayOfWeek
  * neuf ». Chaque essai touche le vrai écran sans téléphone, puis le dessine en image dans
  * app/build/captures/ pour le comparer aux maquettes. Données fictives.
  */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-rFR-w412dp-h915dp-mdpi")
-class EcransDesReglagesTest {
+open class EcransDesReglagesTest {
     @get:Rule val ecran = createComposeRule()
 
     /** Les agendas des maquettes 09 et 18 : trois d'un compte, deux rangés sur le téléphone, dont un caché. */
@@ -80,7 +77,7 @@ class EcransDesReglagesTest {
         }
     }
 
-    private fun capturer(nom: String) = captureScreenRoboImage("build/captures/$nom.png")
+    private fun capturer(nom: String) = photographier(nom)
 
     // ----- Réglages
 
@@ -152,9 +149,9 @@ class EcransDesReglagesTest {
         ecran.onNodeWithText("Des agendas").assertIsSelected()
         ecran.onNodeWithText("Dimanche").performClick()
         assertEquals(DayOfWeek.SUNDAY, premierJour)
-        ecran.onNodeWithText("Sombre").performClick()
+        ecran.onNodeWithText("Sombre").performScrollTo().performClick()
         assertEquals(ModeTheme.SOMBRE, theme)
-        ecran.onNodeWithContentDescription("Cuivre").performClick()
+        ecran.onNodeWithContentDescription("Cuivre").performScrollTo().performClick()
         assertEquals(Accent.CUIVRE, accent)
         ecran.onNodeWithText("English").performScrollTo().performClick()
         assertEquals(Langue.ANGLAIS, langue)

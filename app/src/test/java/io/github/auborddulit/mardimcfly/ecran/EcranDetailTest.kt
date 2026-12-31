@@ -14,8 +14,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.kit.ModeTheme
@@ -46,7 +44,7 @@ import java.time.ZoneId
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-rFR-w412dp-h915dp-mdpi")
-class EcranDetailTest {
+open class EcranDetailTest {
     @get:Rule val ecran = createComposeRule()
 
     private val paris = ZoneId.of("Europe/Paris")
@@ -124,8 +122,7 @@ class EcranDetailTest {
         ecran.onNodeWithText("Supprimer").assertExists()
     }
 
-    @OptIn(ExperimentalRoborazziApi::class)
-    @Test fun `44 rien n'est supprime sans une question, qui dit ce qui sera efface`() {
+        @Test fun `44 rien n'est supprime sans une question, qui dit ce qui sera efface`() {
         montrer(dejeuner())
         ecran.onNodeWithContentDescription("Plus d'options").performClick()
         ecran.onNodeWithText("Supprimer").performClick()
@@ -133,7 +130,7 @@ class EcranDetailTest {
         ecran.onNodeWithText("Supprimer cet événement ?").assertExists()
         ecran.onNodeWithText("« Déjeuner avec Inès » sera effacé de l'agenda Perso, sur ce téléphone et partout où cet agenda est synchronisé.").assertExists()
         assertEquals(emptyList<String>(), demandes)
-        captureScreenRoboImage("build/captures/44-supprimer-clair.png")
+        photographier("44-supprimer-clair")
         // « Annuler » ne supprime rien.
         ecran.onNodeWithText("Annuler").performClick()
         ecran.onAllNodesWithText("Supprimer cet événement ?").assertCountEquals(0)
@@ -170,8 +167,7 @@ class EcranDetailTest {
         ecran.onNodeWithText("Aucune app pour partager cet événement.").assertExists()
     }
 
-    @OptIn(ExperimentalRoborazziApi::class)
-    @Test fun `49 pour un evenement repete, la question propose trois choix et dit la consequence de chacun`() {
+        @Test fun `49 pour un evenement repete, la question propose trois choix et dit la consequence de chacun`() {
         montrer(revueDeSprint())
         ecran.onNodeWithContentDescription("Plus d'options").performClick()
         ecran.onNodeWithText("Supprimer").performClick()
@@ -181,7 +177,7 @@ class EcranDetailTest {
         ecran.onNode(isSelectable() and hasText("Seulement celui-ci")).assertIsSelected()
         ecran.onNodeWithText("Seul l'événement du mercredi 17 juin sera effacé de l'agenda Projet, sur ce téléphone et partout où cet agenda est synchronisé.").assertExists()
         ecran.waitForIdle()
-        captureScreenRoboImage("build/captures/49-supprimer-un-evenement-repete-clair.png")
+        photographier("49-supprimer-un-evenement-repete-clair")
         // Rien n'est supprimé tant que « Supprimer » n'est pas touché.
         assertEquals(emptyList<String>(), demandes)
 
@@ -265,8 +261,7 @@ class EcranDetailTest {
         }
     }
 
-    @OptIn(ExperimentalRoborazziApi::class)
-    @Test fun `le menu propose Partager, Dupliquer, puis Supprimer, comme sur la maquette 28`() {
+        @Test fun `le menu propose Partager, Dupliquer, puis Supprimer, comme sur la maquette 28`() {
         montrer(revueDeSprint())
         ecran.onNodeWithContentDescription("Modifier").assertExists()
         ecran.onAllNodesWithText("Supprimer").assertCountEquals(0)
@@ -274,7 +269,7 @@ class EcranDetailTest {
         ecran.onNodeWithText("Partager").assertExists()
         ecran.onNodeWithText("Dupliquer").assertExists()
         ecran.onNodeWithText("Supprimer").assertExists()
-        captureScreenRoboImage("build/captures/28-detail-menu-clair.png")
+        photographier("28-detail-menu-clair")
     }
 
     @Test fun `un agenda en lecture seule n'a ni crayon ni Supprimer`() {

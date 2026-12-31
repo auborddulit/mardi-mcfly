@@ -17,10 +17,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.kit.ModeTheme
@@ -54,11 +53,10 @@ import java.time.ZoneId
  * téléphone, puis le dessine en image dans app/build/captures/. Rien n'est écrit dans un agenda
  * ici : l'essai regarde ce que l'écran demande. Données fictives.
  */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-rFR-w412dp-h915dp-mdpi")
-class EcranRepetitionTest {
+open class EcranRepetitionTest {
     @get:Rule val ecran = createComposeRule()
 
     private val paris = ZoneId.of("Europe/Paris")
@@ -114,7 +112,7 @@ class EcranRepetitionTest {
 
     private fun capturer(nom: String) {
         ecran.waitForIdle()
-        captureScreenRoboImage("build/captures/$nom.png")
+        photographier(nom)
     }
 
     private fun ouvrirPersonnaliser() {
@@ -277,7 +275,7 @@ class EcranRepetitionTest {
         ouvrirPersonnaliser()
         ecran.onNode(isSelectable() and hasText("À une date")).performClick()
         // Chaque semaine : la fin proposée est un mois plus tard.
-        ecran.onNodeWithContentDescription("Jusqu'au, dim. 19 juillet").performClick()
+        ecran.onNodeWithContentDescription("Jusqu'au, dim. 19 juillet").performScrollTo().performClick()
         ecran.onNodeWithContentDescription("vendredi 31 juillet").performClick()
         // Deux « Choisir » : celui de l'écran, puis celui de la boîte.
         ecran.onAllNodesWithText("Choisir").assertCountEquals(2)

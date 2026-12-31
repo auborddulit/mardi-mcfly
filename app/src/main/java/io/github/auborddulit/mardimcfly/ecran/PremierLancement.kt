@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -18,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +34,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.auborddulit.kit.BoutonPrincipal
@@ -83,10 +86,22 @@ fun EcranPremierLancement(jour: Int, onAutoriser: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
         }
-        BoutonPrincipal(
-            stringResource(R.string.lancement_autoriser), onClick = onAutoriser,
-            modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
-        )
+        val bouton = @Composable { hauteur: Dp ->
+            BoutonPrincipal(
+                stringResource(R.string.lancement_autoriser), onClick = onAutoriser,
+                modifier = Modifier.padding(top = 8.dp, bottom = 12.dp).heightIn(min = hauteur),
+            )
+        }
+        if (texteTresAgrandi()) {
+            // Le bouton du kit fait 56 de haut. Avec un texte très agrandi, celui-ci passe sur deux
+            // lignes, centrées, et le bouton grandit pour les contenir.
+            val styles = MaterialTheme.typography
+            MaterialTheme(typography = styles.copy(labelLarge = styles.labelLarge.copy(textAlign = TextAlign.Center))) {
+                bouton(suivreLeTexte(56.dp, 16.sp))
+            }
+        } else {
+            bouton(56.dp)
+        }
     }
 }
 

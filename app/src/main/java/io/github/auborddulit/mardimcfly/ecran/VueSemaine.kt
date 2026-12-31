@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +48,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -63,13 +67,14 @@ import io.github.auborddulit.mardimcfly.calcul.GRILLE_FIN
 import io.github.auborddulit.mardimcfly.calcul.JourSemaine
 import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
 import io.github.auborddulit.mardimcfly.calcul.PlageHoraire
-import io.github.auborddulit.mardimcfly.calcul.heureTouchee
 import io.github.auborddulit.mardimcfly.calcul.Semaine
+import io.github.auborddulit.mardimcfly.calcul.heureTouchee
 import io.github.auborddulit.mardimcfly.calcul.numeroDeSemaine
 import io.github.auborddulit.mardimcfly.calcul.premierJourDeLaSemaine
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 // Tailles de la maquette 02-semaine : la carte commence à 16 des bords ; dedans, les heures
@@ -109,28 +114,35 @@ fun EnTetePeriode(
     val c = Kit.couleurs
     val ecriture = rememberEcriture()
     val mois = ecriture.enTete(jourChoisi.format(ecriture.moisEtAnnee))
+    val moisCourt = ecriture.enTete(jourChoisi.format(ecriture.moisCourtEtAnnee))
     val numero = numeroDeSemaine(premierJourDeLaSemaine(jourChoisi, debutDeSemaine))
     val ditSemaine = stringResource(R.string.dit_semaine, numero)
-    Row(
-        modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }) {
-            Text(
-                mois, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.2).sp,
-                color = c.texte, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
-            )
-            if (avecNumero) {
+    val semaineEcrite = stringResource(R.string.semaine_numero, numero)
+    val pastilleEcrite = stringResource(R.string.aujourd_hui)
+
+    val styleMois = LocalTextStyle.current.merge(
+        TextStyle(fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.2).sp, color = c.texte),
+    )
+    val styleNumero = LocalTextStyle.current.merge(CHIFFRES).merge(TextStyle(fontSize = 14.sp, color = c.texteSecondaire))
+    val stylePastille = LocalTextStyle.current.merge(
+        TextStyle(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = c.texteAccentDoux),
+    )
+
+    val titre = @Composable { ecrit: String, numeroAussi: Boolean, place: Modifier ->
+        Row(
+            place.clearAndSetSemantics {
+                contentDescription = if (avecNumero) "$mois, $ditSemaine" else mois
+                heading()
+            },
+        ) {
+            Text(ecrit, style = styleMois, modifier = Modifier.weight(1f, fill = false).alignByBaseline())
+            if (numeroAussi) {
                 Spacer(Modifier.width(6.dp))
-                Text(
-                    stringResource(R.string.semaine_numero, numero), fontSize = 14.sp, color = c.texteSecondaire,
-                    maxLines = 1, softWrap = false, style = CHIFFRES,
-                    modifier = Modifier.alignByBaseline().clearAndSetSemantics { contentDescription = ditSemaine },
-                )
+                Text(semaineEcrite, style = styleNumero, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
             }
         }
-        Spacer(Modifier.width(8.dp))
+    }
+    val pastille = @Composable {
         // La pastille fait 32 de haut ; la zone à toucher en fait 48.
         Box(
             Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50))
@@ -138,13 +150,44 @@ fun EnTetePeriode(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                stringResource(R.string.aujourd_hui), fontSize = 14.sp, lineHeight = 18.sp,
-                fontWeight = FontWeight.SemiBold, color = c.texteAccentDoux, maxLines = 1, softWrap = false,
+                pastilleEcrite, style = stylePastille, maxLines = 1, softWrap = false,
                 modifier = Modifier.background(c.accentDoux, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 7.dp),
             )
         }
-        Spacer(Modifier.width(8.dp))
-        BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), onChercher)
+    }
+    val loupe = @Composable { BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), onChercher) }
+
+    // « Septembre 2026 » ne tient pas toujours à côté du numéro et de la pastille : le mois s'écrit
+    // alors « Sept. 2026 ». Avec un texte agrandi, l'en-tête passe sur deux lignes.
+    val mesure = rememberTextMeasurer()
+    val densite = LocalDensity.current
+    val agrandi = texteAgrandi()
+    BoxWithConstraints(modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp, top = 16.dp, bottom = 12.dp)) {
+        val pris = 8.dp + mesure.largeur(pastilleEcrite, stylePastille, densite) + 28.dp + 8.dp + 48.dp +
+            if (avecNumero) 6.dp + mesure.largeur(semaineEcrite, styleNumero, densite) else 0.dp
+        val ecrit = listOf(mois, moisCourt).firstOrNull { pris + mesure.largeur(it, styleMois, densite) <= maxWidth }
+        if (ecrit != null && !agrandi) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                titre(ecrit, avecNumero, Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                pastille()
+                Spacer(Modifier.width(8.dp))
+                loupe()
+            }
+        } else {
+            Column {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    titre(mois, false, Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    loupe()
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    // Déjà dit avec le mois.
+                    if (avecNumero) Text(semaineEcrite, style = styleNumero, modifier = Modifier.padding(end = 12.dp).clearAndSetSemantics { })
+                    pastille()
+                }
+            }
+        }
     }
 }
 
@@ -247,10 +290,13 @@ private fun CarteSemaine(
 
     Column(modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(c.carte)) {
         // Les sept dates. Chacune est un bouton, décrit en entier pour le lecteur d'écran.
-        Row(Modifier.fillMaxWidth().padding(start = COLONNE_DES_HEURES, end = MARGE_DROITE)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = COLONNE_DES_HEURES, end = MARGE_DROITE)) {
+          val nomDuJour = nomsDesJours(jours, maxWidth / 7, ecriture)
+          Row(Modifier.fillMaxWidth()) {
             jours.forEach { jour ->
                 val lu = semaine?.jour(jour)
                 DateDeSemaine(
+                    nom = jour.format(nomDuJour),
                     jour = jour,
                     lu = lu,
                     choisi = jour == jourChoisi,
@@ -261,6 +307,7 @@ private fun CarteSemaine(
                     modifier = Modifier.weight(1f),
                 )
             }
+          }
         }
         Row(Modifier.fillMaxWidth().height(HAUTEUR_GRILLE)) {
             EtiquettesDesHeures(heures, ecriture)
@@ -296,9 +343,20 @@ internal fun decrireLeJour(jour: LocalDate, aujourdHui: Boolean, nombre: Int?, e
         },
     ).joinToString(", ")
 
+/** Comment écrire les noms des [jours] dans des colonnes de cette [largeur] : « mer. », ou « M » si l'un d'eux n'y tient pas. */
+@Composable
+internal fun nomsDesJours(jours: List<LocalDate>, largeur: Dp, ecriture: Ecriture): DateTimeFormatter {
+    val mesure = rememberTextMeasurer()
+    val style = LocalTextStyle.current.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    val densite = LocalDensity.current
+    val tient = jours.all { mesure.largeur(it.format(ecriture.jourCourt), style, densite) + 3.dp <= largeur }
+    return if (tient) ecriture.jourCourt else ecriture.jourInitiale
+}
+
 /** « mer. » et « 17 » au-dessus d'une colonne, avec un trait de couleur par événement « Journée ». */
 @Composable
 private fun DateDeSemaine(
+    nom: String,
     jour: LocalDate,
     lu: JourSemaine?,
     choisi: Boolean,
@@ -317,13 +375,13 @@ private fun DateDeSemaine(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
-            jour.format(ecriture.jourCourt), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, softWrap = false,
+            nom, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 1, softWrap = false,
             fontWeight = if (aujourdHui) FontWeight.Bold else FontWeight.Normal,
             color = if (aujourdHui) c.accent else c.texteSecondaire,
         )
         Spacer(Modifier.height(5.dp))
         Box(
-            Modifier.size(30.dp).then(if (aujourdHui) Modifier.clip(CircleShape).background(c.accent) else Modifier),
+            Modifier.size(suivreLeTexte(30.dp, 17.sp)).then(if (aujourdHui) Modifier.clip(CircleShape).background(c.accent) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -351,10 +409,14 @@ private fun EtiquettesDesHeures(heures: PlageHoraire, ecriture: Ecriture) {
     val parHeure = HAUTEUR_GRILLE / heures.heures
     // Avec un texte très agrandi et une grille étirée, une étiquette sur deux suffit.
     val pas = if (parHeure * 2 < 15.dp * LocalDensity.current.fontScale) 4 else 2
+    // « 18:00 » s'écrit « 18 » quand le texte est trop grand pour la colonne.
+    val style = LocalTextStyle.current.merge(CHIFFRES).copy(fontSize = 12.sp, fontWeight = FontWeight.Medium)
+    val tient = rememberTextMeasurer().largeur(LocalTime.of(22, 0).format(ecriture.heureDeGrille), style, LocalDensity.current) + 4.dp <= COLONNE_DES_HEURES
+    val format = if (tient) ecriture.heureDeGrille else ecriture.heureDeGrilleCourte
     Box(Modifier.width(COLONNE_DES_HEURES).fillMaxHeight().clearAndSetSemantics { }) {
         for (heure in heures.debut until heures.fin step pas) {
             Text(
-                LocalTime.of(heure, 0).format(ecriture.heureDeGrille), fontSize = 12.sp, lineHeight = 14.sp,
+                LocalTime.of(heure, 0).format(format), fontSize = 12.sp, lineHeight = 14.sp,
                 fontWeight = FontWeight.Medium, color = c.texteSecondaire, style = CHIFFRES,
                 maxLines = 1, softWrap = false, textAlign = TextAlign.End,
                 modifier = Modifier.align(Alignment.TopEnd).padding(end = 4.dp)

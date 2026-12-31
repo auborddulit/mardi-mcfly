@@ -39,13 +39,18 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalResources
@@ -63,15 +68,14 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.auborddulit.kit.BoiteConfirmation
 import io.github.auborddulit.kit.Carte
 import io.github.auborddulit.kit.CarteEtat
 import io.github.auborddulit.kit.EnTeteSecondaire
-import io.github.auborddulit.kit.BoiteConfirmation
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.saveable.rememberSaveable
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.kit.Pastille
+import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.mardimcfly.DetailEvenement
 import io.github.auborddulit.mardimcfly.EtatDetail
 import io.github.auborddulit.mardimcfly.R
@@ -80,10 +84,9 @@ import io.github.auborddulit.mardimcfly.calcul.decouperLeLieu
 import io.github.auborddulit.mardimcfly.calcul.dureeEcrite
 import io.github.auborddulit.mardimcfly.calcul.echeance
 import io.github.auborddulit.mardimcfly.calcul.liens
-import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
-import io.github.auborddulit.kit.base.R as KitR
+import kotlinx.coroutines.launch
 
 /**
  * L'écran « Événement » (maquettes 06, 26, 27, 28 et 29), en lecture seule : le titre avec la
@@ -258,9 +261,13 @@ private fun TitreEtDate(detail: DetailEvenement, instant: LocalDateTime, zone: Z
     val o = detail.occurrence
     val ou = echeance(o, zone, instant)
     val duree = dureeEcrite(o, zone)
-    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp).height(IntrinsicSize.Min)) {
-        Box(Modifier.width(6.dp).fillMaxHeight().background(couleurDe(detail.agenda), RoundedCornerShape(3.dp)))
-        Spacer(Modifier.width(14.dp))
+    val couleur = couleurDe(detail.agenda)
+    // La barre de couleur : 6 de large, sur toute la hauteur, puis 14 avant le texte.
+    Row(
+        Modifier.fillMaxWidth().padding(start = 24.dp, end = 16.dp)
+            .drawBehind { drawRoundRect(couleur, size = Size(6.dp.toPx(), size.height), cornerRadius = CornerRadius(3.dp.toPx())) }
+            .padding(start = 20.dp),
+    ) {
         Column(Modifier.weight(1f)) {
             // Un titre n'est jamais écrit dans la couleur de l'événement.
             Text(

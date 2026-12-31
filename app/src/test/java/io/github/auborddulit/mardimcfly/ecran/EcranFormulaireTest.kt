@@ -23,8 +23,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.auborddulit.kit.Accent
 import io.github.auborddulit.kit.KitTheme
 import io.github.auborddulit.kit.ModeTheme
@@ -52,11 +50,10 @@ import java.time.LocalTime
  * écran sans téléphone, puis le dessine en image dans app/build/captures/ pour le comparer aux
  * maquettes. Rien n'est écrit dans un agenda ici : l'essai regarde ce que l'écran demande. Données fictives.
  */
-@OptIn(ExperimentalRoborazziApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-rFR-w412dp-h915dp-mdpi")
-class EcranFormulaireTest {
+open class EcranFormulaireTest {
     @get:Rule val ecran = createComposeRule()
 
     private val vendredi19 = LocalDate.of(2026, 6, 19)
@@ -109,7 +106,7 @@ class EcranFormulaireTest {
 
     private fun capturer(nom: String) {
         ecran.waitForIdle()
-        captureScreenRoboImage("build/captures/$nom.png")
+        photographier(nom)
     }
 
     // ----- L'écran
