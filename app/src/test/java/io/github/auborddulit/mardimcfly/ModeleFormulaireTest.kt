@@ -74,7 +74,7 @@ class ModeleFormulaireTest {
             40, LocalDateTime.of(vendredi19, LocalTime.of(12, 30)).atZone(paris).toInstant().toEpochMilli(),
             LocalDateTime.of(vendredi19, LocalTime.of(13, 30)).atZone(paris).toInstant().toEpochMilli(), false, "Déjeuner avec Inès", "Le Bouchon", idAgenda,
         ),
-        note = "Réserver pour deux.", repetition = null, agenda = AgendaAffiche("Perso", Accent.CUIVRE), compte = "Nextcloud · camille",
+        note = "Réserver pour deux.", repetition = null, agenda = AgendaAffiche("Perso", Accent.ABRICOT), compte = "Nextcloud · camille",
         lectureSeule = lectureSeule, rappels = listOf(30, 1440), invites = emptyList(), modifiable = modifiable, serie = serie,
     )
 
@@ -268,7 +268,7 @@ class ModeleFormulaireTest {
     private fun revue(jour: Int = 17, repetition: Repetition = tousLes15Jours, serie: Serie? = Serie(regle, ms(3, 10), "Europe/Paris", statut = CalendarContract.Events.STATUS_CONFIRMED)) =
         DetailEvenement(
             occurrence = Occurrence(40, ms(jour, 10), ms(jour, 11, 30), false, "Revue de sprint", "Salle Rhône", 2),
-            note = "", repetition = repetition, agenda = AgendaAffiche("Projet", Accent.VERT), compte = "Nextcloud · camille",
+            note = "", repetition = repetition, agenda = AgendaAffiche("Projet", Accent.SAPIN), compte = "Nextcloud · camille",
             lectureSeule = false, rappels = listOf(10, 60), invites = emptyList(), origine = serie,
         )
 

@@ -61,12 +61,12 @@ open class CapturesTest {
     private val anniversaires = 5L
     private val fetes = 6L
     private val agendas = mapOf(
-        travail to AgendaAffiche("Travail", Accent.BLEU),
-        projet to AgendaAffiche("Projet", Accent.VERT),
-        perso to AgendaAffiche("Perso", Accent.CUIVRE),
-        sante to AgendaAffiche("Santé", Accent.PRUNE),
-        anniversaires to AgendaAffiche("Anniversaires", Accent.PRUNE),
-        fetes to AgendaAffiche("Fêtes", Accent.OCRE),
+        travail to AgendaAffiche("Travail", Accent.GENTIANE),
+        projet to AgendaAffiche("Projet", Accent.SAPIN),
+        perso to AgendaAffiche("Perso", Accent.ABRICOT),
+        sante to AgendaAffiche("Santé", Accent.GRENAT),
+        anniversaires to AgendaAffiche("Anniversaires", Accent.GRENAT),
+        fetes to AgendaAffiche("Fêtes", Accent.GENET),
     )
 
     private fun evenement(
@@ -106,7 +106,7 @@ open class CapturesTest {
 
     protected open fun capturer(nom: String, sombre: Boolean = false, contenu: @Composable () -> Unit) {
         captureRoboImage("build/captures/$nom-${if (sombre) "sombre" else "clair"}.png") {
-            KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) { contenu() }
             }
         }

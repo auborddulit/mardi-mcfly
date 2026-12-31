@@ -6,42 +6,44 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CouleursTest {
-    /** Les six accents du kit, en thème clair (GUIDE-DE-STYLE.md, § 3), dans l'ordre du guide. */
+    /** Les six accents du kit, en thème clair (GUIDE-DE-STYLE.md, § 3), comme l'app les range :
+     * Torrent en premier, et un vert franc à la place de Sapin (voir paletteDesAccents). */
     private val accents = listOf(
-        "sarcelle" to 0x0F6E66,
-        "bleu" to 0x1D5FC2,
-        "prune" to 0x6750A4,
-        "cuivre" to 0xA3520F,
-        "ocre" to 0x8A6400,
-        "vert" to 0x2E7D32,
+        "torrent" to 0x027493,
+        "grenat" to 0x9C144A,
+        "abricot" to 0xB25200,
+        "genet" to 0x806704,
+        "sapin" to 0x2E7D32,
+        "gentiane" to 0x4A38C8,
     )
 
     private fun proche(couleur: Int) = accentLePlusProche(couleur, accents)
 
     @Test fun `chaque accent du kit se retrouve lui-meme`() {
         for ((nom, couleur) in accents) assertEquals(nom, proche(couleur))
+        assertEquals("sapin", proche(0x09633D))
     }
 
     @Test fun `les accents du theme sombre retrouvent le meme nom`() {
-        assertEquals("sarcelle", proche(0x4FD1C1))
-        assertEquals("bleu", proche(0x8AB4F8))
-        assertEquals("prune", proche(0xD0BCFF))
-        assertEquals("cuivre", proche(0xF0A060))
-        assertEquals("ocre", proche(0xE8B02E))
-        assertEquals("vert", proche(0x8FD694))
+        assertEquals("torrent", proche(0x77D2F5))
+        assertEquals("grenat", proche(0xF58CA6))
+        assertEquals("abricot", proche(0xFFA571))
+        assertEquals("genet", proche(0xF8D14F))
+        assertEquals("sapin", proche(0x75D5A0))
+        assertEquals("gentiane", proche(0x9BA1FB))
     }
 
     @Test fun `les couleurs courantes des agendas vont vers l'accent voisin`() {
-        assertEquals("bleu", proche(0x0082C9))    // bleu Nextcloud
-        assertEquals("bleu", proche(0x039BE5))    // bleu ciel
-        assertEquals("bleu", proche(0x7986CB))    // lavande : plus près du bleu que de la prune
-        assertEquals("vert", proche(0x0B8043))    // vert
-        assertEquals("vert", proche(0x7CB342))    // vert clair
-        assertEquals("cuivre", proche(0xF4511E))  // orange vif
-        assertEquals("cuivre", proche(0xD50000))  // rouge
-        assertEquals("ocre", proche(0xF6BF26))    // jaune
-        assertEquals("prune", proche(0x8E24AA))   // violet
-        assertEquals("sarcelle", proche(0x009688)) // turquoise
+        assertEquals("torrent", proche(0x0082C9))    // bleu Nextcloud
+        assertEquals("torrent", proche(0x039BE5))    // bleu ciel
+        assertEquals("gentiane", proche(0x7986CB))    // lavande
+        assertEquals("sapin", proche(0x0B8043))    // vert
+        assertEquals("sapin", proche(0x7CB342))    // vert clair
+        assertEquals("abricot", proche(0xF4511E))  // orange vif
+        assertEquals("grenat", proche(0xD50000))  // rouge
+        assertEquals("genet", proche(0xF6BF26))    // jaune
+        assertEquals("gentiane", proche(0x8E24AA))   // violet
+        assertEquals("torrent", proche(0x009688)) // turquoise
     }
 
     @Test fun `la transparence d'une couleur ne change rien`() {
@@ -49,9 +51,9 @@ class CouleursTest {
     }
 
     @Test fun `un gris, un noir ou un blanc recoivent le premier accent`() {
-        assertEquals("sarcelle", proche(0x616161))
-        assertEquals("sarcelle", proche(0x000000))
-        assertEquals("sarcelle", proche(0xFFFFFF))
+        assertEquals("torrent", proche(0x616161))
+        assertEquals("torrent", proche(0x000000))
+        assertEquals("torrent", proche(0xFFFFFF))
         assertNull(teinte(0x808080))
     }
 

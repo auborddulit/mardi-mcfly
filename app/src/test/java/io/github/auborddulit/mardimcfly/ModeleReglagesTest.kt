@@ -34,19 +34,19 @@ class ModeleReglagesTest {
     @Test fun `un reglage change est retrouve a la prochaine ouverture`() {
         reglages().apply {
             theme = ModeTheme.SOMBRE
-            accent = Accent.CUIVRE
+            accent = Accent.ABRICOT
             couleursDesAgendas = true
             premierJour = DayOfWeek.SUNDAY
             langue = "en"
-            choisirLAccentDeLAgenda(3, Accent.PRUNE)
+            choisirLAccentDeLAgenda(3, Accent.GRENAT)
         }
         val relu = reglages()
         assertEquals(ModeTheme.SOMBRE, relu.theme)
-        assertEquals(Accent.CUIVRE, relu.accent)
+        assertEquals(Accent.ABRICOT, relu.accent)
         assertEquals(true, relu.couleursDesAgendas)
         assertEquals(DayOfWeek.SUNDAY, relu.premierJour)
         assertEquals("en", relu.langue)
-        assertEquals(Accent.PRUNE, relu.accentDeLAgenda(3))
+        assertEquals(Accent.GRENAT, relu.accentDeLAgenda(3))
         // L'accent d'un agenda ne déborde pas sur un autre.
         assertNull(relu.accentDeLAgenda(4))
         relu.langue = null
@@ -55,13 +55,38 @@ class ModeleReglagesTest {
 
     @Test fun `un agenda prend l'accent choisi a la main, sinon le plus proche de sa couleur`() {
         val r = reglages()
-        // Un bleu : rangé dans Bleu.
-        assertEquals(AgendaAffiche("Travail", Accent.BLEU), agendaAffiche(r, 1, "Travail", "camille", 0x039BE5))
-        r.choisirLAccentDeLAgenda(1, Accent.OCRE)
-        assertEquals(AgendaAffiche("Travail", Accent.OCRE), agendaAffiche(r, 1, "Travail", "camille", 0x039BE5))
+        // Un bleu ciel : rangé dans Torrent.
+        assertEquals(AgendaAffiche("Travail", Accent.TORRENT), agendaAffiche(r, 1, "Travail", "camille", 0x039BE5))
+        r.choisirLAccentDeLAgenda(1, Accent.GENET)
+        assertEquals(AgendaAffiche("Travail", Accent.GENET), agendaAffiche(r, 1, "Travail", "camille", 0x039BE5))
         // Mode « Des agendas » : la couleur d'origine accompagne l'agenda. Un agenda sans nom prend celui de son compte.
         r.couleursDesAgendas = true
-        assertEquals(AgendaAffiche("camille", Accent.OCRE, 0x039BE5), agendaAffiche(r, 1, "", "camille", 0x039BE5))
+        assertEquals(AgendaAffiche("camille", Accent.GENET, 0x039BE5), agendaAffiche(r, 1, "", "camille", 0x039BE5))
+    }
+
+    @Test fun `un agenda vert clair reste dans le vert`() {
+        assertEquals(Accent.SAPIN, agendaAffiche(reglages(), 1, "Travail", "camille", 0x7CB342).accent)
+    }
+
+    @Test fun `un agenda gris recoit Torrent`() {
+        assertEquals(Accent.TORRENT, agendaAffiche(reglages(), 1, "Travail", "camille", 0x616161).accent)
+    }
+
+    @Test fun `un choix fait avec l'ancienne palette devient l'accent qui le remplace`() {
+        val anciens = mapOf(
+            "sarcelle" to Accent.TORRENT,
+            "bleu" to Accent.GENTIANE,
+            "prune" to Accent.GRENAT,
+            "cuivre" to Accent.ABRICOT,
+            "ocre" to Accent.GENET,
+            "vert" to Accent.SAPIN,
+        )
+        for ((cle, attendu) in anciens) {
+            RuntimeEnvironment.getApplication().getSharedPreferences("reglages", 0).edit()
+                .putString("accent", cle).putString("accent_agenda_7", cle).commit()
+            assertEquals(attendu, reglages().accent)
+            assertEquals(attendu, reglages().accentDeLAgenda(7))
+        }
     }
 
     @Test fun `les agendas sont ranges par compte, ceux du telephone seul en dernier`() {
@@ -73,11 +98,11 @@ class ModeleReglagesTest {
                 agenda(2, "Projet", "Nextcloud · camille"),
                 agenda(5, "Jours fériés", "Local", affiche = false, lectureSeule = true, local = true),
             ),
-        ) { if (it.id == 2L) Accent.VERT else Accent.BLEU }
+        ) { if (it.id == 2L) Accent.SAPIN else Accent.GENTIANE }
 
         assertEquals(listOf("Nextcloud · camille", "Nextcloud · lea", ""), ranges.map { it.compte })
         assertEquals(listOf(listOf("Travail", "Projet"), listOf("Sorties"), listOf("Anniversaires", "Jours fériés")), ranges.map { c -> c.agendas.map { it.nom } })
-        assertEquals(Accent.VERT, ranges[0].agendas[1].accent)
+        assertEquals(Accent.SAPIN, ranges[0].agendas[1].accent)
         val lus = EtatAgendas.Lus(ranges)
         assertEquals(5, lus.total)
         assertEquals(4, lus.affiches)
@@ -85,7 +110,7 @@ class ModeleReglagesTest {
     }
 
     @Test fun `sans agenda du telephone seul, pas de groupe vide`() {
-        val ranges = rangerParCompte(listOf(agenda(1, "Travail", "Nextcloud · camille"))) { Accent.BLEU }
+        val ranges = rangerParCompte(listOf(agenda(1, "Travail", "Nextcloud · camille"))) { Accent.GENTIANE }
         assertEquals(listOf("Nextcloud · camille"), ranges.map { it.compte })
         assertEquals(0, EtatAgendas.Lus(emptyList()).total)
     }

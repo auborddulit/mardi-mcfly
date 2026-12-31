@@ -71,9 +71,9 @@ class EcranAccueilTest {
 
     private fun montrer(onglet: Onglet, jour: LocalDate = mercredi17) {
         val jours = joursAgenda(evenements, paris, mercredi17, lundi15, LocalDate.of(2026, 6, 30))
-        val etat = EtatAccueil.Pret(jours, mercredi17, mapOf(1L to AgendaAffiche("Travail", Accent.BLEU)), aQuelqueChoseAVenir(jours, mercredi17))
+        val etat = EtatAccueil.Pret(jours, mercredi17, mapOf(1L to AgendaAffiche("Travail", Accent.GENTIANE)), aQuelqueChoseAVenir(jours, mercredi17))
         ecran.setContent {
-            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.SARCELLE) {
+            KitTheme(mode = ModeTheme.CLAIR, accent = Accent.TORRENT) {
                 EcranAccueil(
                     etat, instant,
                     semaines = mapOf(lundi15 to semaine(evenements, paris, lundi15)), mois = emptyMap(),

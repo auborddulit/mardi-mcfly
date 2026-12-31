@@ -177,7 +177,7 @@ private fun LigneDAgenda(
     val c = Kit.couleurs
     val couleur = if (couleursDesAgendas) couleurDOrigine(agenda.couleur) else Kit.teintes(agenda.accent).accent
     val nomDeLAccent = stringResource(agenda.accent.nom)
-    // Sous le nom : « Bleu », « Prune · lecture seule » ; en mode « Des agendas », seulement « Lecture seule ».
+    // Sous le nom : « Gentiane », « Grenat · lecture seule » ; en mode « Des agendas », seulement « Lecture seule ».
     val sous: String? = when {
         couleursDesAgendas -> if (agenda.lectureSeule) stringResource(R.string.lecture_seule_seule) else null
         agenda.lectureSeule -> stringResource(R.string.accent_et_lecture_seule, nomDeLAccent)

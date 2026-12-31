@@ -76,7 +76,7 @@ class Reglages(context: Context) {
      * l'app le range d'elle-même dans l'accent le plus proche de sa couleur d'origine.
      */
     fun accentDeLAgenda(id: Long): Accent? =
-        prefs.getString("accent_agenda_$id", null)?.let { cle -> Accent.entries.firstOrNull { it.cle == cle && it != Accent.SYSTEME } }
+        prefs.getString("accent_agenda_$id", null)?.let { cle -> Accent.depuisCle(cle).takeIf { it != Accent.SYSTEME } }
 
     fun choisirLAccentDeLAgenda(id: Long, accent: Accent) = prefs.edit().putString("accent_agenda_$id", accent.cle).apply()
 }
