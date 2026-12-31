@@ -550,6 +550,8 @@ tard. Les morceaux 1 à 10 restent donc « à essayer ».
   pas sur une seule.
 - L'APK est allégé : l'outil d'Android retire le code qui ne sert pas. L'APK
   d'essai est allégé de la même façon, pour essayer la même app que la vraie.
+- La fabrication refuse de publier une app signée avec une autre clé que celle
+  du 31/12/2026 (seule son empreinte, publique, est dans le dépôt).
 - Deux défauts viennent du kit et sont contournés ici : le bouton flottant sans
   nom pour le lecteur d'écran, et le bouton principal qui ne grandit pas avec
   le texte. À corriger dans le kit.
@@ -609,9 +611,10 @@ tard. Les morceaux 1 à 10 restent donc « à essayer ».
 - Les morceaux 1 à 10 n'ont pas encore été essayés sur le téléphone.
 - **La clé de signature manque.** Aucune vraie version n'a été publiée : après
   chaque fusion, la fabrication s'affiche « réussie » mais ne publie rien, car
-  les Secrets du dépôt n'ont pas de clé. Seules les apps d'essai existent. À
-  décider avec l'utilisateur : une nouvelle clé pour Mardi McFly, ou celle
-  d'une de ses autres apps. À régler avant de désinstaller Etar.
+  les Secrets du dépôt n'ont pas de clé. Seules les apps d'essai existent.
+  L'utilisateur a choisi une nouvelle clé, créée le 31/12/2026 et remise à
+  lui seul. Il doit la garder en lieu sûr et ajouter deux Secrets au dépôt :
+  `KEYSTORE_BASE64` et `KEYSTORE_PASSWORD`. À faire avant de désinstaller Etar.
 - « À propos » écrit « Ce que l'appli envoie sur Internet » (le texte du kit
   et de la maquette `14`), puis « L'app n'a pas accès à Internet. » Le cahier
   des charges écrit « l'app » partout ailleurs : garder ainsi, ou demander au

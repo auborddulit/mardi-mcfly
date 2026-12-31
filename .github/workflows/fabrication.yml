@@ -32,6 +32,8 @@ jobs:
         KEYSTORE_PASSWORD=mot-de-passe
         KEY_ALIAS=alias
         KEY_PASSWORD=mot-de-passe-cle
+      # L'empreinte publique de la vraie clé : avec une autre clé, rien n'est publié.
+      empreinte-certificat: 429c36847767361cdbc7959fca9fe4c3d5d578fe8c4f8bcdb064902760ae6e1d
     secrets:
       KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
