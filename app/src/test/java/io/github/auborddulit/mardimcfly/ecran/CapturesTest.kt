@@ -14,6 +14,10 @@ import io.github.auborddulit.mardimcfly.AgendaAffiche
 import io.github.auborddulit.mardimcfly.DetailEvenement
 import io.github.auborddulit.mardimcfly.EtatDetail
 import io.github.auborddulit.mardimcfly.EtatAccueil
+import io.github.auborddulit.mardimcfly.EtatRecherche
+import io.github.auborddulit.mardimcfly.calcul.Fiche
+import io.github.auborddulit.mardimcfly.calcul.motsCherches
+import io.github.auborddulit.mardimcfly.calcul.ranger
 import io.github.auborddulit.mardimcfly.calcul.Frequence
 import io.github.auborddulit.mardimcfly.calcul.JourDeRepetition
 import io.github.auborddulit.mardimcfly.calcul.Occurrence
@@ -292,6 +296,65 @@ class CapturesTest {
         capturer("53-demande-notifications-agenda", sombre = true) { Accueil(pret(*semaineDeLaMaquette), carte = true) }
         capturer("54-demande-notifications-semaine") { AccueilSemaine(*semaineDeLaMaquette02, journee(fetes, "Fête de la musique", 21), carte = true) }
         capturer("54-demande-notifications-mois") { AccueilMois(*moisDeLaMaquette03, carte = true) }
+    }
+
+    private val lyon2026 = listOf(
+        evenement(perso, "Train Paris → Lyon", "Gare de Lyon", 18, "08:00", "10:00"),
+        evenement(projet, "Conférence Mobilis", "Lyon, Cité internationale", 18, "10:30", "17:00"),
+        evenement(perso, "Salon du vélo", "Lyon, Eurexpo", 4, "09:00", "18:00", mois = 7),
+        evenement(travail, "Point client Lyon", "Visio", 12, "14:00", "15:00", mois = 5),
+    )
+
+    private fun trouver(saisie: String, evenements: List<Occurrence>, repetes: Map<Occurrence, List<Occurrence>> = emptyMap()) = EtatRecherche.Pret(
+        ranger(
+            evenements.map { Fiche(it, repete = false) } + repetes.keys.map { Fiche(it, repete = true) },
+            motsCherches(saisie), repetes.map { (serie, passages) -> serie.idEvenement to passages }.toMap(),
+            instant.atZone(paris).toInstant().toEpochMilli(), paris,
+        ),
+        agendas,
+    )
+
+    @Composable
+    private fun Recherche(saisie: String, etat: EtatRecherche) =
+        EcranChercher(saisie, etat, mercredi17, onSaisie = {}, onEvenement = {}, onOuvrirLesReglages = {}, onRecharger = {}, onRetour = {})
+
+    @Test fun `08 et 17, 57 a 59 chercher`() {
+        capturer("08-chercher") { Recherche("lyon", trouver("lyon", lyon2026)) }
+        capturer("08-chercher", sombre = true) { Recherche("lyon", trouver("lyon", lyon2026)) }
+        capturer("17-chercher-sans-resultat") { Recherche("lyno", trouver("lyno", lyon2026)) }
+        capturer("57-chercher-ouverture") { Recherche("", EtatRecherche.Vide) }
+        val equipe = evenement(travail, "Point d'équipe", "", 3, "09:00", "09:30")
+        val semaine = 7 * 24 * 60 * 60_000L
+        capturer("58-chercher-evenement-repete") {
+            Recherche(
+                "équipe",
+                trouver(
+                    "équipe",
+                    listOf(
+                        evenement(travail, "Déjeuner d'équipe", "Chez Paulette", 3, "12:00", "14:00", mois = 7),
+                        evenement(travail, "Photo d'équipe", "Salle Rhône", 28, "14:00", "16:00", mois = 5),
+                    ),
+                    mapOf(equipe to (0..9L).map { equipe.copy(debut = equipe.debut + it * semaine, fin = equipe.fin + it * semaine) }),
+                ),
+            )
+        }
+        val unAn = 365 * 24 * 60 * 60_000L
+        fun Occurrence.decaler(ans: Int) = copy(debut = debut + ans * unAn, fin = fin + ans * unAn)
+        capturer("59-chercher-autres-cas") {
+            Recherche(
+                "lyon",
+                trouver(
+                    "lyon",
+                    listOf(
+                        journee(projet, "Conférence Mobilis", 18, 20).copy(lieu = "Lyon"),
+                        journee(fetes, "Fête des Lumières", 8, mois = 12).copy(lieu = "Lyon"),
+                        evenement(perso, "Salon du vélo", "Lyon, Eurexpo", 16, "09:00", "18:00", mois = 1).decaler(1),
+                        evenement(travail, "Point client Lyon", "Visio", 14, "14:00", "15:00", mois = 10).decaler(-1),
+                    ),
+                ),
+            )
+        }
+        capturer("chercher-lecture-ratee") { Recherche("lyon", EtatRecherche.LectureRatee) }
     }
 
     @Test fun `05 et 33 semaine, couleurs des agendas`() {

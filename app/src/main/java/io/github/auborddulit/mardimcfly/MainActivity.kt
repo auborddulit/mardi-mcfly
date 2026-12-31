@@ -32,6 +32,7 @@ import io.github.auborddulit.mardimcfly.calcul.lireLeJournal
 import io.github.auborddulit.mardimcfly.ecran.EcranAPropos
 import io.github.auborddulit.mardimcfly.ecran.EcranAccueil
 import io.github.auborddulit.mardimcfly.ecran.EcranAgendasAffiches
+import io.github.auborddulit.mardimcfly.ecran.EcranChercher
 import io.github.auborddulit.mardimcfly.ecran.EcranDetail
 import io.github.auborddulit.mardimcfly.ecran.EcranFormulaire
 import io.github.auborddulit.mardimcfly.ecran.EcranPremierLancement
@@ -54,6 +55,7 @@ class MainActivity : ComponentActivity() {
     private val choix: ModeleReglages by viewModels()
     private val formulaire: ModeleFormulaire by viewModels()
     private val rappels: ModeleRappels by viewModels()
+    private val recherche: ModeleChercher by viewModels()
     private lateinit var reglages: Reglages
 
     /** Vrai tant que l'utilisateur n'a pas répondu à l'écran du premier lancement. */
@@ -121,6 +123,11 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(choix.changements) { if (choix.changements > 0) modele.recharger() }
                 // L'accueil retrouve sa vue, son jour choisi et sa place dans la liste au retour d'un événement.
                 val accueil = rememberSaveableStateHolder()
+                // La recherche garde aussi sa place, tant qu'elle n'est pas fermée.
+                val fermerLaRecherche: () -> Unit = {
+                    recherche.fermer()
+                    accueil.removeState("chercher")
+                }
                 // Ce que l'app vient d'écrire dans un agenda, ou n'a pas pu écrire : un bandeau le dit sur l'écran affiché.
                 var jourDemande by remember { mutableStateOf<LocalDate?>(null) }
                 val annonce = formulaire.annonce
@@ -128,10 +135,13 @@ class MainActivity : ComponentActivity() {
                     when (annonce) {
                         is Annonce.Enregistre -> {
                             modele.recharger()
+                            recherche.recharger()
                             rappels.actualiser()
                             // Un événement modifié se rouvre à ses nouvelles heures ; un nouveau se montre à son jour.
                             if (annonce.cree) {
                                 detail.fermer()
+                                // Dupliqué depuis un résultat : l'accueil montre le jour du nouvel événement.
+                                fermerLaRecherche()
                                 jourDemande = annonce.jour
                             } else {
                                 detail.ouvrir(annonce.occurrence)
@@ -140,6 +150,7 @@ class MainActivity : ComponentActivity() {
                         Annonce.Supprime -> {
                             detail.fermer()
                             modele.recharger()
+                            recherche.recharger()
                         }
                         Annonce.PasEnregistre, Annonce.PasSupprime, Annonce.AucunAgendaOuEcrire, null -> Unit
                     }
@@ -165,6 +176,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(detail.echec) {
                     if (detail.echec) {
                         modele.recharger()
+                        recherche.recharger()
                         detail.echecVu()
                     }
                 }
@@ -245,6 +257,22 @@ class MainActivity : ComponentActivity() {
                         annonce = bandeauDuDetail,
                         onAnnonceVue = formulaire::annonceVue,
                     )
+                } else if (recherche.ouvert) {
+                    BackHandler { fermerLaRecherche() }
+                    accueil.SaveableStateProvider("chercher") {
+                        EcranChercher(
+                            saisie = recherche.saisie,
+                            etat = recherche.etat,
+                            aujourdHui = instant.toLocalDate(),
+                            onSaisie = recherche::changer,
+                            onEvenement = { detail.ouvrir(it.occurrence) },
+                            onOuvrirLesReglages = ::ouvrirLesReglagesDuTelephone,
+                            onRecharger = { recherche.recharger() },
+                            onRetour = fermerLaRecherche,
+                            annonce = bandeauDeLAccueil,
+                            onAnnonceVue = formulaire::annonceVue,
+                        )
+                    }
                 } else accueil.SaveableStateProvider("accueil") {
                     EcranAccueil(
                         etat = modele.etat,
@@ -275,6 +303,7 @@ class MainActivity : ComponentActivity() {
                         onJourDemandeVu = { jourDemande = null },
                         demanderLesNotifications = rappels.carte,
                         onAutoriserLesNotifications = ::demanderLesNotifications,
+                        onChercher = recherche::ouvrir,
                     )
                 }
             }
@@ -287,6 +316,7 @@ class MainActivity : ComponentActivity() {
         if (!premierLancement) {
             modele.recharger()
             detail.recharger()
+            recherche.recharger()
             choix.lireLesAgendas()
             rappels.actualiser()
         }

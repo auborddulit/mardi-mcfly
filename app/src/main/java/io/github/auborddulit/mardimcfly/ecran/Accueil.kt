@@ -64,10 +64,9 @@ import io.github.auborddulit.kit.base.R as KitR
  * L'accueil : l'en-tête de la vue en haut, la barre d'onglets en bas ; entre les deux, la vue
  * Agenda, Semaine ou Mois, ou l'un des états sans événement (maquettes 11, 12, 13, 22).
  *
- * La loupe ne mène encore nulle part : elle affiche le bandeau « Pas encore disponible »
- * (maquette 21). Un appui sur un événement l'ouvre ([onEvenement]). « + Ajouter », le bouton
- * « Ajouter un événement » d'un jour vide et l'appui long sur la mini-grille ouvrent le
- * formulaire ([onAjouter]) : le jour, et l'heure touchée s'il y en a une.
+ * La loupe ouvre la recherche ([onChercher]). Un appui sur un événement l'ouvre ([onEvenement]).
+ * « + Ajouter », le bouton « Ajouter un événement » d'un jour vide et l'appui long sur la
+ * mini-grille ouvrent le formulaire ([onAjouter]) : le jour, et l'heure touchée s'il y en a une.
  *
  * [annonce] : ce que l'app vient de faire (« Événement enregistré. »), dit par un bandeau.
  * [jourDemande] : le jour à sélectionner, celui de l'événement qui vient d'être créé.
@@ -106,17 +105,11 @@ fun EcranAccueil(
     onJourDemandeVu: () -> Unit = {},
     demanderLesNotifications: Boolean = false,
     onAutoriserLesNotifications: () -> Unit = {},
+    onChercher: () -> Unit = {},
 ) {
     val c = Kit.couleurs
     val bandeaux = remember { SnackbarHostState() }
     val portee = rememberCoroutineScope()
-    val pasEncore = stringResource(R.string.pas_encore_disponible)
-    val direPasEncore: () -> Unit = {
-        portee.launch {
-            bandeaux.currentSnackbarData?.dismiss()
-            bandeaux.showSnackbar(pasEncore)
-        }
-    }
     var onglet by rememberSaveable { mutableStateOf(ongletDeDepart) }
     val changerDOnglet: (Onglet) -> Unit = {
         onglet = it
@@ -168,7 +161,7 @@ fun EcranAccueil(
                     debutDeSemaine = debutDeSemaine,
                     avecNumero = onglet == Onglet.SEMAINE,
                     onAujourdHui = { jourChoisiEnJours = aujourdHui.toEpochDay() },
-                    onChercher = direPasEncore,
+                    onChercher = onChercher,
                     modifier = marges,
                 )
             } else {
@@ -179,7 +172,7 @@ fun EcranAccueil(
                     onReglages = onReglages,
                     modifier = marges,
                     actions = {
-                        BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), direPasEncore)
+                        BoutonRond(KitIcones.Chercher, stringResource(R.string.chercher), onChercher)
                         Spacer(Modifier.width(10.dp))
                     },
                 )

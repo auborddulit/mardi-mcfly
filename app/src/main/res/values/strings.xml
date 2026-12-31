@@ -12,7 +12,6 @@
     <string name="onglet_mois">Month</string>
     <string name="chercher">Search</string>
     <string name="ajouter">Add</string>
-    <string name="pas_encore_disponible">Not available yet in this trial version.</string>
 
     <!-- Premier lancement -->
     <string name="lancement_agendas_titre">Your calendars</string>
@@ -380,4 +379,18 @@
     <string name="supprimer_tous_synchronise">Every event in the series, earlier ones too, will be removed from the %1$s calendar, on this phone and everywhere this calendar is synced.</string>
     <string name="supprimer_tous_local">Every event in the series, earlier ones too, will be removed from the %1$s calendar.</string>
     <string name="repetition_finie_avant_debut">The repetition ends before the event starts. Change its end in “Repetition”.</string>
+    <!-- Chercher -->
+    <string name="chercher_champ">Title or location</string>
+    <string name="chercher_effacer">Clear</string>
+    <string name="chercher_vide_titre">What are you looking for?</string>
+    <string name="chercher_vide_texte">Search covers titles and locations.</string>
+    <string name="chercher_rien_titre">No event found.</string>
+    <string name="chercher_rien_texte">Search covers titles and locations. Try another word.</string>
+    <string name="chercher_a_venir">Upcoming</string>
+    <string name="chercher_passes">Past</string>
+    <string name="chercher_se_repete">repeats</string>
+    <plurals name="chercher_trouves">
+        <item quantity="one">%d event, searched in titles and locations.</item>
+        <item quantity="other">%d events, searched in titles and locations.</item>
+    </plurals>
 </resources>

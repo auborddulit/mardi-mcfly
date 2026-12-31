@@ -9,7 +9,6 @@
     <string name="onglet_mois">Mois</string>
     <string name="chercher">Chercher</string>
     <string name="ajouter">Ajouter</string>
-    <string name="pas_encore_disponible">Pas encore disponible dans cette version d\'essai.</string>
 
     <!-- Premier lancement -->
     <string name="lancement_agendas_titre">Tes agendas</string>
@@ -366,4 +365,18 @@
     <string name="supprimer_tous_synchronise">Tous les événements de la série, ceux d\'avant aussi, seront effacés de l\'agenda %1$s, sur ce téléphone et partout où cet agenda est synchronisé.</string>
     <string name="supprimer_tous_local">Tous les événements de la série, ceux d\'avant aussi, seront effacés de l\'agenda %1$s.</string>
     <string name="repetition_finie_avant_debut">La répétition s\'arrête avant le début de l\'événement. Change sa fin dans « Répétition ».</string>
+    <!-- Chercher -->
+    <string name="chercher_champ">Titre ou lieu</string>
+    <string name="chercher_effacer">Effacer</string>
+    <string name="chercher_vide_titre">Que cherches-tu\u00A0?</string>
+    <string name="chercher_vide_texte">La recherche porte sur les titres et les lieux.</string>
+    <string name="chercher_rien_titre">Aucun événement trouvé.</string>
+    <string name="chercher_rien_texte">La recherche porte sur les titres et les lieux. Essaie un autre mot.</string>
+    <string name="chercher_a_venir">À venir</string>
+    <string name="chercher_passes">Passés</string>
+    <string name="chercher_se_repete">se répète</string>
+    <plurals name="chercher_trouves">
+        <item quantity="one">%d événement, cherché dans les titres et les lieux.</item>
+        <item quantity="other">%d événements, cherchés dans les titres et les lieux.</item>
+    </plurals>
 </resources>
