@@ -31,8 +31,7 @@ Découpage validé par l'utilisateur le 30/12/2026 :
 - [ ] Morceau 8 : les rappels.
   **Fusionné le 30/12/2026 (demande n° 14), à essayer sur le téléphone.**
 - [ ] Morceau 9 : chercher.
-  **Demande de fusion n° 15 ouverte le 31/12/2026, à essayer sur le
-  téléphone.**
+  **Fusionné le 31/12/2026 (demande n° 15), à essayer sur le téléphone.**
 - [ ] Morceau 10 : les finitions avant de désinstaller Etar (lecteur d'écran,
   texte agrandi, première vraie version).
   **Écrit le 31/12/2026, à fusionner puis à essayer sur le téléphone. La
