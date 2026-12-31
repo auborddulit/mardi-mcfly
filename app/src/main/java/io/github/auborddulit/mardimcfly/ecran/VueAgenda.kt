@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +36,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +48,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
@@ -59,6 +62,7 @@ import io.github.auborddulit.mardimcfly.calcul.JourAgenda
 import io.github.auborddulit.mardimcfly.calcul.LigneAgenda
 import io.github.auborddulit.mardimcfly.calcul.duree
 import io.github.auborddulit.mardimcfly.calcul.placeDeMaintenant
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -73,15 +77,28 @@ private val COLONNE_HEURES_12_H = 68.dp
 private val HEURES_AU_TEXTE = 24.dp
 private val HEURES_A_LA_BARRE = 10.dp
 private val BARRE = 3.5.dp
+/** Un lundi, pour écrire les noms des sept jours. */
+private val LUNDI = LocalDate.of(2026, 6, 15)
 
 /** Comment écrire les heures et les dates, selon la langue et les réglages du téléphone. */
-internal class Ecriture(val langue: Locale, heures24: Boolean) {
+internal class Ecriture(
+    val langue: Locale,
+    heures24: Boolean,
+    /** La colonne des heures : elle s'élargit avec le texte, une heure n'est jamais coupée. */
+    val colonneHeures: Dp = if (heures24) COLONNE_HEURES else COLONNE_HEURES_12_H,
+    /** La colonne de la date, dans la vue Agenda. */
+    val colonneDate: Dp = COLONNE_DATE,
+) {
     val heure: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "HH:mm" else "h:mm a", langue)
     /** L'heure d'un rappel de « Journée » : « 9:00 », ou « 9:00 AM » sur 12 heures. */
     val heureCourte: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "H:mm" else "h:mm a", langue)
     /** Les étiquettes de la mini-grille de la semaine : « 8:00 », ou « 8 AM » sur 12 heures. */
     val heureDeGrille: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "H:mm" else "h a", langue)
+    /** Les mêmes quand le texte est trop grand pour leur colonne : « 8 ». */
+    val heureDeGrilleCourte: DateTimeFormatter = DateTimeFormatter.ofPattern(if (heures24) "H" else "h", langue)
     val jourCourt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE", langue)
+    /** « M », quand « mer. » ne tient pas dans sa colonne. */
+    val jourInitiale: DateTimeFormatter = DateTimeFormatter.ofPattern("ccccc", langue)
     val jourEntier: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(langue)
     /** « mercredi 17 juin », dans l'ordre de la langue. */
     val jourEtMois: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "EEEEdMMMM"), langue)
@@ -93,7 +110,8 @@ internal class Ecriture(val langue: Locale, heures24: Boolean) {
     val dateLongue: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(langue)
     /** « juin 2026 », dans l'ordre de la langue. */
     val moisEtAnnee: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "LLLLy"), langue)
-    val colonneHeures: Dp = if (heures24) COLONNE_HEURES else COLONNE_HEURES_12_H
+    /** « sept. 2026 », quand « septembre 2026 » ne tient pas dans l'en-tête. */
+    val moisCourtEtAnnee: DateTimeFormatter = DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(langue, "LLLy"), langue)
 
     /** Met une majuscule au début : « Mercredi 17 juin », « Juin 2026 ». */
     fun enTete(texte: String): String = texte.replaceFirstChar { it.titlecase(langue) }
@@ -103,7 +121,25 @@ internal class Ecriture(val langue: Locale, heures24: Boolean) {
 internal fun rememberEcriture(): Ecriture {
     val contexte = LocalContext.current
     val langue = LocalConfiguration.current.locales[0]
-    return remember(langue, contexte) { Ecriture(langue, DateFormat.is24HourFormat(contexte)) }
+    val densite = LocalDensity.current
+    val mesure = rememberTextMeasurer()
+    val style = LocalTextStyle.current
+    val textes = LocalResources.current
+    return remember(langue, contexte, densite, mesure, style, textes) {
+        val heures24 = DateFormat.is24HourFormat(contexte)
+        val deBase = Ecriture(langue, heures24)
+        fun largeur(texte: String, taille: Int, gras: FontWeight) =
+            mesure.largeur(texte, style.merge(CHIFFRES).copy(fontSize = taille.sp, fontWeight = gras), densite)
+        val heures = maxOf(
+            largeur(LocalTime.of(22, 0).format(deBase.heure), 15, FontWeight.Medium),
+            largeur(textes.getString(R.string.journee), 13, FontWeight.Medium),
+            largeur(textes.getString(R.string.debut), 12, FontWeight.Normal),
+            largeur(textes.getString(R.string.fin), 12, FontWeight.Normal),
+        )
+        // Le nom du jour, avec 8 à gauche (comme sur la maquette) et 4 avant les heures.
+        val date = DayOfWeek.entries.maxOf { largeur(LUNDI.with(it).format(deBase.jourCourt), 12, FontWeight.Bold) } + 12.dp
+        Ecriture(langue, heures24, maxOf(deBase.colonneHeures, heures), maxOf(COLONNE_DATE, date))
+    }
 }
 
 /**
@@ -184,7 +220,7 @@ private fun JourCourant(
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             // La date : « mer. » puis le numéro dans un rond plein.
             Column(
-                Modifier.width(COLONNE_DATE).padding(start = 8.dp)
+                Modifier.width(ecriture.colonneDate).padding(start = 8.dp)
                     .clearAndSetSemantics { contentDescription = dit; heading() },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -194,7 +230,7 @@ private fun JourCourant(
                     fontWeight = FontWeight.Bold, color = c.accent, maxLines = 1,
                 )
                 Spacer(Modifier.height(2.dp))
-                Box(Modifier.size(36.dp).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(suivreLeTexte(36.dp, 17.sp)).clip(CircleShape).background(c.accent), contentAlignment = Alignment.Center) {
                     Text(
                         jour.jour.dayOfMonth.toString(), fontSize = 17.sp, fontWeight = FontWeight.Bold,
                         color = c.surAccent, style = CHIFFRES,
@@ -205,7 +241,6 @@ private fun JourCourant(
                 Text(
                     titre.uppercase(ecriture.langue), fontSize = 12.sp, lineHeight = 15.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp, color = c.texteAccentDoux,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp, end = 16.dp)
                         .clearAndSetSemantics { },
                 )
@@ -236,7 +271,7 @@ private fun AutreJour(
         if (trait) HorizontalDivider(thickness = 1.dp, color = c.separateur)
         Row(Modifier.fillMaxWidth().padding(top = 7.dp, bottom = 9.dp)) {
             Column(
-                Modifier.width(COLONNE_DATE).padding(start = 8.dp)
+                Modifier.width(ecriture.colonneDate).padding(start = 8.dp)
                     .clearAndSetSemantics { contentDescription = dit; heading() },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -372,23 +407,31 @@ internal fun LigneEvenement(
         Spacer(Modifier.width(HEURES_AU_TEXTE))
         Column(Modifier.weight(1f)) {
             Text(
-                titre, fontSize = 17.sp, lineHeight = 22.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                titre, fontSize = 17.sp, lineHeight = 22.sp, maxLines = lignesAuPlus(), overflow = TextOverflow.Ellipsis,
                 color = if (passe || o.titre.isBlank()) c.texteSecondaire else c.texte,
             )
-            Text(
-                buildAnnotatedString {
-                    if (detail != null) append(detail)
-                    if (detail != null && nomAgenda.isNotBlank()) append(" · ")
-                    withStyle(
-                        SpanStyle(
-                            fontWeight = if (nomEnGras) FontWeight.Medium else FontWeight.Normal,
-                            color = if (passe) c.texteSecondaire else couleurDuNom,
-                        ),
-                    ) { append(nomAgenda) }
-                },
-                fontSize = 14.sp, lineHeight = 18.sp, color = c.texteSecondaire,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+            val fin = buildAnnotatedString {
+                if (detail != null && nomAgenda.isNotBlank()) append(" · ")
+                withStyle(
+                    SpanStyle(
+                        fontWeight = if (nomEnGras) FontWeight.Medium else FontWeight.Normal,
+                        color = if (passe) c.texteSecondaire else couleurDuNom,
+                    ),
+                ) { append(nomAgenda) }
+            }
+            if (detail == null || texteAgrandi()) {
+                Text(
+                    buildAnnotatedString { append(detail.orEmpty()); append(fin) },
+                    fontSize = 14.sp, lineHeight = 18.sp, color = c.texteSecondaire,
+                    maxLines = lignesAuPlus(), overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                // Une longue adresse est coupée avant le nom de l'agenda, jamais lui.
+                DebutPuisFin(
+                    debut = { Text(detail, fontSize = 14.sp, lineHeight = 18.sp, color = c.texteSecondaire, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    fin = { Text(fin, fontSize = 14.sp, lineHeight = 18.sp, color = c.texteSecondaire, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                )
+            }
         }
     }
 }

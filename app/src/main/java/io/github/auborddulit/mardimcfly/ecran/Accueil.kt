@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -194,7 +195,12 @@ fun EcranAccueil(
             // Pas de « + Ajouter » sans accès ni sans agenda : il n'y aurait nulle part où écrire.
             if (etat is EtatAccueil.Pret) {
                 // Depuis Agenda, le nouvel événement est pour aujourd'hui ; depuis Semaine ou Mois, pour le jour choisi.
-                BoutonFlottant(stringResource(R.string.ajouter), onClick = { onAjouter(if (onglet == Onglet.AGENDA) aujourdHui else jourChoisi, null) })
+                val ajouter = stringResource(R.string.ajouter)
+                BoutonFlottant(
+                    ajouter, onClick = { onAjouter(if (onglet == Onglet.AGENDA) aujourdHui else jourChoisi, null) },
+                    // Le bouton flottant d'Android cache son texte au lecteur d'écran : on le lui redonne.
+                    modifier = Modifier.semantics { contentDescription = ajouter },
+                )
             }
         },
         snackbarHost = { SnackbarHost(bandeaux) { Bandeau(it.visuals.message) } },

@@ -48,7 +48,7 @@ import java.time.ZoneOffset
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "fr-rFR-w412dp-h915dp-mdpi")
-class CapturesTest {
+open class CapturesTest {
     private val paris = ZoneId.of("Europe/Paris")
     private val mercredi17 = LocalDate.of(2026, 6, 17)
     private val instant = LocalDateTime.of(mercredi17, LocalTime.of(13, 42))
@@ -104,7 +104,7 @@ class CapturesTest {
         evenement(travail, "Démo client", "Visio", 19, "11:00", "12:00"),
     )
 
-    private fun capturer(nom: String, sombre: Boolean = false, contenu: @Composable () -> Unit) {
+    protected open fun capturer(nom: String, sombre: Boolean = false, contenu: @Composable () -> Unit) {
         captureRoboImage("build/captures/$nom-${if (sombre) "sombre" else "clair"}.png") {
             KitTheme(mode = if (sombre) ModeTheme.SOMBRE else ModeTheme.CLAIR, accent = Accent.SARCELLE) {
                 Box(Modifier.fillMaxSize().background(Kit.couleurs.fond)) { contenu() }
@@ -355,6 +355,24 @@ class CapturesTest {
             )
         }
         capturer("chercher-lecture-ratee") { Recherche("lyon", EtatRecherche.LectureRatee) }
+    }
+
+    @Test fun `60 semaine, un mois au nom long et une longue adresse`() {
+        val lundi14 = LocalDate.of(2026, 9, 14)
+        val mercredi16 = LocalDate.of(2026, 9, 16)
+        val occurrences = listOf(
+            evenement(sante, "Dentiste", "12 rue des Lilas, 69000 Exempleville, France", 16, "09:00", "09:45", mois = 9),
+            evenement(travail, "Point d'équipe", "", 16, "11:00", "11:30", mois = 9),
+        )
+        capturer("60-semaine-mois-long") {
+            EcranAccueil(
+                pret(*occurrences.toTypedArray()), instant,
+                semaines = mapOf(lundi14 to semaine(occurrences, paris, lundi14)), mois = emptyMap(), prochain = null,
+                onVoirSemaine = {}, onVoirMois = {}, onJourVide = {}, onOngletChoisi = {}, onEvenement = {}, onReglages = {},
+                onOuvrirLesReglages = {}, onRecharger = {}, onVoirPlusTot = {}, onVoirPlusTard = {},
+                ongletDeDepart = Onglet.SEMAINE, jourDeDepart = mercredi16,
+            )
+        }
     }
 
     @Test fun `05 et 33 semaine, couleurs des agendas`() {

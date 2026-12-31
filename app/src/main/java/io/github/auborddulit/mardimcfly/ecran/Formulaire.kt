@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -50,6 +51,7 @@ import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -81,6 +84,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,6 +97,7 @@ import io.github.auborddulit.kit.ChampDeSaisie
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
 import io.github.auborddulit.kit.Selecteur
+import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.mardimcfly.AgendaRegle
 import io.github.auborddulit.mardimcfly.CompteRegle
 import io.github.auborddulit.mardimcfly.FormulaireOuvert
@@ -111,7 +116,6 @@ import io.github.auborddulit.mardimcfly.calcul.personnalisationDe
 import io.github.auborddulit.mardimcfly.calcul.rappelSaisi
 import io.github.auborddulit.mardimcfly.calcul.rappelsAProposer
 import io.github.auborddulit.mardimcfly.calcul.unitesDeRappel
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -119,7 +123,7 @@ import java.time.LocalTime
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.TextStyle
-import io.github.auborddulit.kit.base.R as KitR
+import kotlinx.coroutines.launch
 
 /** Les boîtes que le formulaire ouvre par-dessus lui (maquettes 38 à 43). */
 enum class BoiteDuFormulaire { DATE_DE_DEBUT, DATE_DE_FIN, HEURE_DE_DEBUT, HEURE_DE_FIN, AGENDA, RAPPELS, AUTRE_RAPPEL, QUITTER, REPETITION, ENREGISTRER_POUR }
@@ -381,7 +385,7 @@ internal fun ChampAChoisir(titre: String, valeur: String, erreur: String?, onCli
                 },
             contentAlignment = if (centre) Alignment.Center else Alignment.CenterStart,
         ) {
-            Text(valeur, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics { })
+            Text(valeur, style = MaterialTheme.typography.bodyLarge, maxLines = lignesAuPlus(), overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics { })
         }
     }
 }
@@ -408,7 +412,7 @@ private fun ChampDeNote(valeur: String, onChange: (String) -> Unit) {
                         .padding(horizontal = 16.dp, vertical = 16.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) {
-                    if (valeur.isEmpty()) Text(stringResource(R.string.exemple_note), style = MaterialTheme.typography.bodyLarge, color = c.texteAttenue, maxLines = 1)
+                    if (valeur.isEmpty()) Text(stringResource(R.string.exemple_note), style = MaterialTheme.typography.bodyLarge, color = c.texteAttenue)
                     champ()
                 }
             },
@@ -429,7 +433,7 @@ private fun LigneDuFormulaire(icone: ImageVector, nom: String, valeur: String, o
         Icon(icone, contentDescription = null, tint = c.texteSecondaire, modifier = Modifier.size(24.dp))
         Text(nom, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp, end = 12.dp))
         Text(
-            valeur, fontSize = 15.sp, color = c.texteSecondaire, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            valeur, fontSize = 15.sp, color = c.texteSecondaire, maxLines = lignesAuPlus(), overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.End, modifier = Modifier.weight(1f),
         )
         if (chevron) Icon(KitIcones.Chevron, contentDescription = null, tint = c.texteAttenue, modifier = Modifier.padding(start = 6.dp).size(22.dp))
@@ -583,7 +587,11 @@ private fun BoiteHeure(titre: String, heure: LocalTime, onAnnuler: () -> Unit, o
     ) {
         PetitTitre(titre, Modifier.padding(bottom = 16.dp))
         val gris = if (c.sombre) Color(0xFF2A3134) else Color(0xFFE4E7E6)
-        TimePicker(
+        // Le cadran ne grandit pas avec le texte : au-delà de 115 %, ses chiffres se chevaucheraient.
+        val densite = LocalDensity.current
+        val pourLeCadran = Density(densite.density, densite.fontScale.coerceAtMost(1.15f))
+        CompositionLocalProvider(LocalDensity provides pourLeCadran) {
+          TimePicker(
             etat,
             modifier = Modifier.align(Alignment.CenterHorizontally),
             colors = TimePickerDefaults.colors(
@@ -595,7 +603,8 @@ private fun BoiteHeure(titre: String, heure: LocalTime, onAnnuler: () -> Unit, o
                 timeSelectorSelectedContainerColor = c.accentDoux, timeSelectorSelectedContentColor = c.texteAccentDoux,
                 timeSelectorContainerColor = gris, timeSelectorContentColor = c.texte,
             ),
-        )
+          )
+        }
     }
 }
 
@@ -631,7 +640,7 @@ private fun LigneDAgendaAChoisir(agenda: AgendaRegle, oui: Boolean, couleursDesA
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(14.dp).clip(CircleShape).background(couleur))
-        Text(agenda.nom, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 15.dp))
+        Text(agenda.nom, style = MaterialTheme.typography.bodyLarge, maxLines = lignesAuPlus(), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 15.dp))
         if (oui) Icon(KitIcones.Fait, contentDescription = null, tint = c.accent, modifier = Modifier.size(24.dp))
     }
 }
@@ -705,7 +714,12 @@ private fun BoiteAutreRappel(journee: Boolean, ecriture: Ecriture, onAnnuler: ()
         },
     ) {
         TitreDeBoite(stringResource(R.string.autre_rappel))
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Avec un texte agrandi, l'unité passe sous le nombre : ses cases ont toute la largeur.
+        val agrandi = texteAgrandi()
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
+            itemVerticalAlignment = Alignment.CenterVertically, maxItemsInEachRow = if (agrandi) 1 else 2,
+        ) {
             val dit = stringResource(R.string.dit_delai)
             val forme = RoundedCornerShape(16.dp)
             BasicTextField(

@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +34,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -50,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -63,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -71,6 +75,7 @@ import io.github.auborddulit.kit.BoutonPrincipal
 import io.github.auborddulit.kit.BoutonTexte
 import io.github.auborddulit.kit.Kit
 import io.github.auborddulit.kit.KitIcones
+import io.github.auborddulit.kit.base.R as KitR
 import io.github.auborddulit.mardimcfly.R
 import io.github.auborddulit.mardimcfly.calcul.FinDeRepetition
 import io.github.auborddulit.mardimcfly.calcul.Frequence
@@ -81,11 +86,10 @@ import io.github.auborddulit.mardimcfly.calcul.finProposee
 import io.github.auborddulit.mardimcfly.calcul.rangPropose
 import io.github.auborddulit.mardimcfly.calcul.repetition
 import io.github.auborddulit.mardimcfly.calcul.repetitionsProposees
-import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
-import io.github.auborddulit.kit.base.R as KitR
+import kotlinx.coroutines.launch
 
 // Les répétitions dans le formulaire (maquettes 45 à 49) : la boîte « Répétition », l'écran
 // « Personnaliser », et la question à trois choix posée avant d'écrire dans une série.
@@ -402,23 +406,36 @@ private fun Etiquette(texte: String) {
 @Composable
 private fun <T> GrandSelecteur(options: List<Pair<T, String>>, choisi: T, onChoix: (T) -> Unit) {
     val c = Kit.couleurs
-    Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp)).background(c.carte).padding(horizontal = 1.dp).selectableGroup()) {
-        options.forEach { (valeur, libelle) ->
-            val oui = valeur == choisi
-            Box(
-                Modifier.weight(1f).fillMaxHeight().selectable(selected = oui, role = Role.RadioButton) { onChoix(valeur) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(42.dp).clip(RoundedCornerShape(9.dp))
-                        .background(if (oui) c.accent else Color.Transparent),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        libelle, color = if (oui) c.surAccent else c.texteSecondaire, fontSize = 14.sp,
-                        fontWeight = if (oui) FontWeight.Medium else FontWeight.Normal,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp),
-                    )
+    val mesure = rememberTextMeasurer()
+    val densite = LocalDensity.current
+    val style = LocalTextStyle.current.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium)
+    BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.carte).padding(horizontal = 1.dp)) {
+        // Si un mot ne tient pas dans sa case (texte agrandi), les cases passent sur plusieurs lignes.
+        val plusLong = options.maxOf { mesure.largeur(it.second, style, densite) } + 12.dp
+        val parLigne = listOf(options.size, 2, 1).first { it <= options.size && (it == 1 || plusLong <= maxWidth / it) && (it == options.size || options.size % it == 0) }
+        val hauteur = 24.dp + suivreLeTexte(24.dp, 14.sp)
+        Column(Modifier.fillMaxWidth().selectableGroup()) {
+            options.chunked(parLigne).forEach { rangee ->
+                Row(Modifier.fillMaxWidth().height(if (parLigne == options.size) 48.dp else hauteur)) {
+                    rangee.forEach { (valeur, libelle) ->
+                        val oui = valeur == choisi
+                        Box(
+                            Modifier.weight(1f).fillMaxHeight().selectable(selected = oui, role = Role.RadioButton) { onChoix(valeur) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier.fillMaxSize().padding(horizontal = 2.dp, vertical = 3.dp).clip(RoundedCornerShape(9.dp))
+                                    .background(if (oui) c.accent else Color.Transparent),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    libelle, color = if (oui) c.surAccent else c.texteSecondaire, fontSize = 14.sp,
+                                    fontWeight = if (oui) FontWeight.Medium else FontWeight.Normal,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

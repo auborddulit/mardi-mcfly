@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -51,8 +52,8 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -184,13 +185,17 @@ private fun CarteMois(
             .padding(start = 6.dp, end = 6.dp, top = 11.dp, bottom = 5.dp),
     ) {
         // « lun. », « mar. »… Le lecteur d'écran les ignore : chaque jour se décrit en entier.
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
-            (0L..6L).forEach { rang ->
-                Text(
-                    semaines.first().plusDays(rang).format(ecriture.jourCourt), fontSize = 12.sp, lineHeight = 16.sp,
-                    color = c.texteSecondaire, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
-                    modifier = Modifier.weight(1f),
-                )
+        BoxWithConstraints(Modifier.fillMaxWidth().clearAndSetSemantics { }) {
+            val jours = (0L..6L).map { semaines.first().plusDays(it) }
+            val nomDuJour = nomsDesJours(jours, maxWidth / 7, ecriture)
+            Row(Modifier.fillMaxWidth()) {
+                jours.forEach { jour ->
+                    Text(
+                        jour.format(nomDuJour), fontSize = 12.sp, lineHeight = 16.sp,
+                        color = c.texteSecondaire, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
         Spacer(Modifier.height(5.dp))
@@ -199,8 +204,11 @@ private fun CarteMois(
             val jours = (0L..6L).map { premierJour.plusDays(it) }
             val ouverte = jourOuvert in jours
             // La semaine dépliée est une plage claire dans la carte ; elle grandit avec la taille du texte.
+            // Avec un texte très agrandi, les titres n'y tiennent plus : elle garde ses points, et la
+            // liste du jour dit les titres en entier.
+            val avecTitres = ouverte && !texteTresAgrandi()
             val ligne = if (ouverte) {
-                Modifier.fillMaxWidth().heightIn(min = 148.dp).height(IntrinsicSize.Min)
+                Modifier.fillMaxWidth().heightIn(min = if (avecTitres) 148.dp else 0.dp).height(IntrinsicSize.Min)
                     .clip(RoundedCornerShape(12.dp)).background(c.fond)
             } else {
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min)
@@ -220,7 +228,7 @@ private fun CarteMois(
                             role = Role.Button
                             onClick(ditClic) { onJour(jour); true }
                         }
-                    if (ouverte) {
+                    if (avecTitres) {
                         JourDeplie(jour, jourLu, mois, jour == aujourdHui, { couleurs[it] ?: couleurInconnue }, bouton)
                     } else {
                         JourReplie(
@@ -240,7 +248,7 @@ private fun CarteMois(
 @Composable
 private fun JourReplie(jour: LocalDate, mois: YearMonth, aujourdHui: Boolean, points: List<Color>, modifier: Modifier = Modifier) {
     val dansLeMois = YearMonth.from(jour) == mois
-    Column(modifier.heightIn(min = 48.dp).padding(top = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.heightIn(min = 48.dp).padding(top = 3.dp, bottom = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         NumeroDuJour(jour, aujourdHui, dansLeMois)
         Spacer(Modifier.height(2.dp))
         Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -321,7 +329,7 @@ private data class LargeurDUnMot(val largeur: Int) : LayoutModifier {
 private fun NumeroDuJour(jour: LocalDate, aujourdHui: Boolean, dansLeMois: Boolean, modifier: Modifier = Modifier) {
     val c = Kit.couleurs
     Box(
-        modifier.defaultMinSize(minWidth = 30.dp, minHeight = 30.dp)
+        modifier.size(suivreLeTexte(30.dp, 16.sp))
             .then(if (aujourdHui) Modifier.background(c.accent, CircleShape) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
