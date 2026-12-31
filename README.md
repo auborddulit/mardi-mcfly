@@ -6,9 +6,9 @@ Un calendrier pour Android qui affiche et modifie les agendas déjà présents s
 
 *Nom de Zeus, on est quel jour ?*
 
-**En construction.** Pour l'instant, l'app affiche les vues Agenda, Semaine et Mois et le détail d'un événement, avec ses réglages, et elle sait créer, modifier et supprimer un événement, répété ou non, afficher tes rappels et chercher un événement. Il reste à l'essayer sur un téléphone avant la première vraie version. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
+L'app affiche les vues Agenda, Semaine et Mois et le détail d'un événement, avec ses réglages, et elle sait créer, modifier et supprimer un événement, répété ou non, afficher tes rappels et chercher un événement. Un widget, une icône qui affiche le jour et les fichiers `.ics` viendront ensuite. Le cahier des charges est dans [`CLAUDE.md`](CLAUDE.md), l'avancement dans [`SUIVI.md`](SUIVI.md), les écrans dans [`maquettes/`](maquettes).
 
-## Ce qu'elle fera
+## Ce qu'elle fait
 
 - **Agenda** : ce qui t'attend, jour après jour.
 - **Semaine** : la charge des sept jours d'un coup d'œil, et le détail du jour choisi.
@@ -21,7 +21,7 @@ Elle ne synchronise rien elle-même : pour un agenda Nextcloud, par exemple, c'e
 
 ## Installer
 
-Aucune version n'est encore publiée. Chaque demande de fusion fabrique un APK d'essai, à télécharger dans l'onglet « Actions » du dépôt.
+Télécharge [`MardiMcFly.apk`](https://github.com/auborddulit/mardi-mcfly/releases/latest/download/MardiMcFly.apk), la dernière version, et ouvre-le sur ton téléphone (Android 10 ou plus récent).
 
 ## Vie privée
 
@@ -41,4 +41,4 @@ A calendar for Android that shows and edits the calendars already on your phone,
 
 *Great Scott, what day is it?*
 
-Work in progress: for now the app shows the Agenda, Week and Month views, event details and settings, and can create, edit and delete events, repeating or not, show your reminders and search your events. It still has to be tried on a phone before the first real release. The specification is in [`CLAUDE.md`](CLAUDE.md) (in French). License: GPL-3.0-or-later; line icons under CC BY-SA 4.0.
+The app shows the Agenda, Week and Month views, event details and settings, and can create, edit and delete events, repeating or not, show your reminders and search your events. Download the latest version: [`MardiMcFly.apk`](https://github.com/auborddulit/mardi-mcfly/releases/latest/download/MardiMcFly.apk) (Android 10 or later). A widget, an icon that shows the day and `.ics` files will come next. The specification is in [`CLAUDE.md`](CLAUDE.md) (in French). License: GPL-3.0-or-later; line icons under CC BY-SA 4.0.

@@ -6,22 +6,22 @@ package io.github.auborddulit.mardimcfly.calcul
 
 /** Le calendrier sans ses chiffres : la barre de reliure, ses deux anneaux, les deux cases. */
 val CADRE_ICONE: List<String> = listOf(
-    "M9.5 8.5h29a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-29a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3Z",
-    "M14.5 10.5v3",
-    "M33.5 10.5v3",
-    "M9.5 17.5h10a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3h-10a3 3 0 0 1-3-3v-17a3 3 0 0 1 3-3Z",
-    "M28.5 17.5h10a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3h-10a3 3 0 0 1-3-3v-17a3 3 0 0 1 3-3Z",
+    "M6 4.5h36a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1-3.5 3.5h-36a3.5 3.5 0 0 1-3.5-3.5v-1a3.5 3.5 0 0 1 3.5-3.5Z",
+    "M12.5 6.5v4",
+    "M35.5 6.5v4",
+    "M6 15.5h13a3.5 3.5 0 0 1 3.5 3.5v21a3.5 3.5 0 0 1-3.5 3.5h-13a3.5 3.5 0 0 1-3.5-3.5v-21a3.5 3.5 0 0 1 3.5-3.5Z",
+    "M29 15.5h13a3.5 3.5 0 0 1 3.5 3.5v21a3.5 3.5 0 0 1-3.5 3.5h-13a3.5 3.5 0 0 1-3.5-3.5v-21a3.5 3.5 0 0 1 3.5-3.5Z",
 )
 
 /** Les sept segments d'un chiffre, dans l'ordre des dessins : trois barres, puis quatre montants. */
 private enum class Segment(val x1: Int, val y1: Int, val x2: Int, val y2: Int) {
-    HAUT(1291, 2250, 1791, 2250),
-    MILIEU(1200, 2900, 1700, 2900),
-    BAS(1109, 3550, 1609, 3550),
-    HAUT_GAUCHE(1177, 2350, 1114, 2800),
-    HAUT_DROITE(1877, 2350, 1814, 2800),
-    BAS_GAUCHE(1086, 3000, 1023, 3450),
-    BAS_DROITE(1786, 3000, 1723, 3450),
+    HAUT(1062, 2150, 1662, 2150),
+    MILIEU(950, 2950, 1550, 2950),
+    BAS(838, 3750, 1438, 3750),
+    HAUT_GAUCHE(920, 2275, 843, 2825),
+    HAUT_DROITE(1770, 2275, 1693, 2825),
+    BAS_GAUCHE(808, 3075, 731, 3625),
+    BAS_DROITE(1658, 3075, 1581, 3625),
 }
 
 private val SEGMENTS_DU_CHIFFRE: List<Set<Segment>> = Segment.entries.let { s ->
@@ -41,7 +41,7 @@ private val SEGMENTS_DU_CHIFFRE: List<Set<Segment>> = Segment.entries.let { s ->
 }
 
 /** Décalage de la case de droite par rapport à celle de gauche, en centièmes. */
-private const val CASE_DE_DROITE = 1900
+private const val CASE_DE_DROITE = 2300
 
 private fun centiemes(n: Int): String {
     val entier = n / 100
